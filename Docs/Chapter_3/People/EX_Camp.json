@@ -215,7 +215,7 @@
    "at": "s12",
    "move": "idle_down",
    "says": {
-    "meet": "I can't sleep, so I walk. I've been to the moon and back tonight. It's just up that path. It's dustier than you'd think.",
+    "meet": "I can't sleep, so I walk. I've been to the moon and back tonight. It's only round the square and up past the big hall. It's dustier than you'd think.",
     "repeat": "I'm going to see the cherry trees next. They're no better at sleeping than I am."
    },
    "times": "N"

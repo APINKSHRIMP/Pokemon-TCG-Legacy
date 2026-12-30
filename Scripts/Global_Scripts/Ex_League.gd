@@ -402,8 +402,8 @@ static func scott_says(seen: bool) -> String:
 	var minis := LEAGUE_AREAS.filter(func(area: String) -> bool: return GameState.has_flag(MINI_FLAG % area)).size()
 	if minis > 0:
 		return "That's %d of the four areas! Win in the other %d and everybody stops going easy on you. They've promised me." % [minis, 4 - minis]
-	return "Desert to the west, camp to the east, space up at the top, and the old city down past the camp. They're all joined up, so you can go round and round. Every one has somebody in charge. Start wherever you like! I'd bring a hat for the desert." if seen \
-		else "I'm Scott! I arranged all of this. The arenas, the gates, the fountain, the queue. Everything except enough chairs."
+	return "Desert to the west, camp to the east, space up at the top, and the old city down in the south. Every road starts right here, so you can't get lost. Every one has somebody in charge. Start wherever you like! I'd bring a hat for the desert." if seen \
+		else "I'm Scott! I arranged all of this. The arenas, the gates, the moat, the queue. Everything except enough chairs."
 
 
 # ============================================================

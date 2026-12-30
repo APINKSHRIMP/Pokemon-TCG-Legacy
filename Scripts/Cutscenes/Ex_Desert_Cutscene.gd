@@ -78,10 +78,11 @@ const TIN_ONE_NOTICE := "You received an Ancient Technical Machine [Rock]. It wa
 const WIND_ONE := [
 	[OSGOOD, "It's her! She's come back to do a big one! Stand there. No, further. Have you got anything in your pockets that you're fond of?"],
 	[BETTINA, "The wind's got the day off, so it's me. There's a wedding party coming through at two, and they've asked for \"a bit of a breeze\"."],
+	["", "She opens a small suitcase. There's a small fan in it. It's got three buttons. ON, MORE, and SORRY."],
 	[BETTINA, "Osgood. Do you want to press it?"],
 	[OSGOOD, "[!] ME?"],
 	[OSGOOD, "Which one's a bit of a breeze?"],
-	[BETTINA, "The middle one. It says MORE. Don't press the one on the right."],
+	[BETTINA, "The middle one. Don't press the one on the right."],
 	[OSGOOD, "My right, or your right?"],
 	[BETTINA, "...What do you mean, MY right?"],
 ]
@@ -89,26 +90,26 @@ const WIND_TWO := [
 	["", "The whole desert gets up, moves over a bit, and sits down again."],
 	[OSGOOD, "Is it off? I can't tell. I've got a dune in my ears."],
 	[BETTINA, "It's off. That was SORRY. That's the one we don't use."],
-	[OSGOOD, "I found the wedding. They're in the oasis. They're having a lovely time. The duck's got the bouquet."],
+	[OSGOOD, "I found the wedding. They're in the oasis. They're having a lovely time. A cactus caught the bouquet."],
 	[BETTINA, "Your hair's gone the other way, [NAME]. It suits you. This blew out of something. I think that it's yours now."],
 ]
 const WIND_CARD := "ex5-91"
 const WIND_NOTICE := "You received a Magnetic Storm. It hit you in the ear."
 
 const WEATHER_ONE := [
-	[ROSABEL, "All I'm saying is that it wouldn't hurt you to turn it down."],
-	[CECIL, "It's LOW pressure. It's already down. You turn YOURS down."],
-	[ROSABEL, "I've got forty people lying about over there! They've paid for shade! If I turn it down, it's ALL shade!"],
-	[MAURICE, "Please don't turn it down."],
-	[CECIL, "It drips on my sandwich, Rosabel. Every day. I've started bringing soup, and it never gets any less."],
-	[ROSABEL, "I haven't had a drop of anything since March. I've got a cactus that's asked to be moved."],
-	[CECIL, "...Tell you what. We'll both turn it UP. Ten seconds. Meet in the middle."],
+	[ROSABEL, "It's High Pressure until three. It says so on my card."],
+	[CECIL, "It's Low Pressure until three. It says so on MY card. And there's only ever one of them out at a time, Rosabel. It's the rules."],
+	[ROSABEL, "I've got forty people lying about over there! They've paid for shade! If it clouds over, it's ALL shade!"],
+	[MAURICE, "Please don't let it cloud over."],
+	[CECIL, "I've carried this umbrella since March. I've never had it open. I don't even know what colour it is inside."],
+	[ROSABEL, "I haven't had a drop of anything since March either. I've got a cactus that's asked to be moved."],
+	[CECIL, "...Tell you what. We'll both put one down. Same time. And nobody tells the League."],
 ]
 const WEATHER_TWO := [
 	["", "It rains, and the sun shines, and there's a rainbow over the tower from one side of the desert to the other. It goes very quiet."],
 	[MAURICE, "Oh, that's nice. How much are you charging for that?"],
 	[ROSABEL, "It's a bit damp, isn't it? It's lovely."],
-	[CECIL, "I'm warm. My sandwich is warm. It's a toastie."],
+	[CECIL, "It's yellow, inside! Look at that! I've been carrying a yellow one!"],
 	[ROSABEL, "Same time next week?"],
 	[CECIL, "I'll bring two."],
 	[ROSABEL, "Here, you were standing in the right place. One from my side, and one from his."],

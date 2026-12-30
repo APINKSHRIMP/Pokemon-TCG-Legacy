@@ -52,7 +52,7 @@
    "move": "idle_down",
    "says": {
     "meet": "I'm the runway light. I stand here and I hold it up, and the plane lands next to me.",
-    "repeat": "She's only missed me the once. That was the fountain."
+    "repeat": "She's only missed me the once. That was the moat."
    },
    "times": "E"
   },
@@ -577,7 +577,7 @@
    "deck": "I Can See You",
    "core": "4 ex1-59, 3 ex1-41, 3 ex1-13, 2 ex2-98, 3 ex2-72, 3 ex2-70, 2 ex2-19, 3 ex2-91",
    "says": {
-    "meet": "I see everything from up there. You dropped a crisp by the fountain on your first day. It's still there.",
+    "meet": "I see everything from up there. You dropped a crisp by the moat on your first day. It's still there.",
     "repeat": "I've named it.",
     "first_win": "I didn't see THAT coming, and I've got binoculars.",
     "rematch_win": "From up there it looked like I was winning.",

@@ -51,6 +51,7 @@ const PORTRAIT := 64.0       # map pixels round a person in the --people sheet
 const PORTRAIT_SHOWN := 192
 const PORTRAIT_COLUMNS := 8
 const COVERED_ENOUGH := 0.06
+const LIGHT_AND_SHADE := 0.6  # sunbeams and cloud shadows change a colour by less than this
 const PERSON_BOX := Rect2(-16.0, -20.0, 32.0, 40.0)
 const FEET_BOX := Rect2(-6.0, 11.0, 12.0, 4.0)
 const MATCH_SCENE := "MAIN GAME CONTROL NODE"
@@ -642,7 +643,7 @@ func _look_at_people(map_name: String) -> void:
 				if not _is_other(there, gone.get_pixelv(at)):
 					continue
 				own += 1
-				covered += int(_is_other(there, plain.get_pixelv(at)))
+				covered += int(_is_other(there, plain.get_pixelv(at), LIGHT_AND_SHADE))
 		var share := covered / maxf(1.0, own)
 		if share > COVERED_ENOUGH:
 			print("SAVED COVERED %s %s at %s, %d%%" % [map_name, who, body.global_position, roundi(share * 100.0)])
@@ -672,8 +673,8 @@ func _snap() -> Image:
 	return get_viewport().get_texture().get_image()
 
 
-func _is_other(a: Color, b: Color) -> bool:
-	return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > 0.08
+func _is_other(a: Color, b: Color, by: float = 0.08) -> bool:
+	return absf(a.r - b.r) + absf(a.g - b.g) + absf(a.b - b.b) > by
 
 
 func _wait_through(seconds: float, press_confirm: bool = _args.has("advance")) -> void:

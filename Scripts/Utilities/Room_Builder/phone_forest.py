@@ -120,14 +120,12 @@ def forest():
     x, y = real.CROWN
     for colour, more in ((TREE_RIM, 8), (TREE, 0)):
         s.d.ellipse(s.at(x - SIZES[0] - more, y - 40 - SIZES[1] - more) + s.at(x + SIZES[0] + more, y - 40 + SIZES[1] + more), fill=colour)
-    s.d.line([s.at(*q) for q in real.TRACK], fill=NAVY)
     s.icon("plane", 224, 1706)
     s.icon("stump", 960, 1290)
     s.icon("stone", 320, 850)
     s.icon("hollow", 548, 440)
     s.icon("cave", 930, 270)
     s.icon("tent", 1476, 296)
-    s.icon("cart", 1500, 1310)
     s.icon("basket", 800, 1600, paint=GOLD)
     return s
 

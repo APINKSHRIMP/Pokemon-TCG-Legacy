@@ -23,8 +23,8 @@ from town_kit import recolour
 W, H, MID = 1408, 1200, 720
 CAMP, RED, BLUE, THINGS, CANYON = "20_camp", "72_red_base", "73_blue_base", "74_camp_things", "68_canyon_set"
 LANTERNS, LAKE, FENCES, HIDEOUT, BEACH = "200_lamps", "36_lake_things", "94_fences", "75_hideout", "49_beach"
-BLOSSOM, LILIES, TOWERS = "210_blossom_trees", "276_lilies", "207_towers"
-HUB_ROAD, SPACE_X, CITY_X = 800, 208, 208       # where the roads to the plaza and to the neighbours leave the map
+LILIES, TOWERS = "276_lilies", "207_towers"
+HUB_ROAD, WEST_LANE = 800, 208                  # the road to the plaza, and the lane that crosses it on the west side
 ROAD, LANE = 32, 24                             # half as wide as the main road, and as a path
 BIG_TENTS, FIRES, SOUTH = 286, 492, 992         # the paths from west to east: to the leaders' tents, from fire to fire, through the shared camp
 NORTH_END, HEADLAND = 236, 1200                 # where the path along the line begins, and where the main road ends
@@ -47,7 +47,6 @@ RED_EDGE = (120, 62, 44, 255)
 CHALK = (250, 248, 238, 255)
 LAVA_RIM = ((74, 40, 40, 255), (255, 206, 92, 255))
 CANVAS_GLOW = (255, 214, 132)
-PETALS = ((255, 214, 228, 255), (248, 178, 204, 255))
 # the lake's edge from north to south, in steps like a shore laid with tiles
 SHORE = [(1136, 0), (1136, 80), (1152, 80), (1152, 208), (1136, 208), (1136, 352), (1152, 352), (1152, 560), (1168, 560), (1168, 640), (1200, 640), (1200, 688), (1280, 688), (1280, 848),
          (1216, 848), (1216, 880), (1168, 880), (1168, 1024), (1152, 1024), (1152, 1072), (1120, 1072), (1120, 1136), (1104, 1136), (1104, H)]
@@ -192,10 +191,10 @@ def eased(m):
 
 def paths(t):
     top, low = HUB_ROAD - ROAD, HUB_ROAD + ROAD
-    way = boxes(t, (0, top, HEADLAND, low), (SPACE_X - ROAD, 0, SPACE_X + ROAD, H), (MID - ROAD, NORTH_END, MID + ROAD, SQUARE[1] + 8),
-                (SPACE_X, BIG_TENTS - LANE, 1136, BIG_TENTS + LANE), (RED_FIRE, FIRES - LANE, 1152, FIRES + LANE),
+    way = boxes(t, (0, top, HEADLAND, low), (WEST_LANE - ROAD, BIG_TENTS - LANE, WEST_LANE + ROAD, SOUTH + LANE), (MID - ROAD, NORTH_END, MID + ROAD, SQUARE[1] + 8),
+                (WEST_LANE, BIG_TENTS - LANE, 1136, BIG_TENTS + LANE), (RED_FIRE, FIRES - LANE, 1152, FIRES + LANE),
                 (RED_FIRE - YARD, FIRES - 48, RED_FIRE + YARD, FIRES + 48), (BLUE_FIRE - YARD, FIRES - 48, BLUE_FIRE + YARD, FIRES + 48),
-                (MID - 60, FIRES - 64, MID + 60, FIRES + 56), SQUARE, (SPACE_X, SOUTH - LANE, 1010, SOUTH + LANE),
+                (MID - 60, FIRES - 64, MID + 60, FIRES + 56), SQUARE, (WEST_LANE, SOUTH - LANE, 1010, SOUTH + LANE),
                 (GLADE[0] - GLADE[2], GLADE[1] - 24, GLADE[0] + GLADE[2], SOUTH + LANE), (SECRET[0] - 16, SECRET[1], SECRET[0] + 16, BIG_TENTS),
                 (SECRET[0] - 52, SECRET[1] - 16, SECRET[0] + 52, SECRET[1] + 32))
     return eased(way)
@@ -573,23 +572,6 @@ def shared(t):
 
 
 def ends(t):
-    """Right at the ways out, something of the neighbours' has already blown over."""
-    stone = lambda n, wide: recolour(drawn(CANYON, n, wide), lambda c: (sum(c) * 0.29 + 14, sum(c) * 0.29 + 12, sum(c) * 0.30 + 30))
-    for x, y, n, wide in ((156, 30, 2, 30), (158, 58, 11, 24)):
-        im = stone(n, wide)
-        standing(t, im, x, y, glow=Image.new("RGBA", im.size), depth=im.height - 4)
-    t.read("Moon_Dust", "Moon dust. It gets blown over from next door. Team Magma has counted it, and they say that it's land.", 158, 58, 36)
-    big, small = drawn(BLOSSOM, 1, 50), drawn(BLOSSOM, 5, 40)
-    for x, y, im in ((152, 1112, small), (150, 1160, big), (264, 1112, small), (266, 1160, big)):
-        t.thing(im, x, y, depth=10)
-        t.take(x - im.width / 2, y - im.height, x + im.width / 2, y + 6)
-    d = ImageDraw.Draw(t.ground)
-    for _ in range(46):
-        x, y = t.rng.randint(180, 236), t.rng.randint(1100, H - 4)
-        d.rectangle((x, y, x + 1, y + x % 2), fill=PETALS[(x + y) % 2])
-    t.read("First_Blossom", "The first cherry tree. It's got two labels on it. One's red and one's blue, and they both say \"NOT OURS\".", 264, 1112, 40)
-    t.door("EX_Space", SPACE_X, 8, "below", (60, 14))
-    t.door("EX_City", CITY_X, H - 8, "above", (60, 14))
     t.door("EX_Hub", 8, HUB_ROAD, "right", (14, 60))
 
 
@@ -597,10 +579,8 @@ def lamps(t):
     """In even steps along every way, on both sides of the line alike."""
     for x in (60, 330, 480, 630, 810, 960, 1110):
         lantern(t, x, HUB_ROAD + ROAD + 16)
-    for y in (160, 400, 560, 700):
-        lantern(t, SPACE_X - ROAD - 12, y)
-    for y in (900, 1060):
-        lantern(t, CITY_X - ROAD - 12, y)
+    for y in (400, 560, 700, 900):
+        lantern(t, WEST_LANE - ROAD - 12, y)
     for side in (-1, 1):
         for y in (400, 652):
             lantern(t, MID + side * (ROAD + 12), y)
@@ -648,7 +628,7 @@ def save_strip(strip, name):
 
 # -- the wood --------------------------------------------------------------------------------------------
 # belts of trees: x0, y0, x1, y1 of where their feet stand
-BELTS = [(-8, 16, 130, 744), (-8, 872, 130, 1240), (752, 16, 1112, 112), (752, 144, 840, 232), (1016, 144, 1112, 200), (296, 1128, 1080, 1240)]
+BELTS = [(-8, 16, 130, 744), (146, 16, 226, 208), (-8, 872, 130, 1240), (130, 1064, 290, 1240), (752, 16, 1112, 112), (752, 144, 840, 232), (1016, 144, 1112, 200), (296, 1128, 1080, 1240)]
 PINE, STEP_X, STEP_Y = ("pine", "pine_broad"), 32, 32
 
 
@@ -673,9 +653,8 @@ def walls(t, pond):
     t.block(picture_of(shut & ~t.way), 8)
     for x in (-10, W - 6):
         t.solid(x, 0, 16, H)
-    for x, y in ((SPACE_X, 0), (CITY_X, H - 16)):
-        t.solid(0, y, x - ROAD, 16)
-        t.solid(x + ROAD, y, W - x - ROAD, 16)
+    for y in (0, H - 16):
+        t.solid(0, y, W, 16)
     t.fishing.append(("Fish_Right", JETTY[2] - 8, (JETTY[1] + JETTY[3]) / 2, 20, 26))
 
 
@@ -694,7 +673,7 @@ PEOPLE = {"r1": (440, 784), "r2": (560, 660), "r3": (456, 520), "r4": (584, 520)
           "l1": (676, 520), "l2": (764, 520), "l3": (640, 480), "l4": (856, 520), "l5": (650, 940), "l6": (790, 940), "l7": (640, 680), "l8": (800, 680), "l9": (640, 1030), "l10": (984, 520),
           "l11": (540, 786), "l12": (600, 816), "l13": (840, 786), "l14": (940, 816), "l15": (1060, 786),
           "s1": (372, 966), "s2": (468, 966), "s3": (390, 1002), "s4": (450, 1002), "s5": (290, 936), "s6": (850, 976), "s7": (1170, 800), "s8": (1110, 980), "s9": (580, 992), "s10": (890, 1004), "s11": (520, 1030),
-          "s12": (222, 1040), "s13": (208, 920), "s14": (590, 912), "s15": (972, 950), "s16": (1226, 816), "s16b": (1050, 1046),
+          "s12": (222, 996), "s13": (208, 920), "s14": (590, 912), "s15": (972, 950), "s16": (1226, 816), "s16b": (1050, 1046),
           "k1": (904, 204), "k2": (956, 204), "k3": (900, 284), "k4": (674, 452), "fire": (794, 1018), "tent": (584, 730)}
 
 

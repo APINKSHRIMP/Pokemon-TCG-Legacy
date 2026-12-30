@@ -45,7 +45,7 @@ const RULES := [
 	[SCOTT, "Now, it's four gates. Desert, camp, space and the old city, and the plaza's in the middle. There's somebody in charge behind each one. They'll go easy on you. I've asked them to."],
 	[SCOTT, "Beat all four, and they stop going easy on you. I've asked them to do that as well."],
 	[SCOTT, "One thing. If it says \"ex\" after a Pokémon's name, it's big, it's strong, and whoever knocks it out takes two Prizes. Everybody forgets. It's written on the card. Nobody reads the card."],
-	[SCOTT, "You'll want to sit down after all that! You can't. I arranged everything. The gates, the fountain, the queue. I didn't arrange enough chairs."],
+	[SCOTT, "You'll want to sit down after all that! You can't. I arranged everything. The gates, the moat, the queue. I didn't arrange enough chairs."],
 	[SCOTT, "The hotel's the round one with the balconies. Say that I sent you. Don't say anything about chairs."],
 ]
 const JOINED := "You've joined the EX League!\nWin matches to earn Battle Points, and spend them in the card shop. Only cards from the EX sets are allowed here."
@@ -83,9 +83,9 @@ const EGG_NOTICE := "Marjorie gave you a card! It only smells a bit of egg."
 const QUEUE_THREE := [
 	[SCOTT, "Excuse me! Sorry! Is this the queue for the chair?"],
 	[OTTILIE, "[!] There's a CHAIR?"],
-	[SCOTT, "I put a notice up! \"ONE CHAIR, PLEASE QUEUE HERE.\" It blew into the fountain. I didn't think that anybody had read it."],
+	[SCOTT, "I put a notice up! \"ONE CHAIR, PLEASE QUEUE HERE.\" It blew into the moat. I didn't think that anybody had read it."],
 	[CLEMENT, "Nobody HAS read it."],
-	[SCOTT, "Well, it's come! It's on the other side of the fountain. It's a good one. It's got arms."],
+	[SCOTT, "Well, it's come! It's on the other side of the moat. It's a good one. It's got arms."],
 	[BETTANY, "I'm first. I'm FIRST! I'd like to thank my shoes."],
 	[MARJORIE, "...I've got six chairs at home, you know. I've never been so excited to sit on one."],
 	[DIGORY, "What do we do afterwards?"],

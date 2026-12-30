@@ -14,9 +14,8 @@ SAND, DUNE = (246, 212, 146), (232, 188, 118)
 ROCK, ROCK_TOP, TERRACE = (206, 88, 66), (240, 168, 118), (228, 216, 192)
 ROAD, ROAD_EDGE = (252, 238, 206), (196, 156, 108)
 GREEN, POOL = (128, 196, 96), (92, 176, 224)
-MOON = {"sand": (214, 210, 214), "rim": (140, 140, 166), "mesas": (190, 192, 210), "crown": (140, 140, 166)}
-ICONS = (("stage", *real.SUN, (240, 166, 40)), ("jets", real.FAN[0], real.FAN[1] - 20, (226, 74, 66)), ("stage", *real.RAIN, (72, 120, 200)), ("basket", 368, 440, None), ("pick", 396, 810, None),
-         ("stall", 560, 980, None), ("stall", 848, 980, None), ("oars", 170, 980, None), ("bird", 960, 830, None))
+ICONS = (("basket", 368, 440, None), ("pick", 396, 810, None),
+         ("stall", 560, 980, None), ("stall", 848, 980, None), ("oars", 170, 980, None))
 TOMB_COLOURS = {"EX_Tomb_Rock": (196, 132, 74), "EX_Tomb_Steel": (120, 128, 148), "EX_Tomb_Ice": (110, 186, 232)}
 
 
@@ -37,16 +36,12 @@ def desert():
         x, y = s.rng.randrange(s.w - 6), s.rng.randrange(s.h)
         if land.getpixel((x, y)) and land.getpixel((x + 5, y)):
             s.d.line((x, y, x + 4, y), fill=DUNE)
-    moon = Image.new("L", (s.w, s.h))
-    ImageDraw.Draw(moon).ellipse((*s.at(real.SPACE_ROAD - 220, -200), *s.at(real.SPACE_ROAD + 220, 200)), fill=255)
-    s.im.paste(MOON["sand"], (0, 0), moon)
     lay(shape("green"), GREEN, (84, 140, 64))
     lay(shape("pool"), POOL, (48, 104, 160))
     lay(shape("road", 90), ROAD, ROAD_EDGE)
     lay(shape("dunes"), DUNE, ROAD_EDGE)
     for name, colour in (("rim", ROCK), ("mesas", ROCK_TOP), ("crown", ROCK)):
         lay(shape(name), colour)
-        s.im.paste(MOON[name], (0, 0), ImageChops.multiply(shape(name), moon))
     terrace(s)
     tower(s)
     for name, (x, base) in real.TOMBS.items():

@@ -1,7 +1,7 @@
 """The EX League's space area: a pale plateau of moon ground under a sky full of stars, with a sea so dark that the stars are in
 it on both sides. Everything stands along straight roads: the launch pad, the space centre, the dishes and the observatory in one
-row along the high street, the domes and the moon garden below it, the craters and the training ground at the bottom. A low cliff
-closes the north and the south; three stairs lead down it, to the plaza, the desert and the camp.
+row along the high street, the domes and the moon garden below it, the craters at the bottom. A low cliff
+closes the north and the south; one stair leads down it, to the plaza.
 """
 import math
 import os
@@ -15,8 +15,7 @@ from city_kit import City, drawn, lit_windows, picture_of, shift, slabs
 from drawn import things
 from halls import MATS, Hall
 from map_ex_hub import INK, paint
-from map_goldridge import cover, night_glow
-from map_southern_island import SAND
+from map_goldridge import night_glow
 from map_southern_island import sea as water
 from room_kit import PROJECT, Image, carpet
 from rooms_ex import floor_of
@@ -25,7 +24,7 @@ from town_kit import SHADOW, ch, ramp, recolour, soften
 W, H = 1504, 1120
 HORIZON = 144
 MID = W // 2
-WEST, EAST = 208, W - 208             # the two outer roads, down to the desert and up to the camp
+WEST, EAST = 208, W - 208             # the two outer roads
 HALF = 32                             # half a road
 HIGH_STREET, DOME_LANE, LOW_STREET = (416, 480), (624, 672), (768, 832)
 EDGE = 1008                           # where the plateau ends; its face is below
@@ -51,11 +50,9 @@ BIG_CRYSTAL = (1040, 588)
 POOL = (1150, 556, 40, 22)
 METEORITE = (1040, 944)
 GATE = (MID, 1004)
-SUNBED = (142, 860)
 PICTURES = "Image_Assets/Map_Objects"
 FAR_HILLS, NEAR_HILLS = (92, 88, 128), (134, 130, 160)
 MOON = ramp((0, (44, 42, 62)), (60, (74, 72, 98)), (105, (112, 109, 136)), (150, (152, 149, 172)), (195, (192, 190, 208)), (255, (232, 231, 242)))
-SAND_STONE = ramp((0, (72, 30, 36)), (60, (120, 48, 44)), (105, (166, 74, 54)), (150, (204, 106, 70)), (195, (232, 146, 96)), (255, (252, 196, 142)))
 CLIFF = recolour(ch(15, 21, 19, 26, False), MOON)
 STAIRS = ch(32, 0, 36, 3)
 NIGHT_SEA = {
@@ -177,8 +174,7 @@ def stairs(t, x, top):
 
 
 def plateau_edge(t, land):
-    """The low cliff along the south, and the lower ground beyond it with a little of the neighbours at their roads."""
-    xs = np.indices((H, W))[1]
+    """The low cliff along the south, and the lower ground beyond it."""
     ys = np.indices((H, W))[0]
     low = land & (ys >= EDGE + FACE)
     px = np.array(t.ground)
@@ -191,14 +187,7 @@ def plateau_edge(t, land):
     px[land & (ys == EDGE - 1)] = (108, 105, 132, 255)
     px[land & (ys < EDGE - 1) & (ys > EDGE - 5)] = (226, 224, 236, 255)
     t.ground = Image.fromarray(px)
-    lower = low & (ys >= EDGE + FACE + 5)
-    sand, green = lower & (xs < 344 - (ys // 16 % 3) * 8), lower & (xs > 1160 + (ys // 16 % 3) * 8)
-    cover(t, sand, recolour(SAND, lambda c: (c[0], c[1] * 0.86, c[2] * 0.76)), rim=(214, 158, 112, 255), under=(150, 112, 104, 255))
-    t.fill("grass", 0, 0, W, H, picture_of(green))
-    px = np.array(t.ground)
-    px[rocks.edge_of(green)] = (104, 148, 104, 255)
-    t.ground = Image.fromarray(px)
-    t.where.update(sand=sand, green=green, face=face, low=low)
+    t.where.update(face=face, low=low)
 
 
 def ridge(x, k):
@@ -383,10 +372,6 @@ def middle(t):
     stall = drawn("278_ex_stalls", 1, 48)
     t.thing(stall, *STALL, depth=24, glow=night_glow("278_ex_stalls", "298_night_ex_stalls", 1, stall.size))
     t.read("Toffee_Apples", "Toffee apples. \"LITTLE RED PLANETS ON A STICK\", it says. One's got a bite out of it. \"DISCOVERED\", it says.", STALL[0], STALL[1] - 2, 40)
-    x, base = SUNBED
-    t.thing(drawn("49_beach", 5, 18), x + 14, base + 2, depth=18)
-    t.thing(drawn("49_beach", 3, 28), x - 8, base, depth=8)
-    t.read("Moonbathing", "A sunbed and a parasol. A note says \"BACK SOON. DON'T MOVE THE MOON.\"", x + 4, base + 2, 50)
 
 
 def homes(t):
@@ -487,13 +472,6 @@ def craters(t):
             t.thing(hole, x + side * far, y, depth=round(hole.height * 0.74))
 
 
-def training(t):
-    """Where astronauts practise."""
-    for n, wide, x, depth in ((5, 48, 336, 14), (2, 54, 456, 10), (4, 44, 576, 10)):
-        t.thing(drawn("196_playground", n, wide), x, 920, depth=depth)
-    t.read("Training", "The astronauts' training ground. Swings for floating, a climbing frame for ladders. The see-saw's just for fun.", 456, 918, 290)
-
-
 def gateway(t):
     x, base = GATE
     gate = drawn("18_gates", 3, 96)
@@ -506,22 +484,17 @@ def gateway(t):
         t.solid(x + side * 35 - 12, base - 26, 24, 26)
 
 
-def ways_out(t):
-    for target, x in (("EX_Desert", WEST), ("EX_Hub", MID), ("EX_Camp", EAST)):
-        stairs(t, x, EDGE - 6)
-        t.door(target, x, H - 12, "above", (60, 14))
-        t.open.append((x - 26, EDGE + FACE, x + 26, H))
+def way_out(t):
+    stairs(t, MID, EDGE - 6)
+    t.door("EX_Hub", MID, H - 12, "above", (60, 14))
+    t.open.append((MID - 26, EDGE + FACE, MID + 26, H))
 
 
 def below(t):
-    """What lies at the foot of the cliff: red rocks at the desert's road, craters in the middle, pines at the camp's road."""
-    for x, base, n, wide in ((134, 1062, 5, 26), (154, 1092, 4, 40), (124, 1110, 4, 40), (262, 1064, 5, 26), (266, 1096, 4, 40), (304, 1080, 4, 40), (298, 1112, 5, 26)):
-        rock(t, n, wide, x, base, SAND_STONE)
+    """What lies at the foot of the cliff: craters, and rocks along the road."""
     for side in (-1, 1):
-        for n, wide, far, base in ((2, 64, 288, 1108), (3, 42, 220, 1086), (5, 26, 100, 1068), (4, 40, 78, 1100), (4, 40, 366, 1080)):
+        for n, wide, far, base in ((2, 64, 288, 1108), (3, 42, 220, 1086), (5, 26, 100, 1068), (4, 40, 78, 1100), (4, 40, 366, 1080), (2, 64, 520, 1086), (5, 26, 460, 1104), (4, 40, 590, 1106)):
             rock(t, n, wide, MID + side * far, base)
-    for x, base in ((1190, 1086), (1238, 1086), (1354, 1086), (1396, 1086), (1214, 1118), (1254, 1118), (1340, 1118), (1376, 1118)):
-        t.plant("pine", x, base)
 
 
 def walls(t, sea):
@@ -570,11 +543,11 @@ def space():
     roads = [("box", WEST - HALF, HIGH_STREET[0], EAST + HALF - 1, HIGH_STREET[1] - 1), ("box", WEST - HALF, LOW_STREET[0], EAST + HALF - 1, LOW_STREET[1] - 1),
              ("box", WEST - HALF, DOME_LANE[0], MID, DOME_LANE[1] - 1), ("box", *SQUARE),
              ("box", CENTRE[0] - 88, 402, CENTRE[0] + 88, 420), ("box", HILL[0] + 48, HILL[3] - 4, HILL[2] - 49, 420)]
-    roads += [("box", x - HALF, HIGH_STREET[0], x + HALF - 1, EDGE - 2) for x in (WEST, MID, EAST)]
+    roads += [("box", x - HALF, HIGH_STREET[0], x + HALF - 1, LOW_STREET[1] - 1) for x in (WEST, EAST)] + [("box", MID - HALF, HIGH_STREET[0], MID + HALF - 1, EDGE - 2)]
     roads += [("box", x - 12, HOMES - 6, x + 11, DOME_LANE[0]) for x in DOMES + (HOUSE, AIRLOCK)]
     roads += [("box", x - 14, ROW - 6, x + 13, 420) for x in (OFFICE[0], PLANETARIUM[0])]
     street = t.drawing(*roads)
-    trails = t.drawing(*(("box", x - HALF, EDGE + FACE + 2, x + HALF - 1, H) for x in (WEST, MID, EAST)))
+    trail = t.drawing(("box", MID - HALF, EDGE + FACE + 2, MID + HALF - 1, H))
     x0, y0, x1, y1 = GARDEN
     garden = t.drawing(("shape", [(x0, y0 + 32), (x0 + 28, y0 + 6), (x1 - 28, y0 + 6), (x1, y0 + 32), (x1, y1 - 24), (x1 - 28, y1), (x0 + 28, y1), (x0, y1 - 24)]))
     x, y = GARDEN_MID
@@ -582,7 +555,7 @@ def space():
     pad = t.drawing(("box", *PAD))
     garden_floor(t, garden, way)
     paint(t, pad, soften(slabs(t.rng), 0.5), rim=(108, 106, 130, 255), light=(214, 212, 224, 255))
-    paint(t, street | way | trails, path_tile(), rim=(120, 120, 148, 255), light=(248, 247, 251, 255))
+    paint(t, street | way | trail, path_tile(), rim=(120, 120, 148, 255), light=(248, 247, 251, 255))
     pocks(t)
     north = block(t, 352, 160, 1152, 208) | block(t, 576, 176, 928, 224)
     hill = block(t, *HILL)
@@ -600,8 +573,7 @@ def space():
     moon_garden(t)
     homes(t)
     craters(t)
-    training(t)
-    ways_out(t)
+    way_out(t)
     gateway(t)
     below(t)
     for at in LAMPS:
@@ -610,7 +582,7 @@ def space():
         t.thing(drawn("200_lamps", 18, 28), *at, depth=8)
     walls(t, sea)
     marks(t)
-    t.phone = {"land": land, "path": street | way | trails, "pad": pad, "cliff": north | t.where["face"], "hill": hill, "garden": garden & ~way, "pool": t.where["pool"], "low": t.where["low"], "sand": t.where["sand"], "green": t.where["green"]}
+    t.phone = {"land": land, "path": street | way | trail, "pad": pad, "cliff": north | t.where["face"], "hill": hill, "garden": garden & ~way, "pool": t.where["pool"], "low": t.where["low"]}
     return t
 
 

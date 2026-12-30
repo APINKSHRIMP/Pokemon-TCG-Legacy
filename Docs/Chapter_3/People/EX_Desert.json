@@ -169,8 +169,8 @@
    "at": "Sun",
    "move": "idle_down",
    "says": {
-    "meet": "This side's High Pressure. It says so on the machine. So the Fire and Water Pokemon are a bit lighter on their feet. It's 40 degrees. I've only got the one setting.",
-    "repeat": "Cecil's got rain on his side. I can hear him enjoying it."
+    "meet": "This side's High Pressure. I've got the card, look. So the Fire and Water Pokemon are a bit lighter on their feet. It's 40 degrees. I've only got the one card.",
+    "repeat": "Cecil's got the other card. He holds it up at me when I'm not looking. I'm always looking."
    },
    "times": "M,A",
    "reactions": [
@@ -194,7 +194,7 @@
    "at": "Rain",
    "move": "idle_down",
    "says": {
-    "meet": "Low Pressure, this side. Grass and Lightning Pokemon come up a treat in it. So do my socks.",
+    "meet": "Low Pressure, this side. Grass and Lightning Pokemon come up a treat in it. It's not rained yet. My socks are ready.",
     "repeat": "It isn't rain. It's \"weather\". Rosabel gets \"sunshine\", and I get \"weather\"."
    },
    "times": "M,A",
@@ -207,8 +207,8 @@
        "flag": "ex_day_desert_weather"
       }
      ],
-     "first": "I dried out for nearly a minute. I didn't know what to do with my hands.",
-     "after": "I've asked Rosabel for a bit of sun, for the washing. She's sending it on Tuesday."
+     "first": "It rained! For nearly a minute! I didn't know what to do with my hands.",
+     "after": "We do it every Tuesday now. I've had to buy a second umbrella, for best."
     }
    ]
   },
@@ -263,14 +263,14 @@
    ]
   },
   {
-   "name": "Duck Minder Thora",
+   "name": "Palm Counter Thora",
    "look": "f 3 black|scarf yellow|capri aqua|dark|headband|bread 26",
    "colour": "lime",
-   "at": "Duck",
+   "at": "Palms",
    "move": "idle_down",
    "says": {
-    "meet": "That's Gerald's oasis. Gerald's the duck. You can look at it for free, but he'll come over and stand very close.",
-    "repeat": "He doesn't want bread. He wants to be asked."
+    "meet": "There's ten palm trees. I count them every morning. I've never had eleven, but you can't be too careful.",
+    "repeat": "Still ten. That's a relief."
    },
    "times": "M,A,E",
    "reactions": [
@@ -282,8 +282,8 @@
        "flag": "ex_minis"
       }
      ],
-     "first": "Gerald's got a hat. I don't know where he got it. I've not asked, he's very pleased.",
-     "after": "He takes it off when he goes in. He's got manners."
+     "first": "[!] Eleven! ...No. That was a tall man. He was very nice about it.",
+     "after": "He's come back. I've told him that he can be number eleven until teatime."
     }
    ]
   },
@@ -449,9 +449,9 @@
    "deck": "Lovely Weather For It",
    "cards": "4 ex5-57, 3 ex5-38, 4 ex3-62, 3 ex3-35, 2 ex5-67, 2 ex5-69, 4 ex1-89, 2 ex1-83, 3 ex1-86, 3 ex1-92, 3 ex1-91, 2 ex3-88, 1 ex1-88, 24 ex1-109",
    "says": {
-    "meet": "I bought this coat eleven years ago. This is the first time it's rained. I've been stood here since breakfast.",
+    "meet": "I bought this coat eleven years ago. It's never rained. But when it does, it's going to be ME who looks clever.",
     "repeat": "It's got a hood! I'm saving the hood.",
-    "first_win": "It's gone right through to my vest.",
+    "first_win": "It's ever so warm in here.",
     "rematch_win": "I'll try it with the hood up next time.",
     "loss": "Dry as a bone!"
    },
@@ -473,8 +473,8 @@
    "deck": "Both Feet",
    "cards": "4 ex5-76, 3 ex5-20, 4 ex5-68, 3 ex5-35, 2 ex5-16, 2 ex5-27, 4 ex1-89, 2 ex1-83, 3 ex1-86, 3 ex1-92, 3 ex1-91, 2 ex3-88, 1 ex1-88, 24 ex1-104",
    "says": {
-    "meet": "There are five puddles. I've done four. I'm saving the big one. It's a Friday puddle.",
-    "repeat": "I've done all five! They've filled up again. I might never go home.",
+    "meet": "It's the biggest puddle in the whole world. I'm working up to it. I've done the run-up twice, and I've stopped twice.",
+    "repeat": "I went in! It's got a deep bit! I might never go home.",
     "first_win": "Splash.",
     "rematch_win": "I've gone in over my wellies.",
     "loss": "BOTH FEET! Did you see that?"
@@ -871,20 +871,20 @@
    }
   },
   {
-   "name": "Duck Fan Hattie",
+   "name": "Oasis Fan Hattie",
    "look": "f 2 blonde|hoodie blue|shorts white|light|youngster blue|bread 26",
    "colour": "light_blue",
    "at": "Spot_31",
    "stars": 3,
    "prizes": 5,
-   "deck": "Gerald's Number One Fan",
+   "deck": "The Deep End",
    "core": "3 ex5-18+, 2 ex5-40, 3 ex5-32",
    "says": {
-    "meet": "I'm here for Gerald. I've got his autograph. It's a wet foot.",
-    "repeat": "He looked at me! Then he looked at a leaf. But ME first!",
-    "first_win": "Gerald saw that.",
-    "rematch_win": "He's turned his back. I'd do the same.",
-    "loss": "Gerald! Did you see? He's asleep."
+    "meet": "It's my favourite oasis. I've seen all four. The other three were a car park.",
+    "repeat": "I've got it on a mug. Would you like to see the mug?",
+    "first_win": "Not in front of the oasis.",
+    "rematch_win": "I'll have to go and stand in it for a bit.",
+    "loss": "I threw in a coin for that one."
    },
    "wave": 3
   },
@@ -898,7 +898,7 @@
    "deck": "Sweep It Under The Dune",
    "core": "3 ex3-34+, 3 ex5-45+, 2 ex3-1",
    "says": {
-    "meet": "Moon dust. It blows over from the space lot. I sweep it back, and they sweep it back. We've never met.",
+    "meet": "Moon dust. It comes back on everybody's shoes. I sweep it up and I post it to the space lot, and they post it back. We've never met.",
     "repeat": "They've sent it back in an envelope. With a note. \"YOURS.\"",
     "first_win": "Dusted.",
     "rematch_win": "I've missed a bit. All of it.",

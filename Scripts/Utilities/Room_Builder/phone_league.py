@@ -1,4 +1,4 @@
-"""The whole EX League on the phone: the plaza, the airfield and the four areas round it, joined by the roads between them.
+"""The whole EX League on the phone: the plaza, the airfield and the four areas round it, each at the end of its own road.
 
     python phone_league.py        after building any of those maps
 
@@ -55,9 +55,7 @@ NAMES = {"EX_Space": "Space Centre", "EX_Desert": "Desert", "EX_Camp": "Camp", "
 camp, city, desert = phone_camp.real, phone_city.real, phone_desert.real
 ## (map, its door in the world's px), and the same on the other side
 ROADS = [(("EX_Hub", 0, hub.GATES["EX_Desert"][1] - 68), ("EX_Desert", desert.W, desert.PLAZA_ROAD)), (("EX_Hub", hub.W, hub.GATES["EX_Camp"][1] - 68), ("EX_Camp", 0, camp.HUB_ROAD)), (("EX_Hub", hub.GATES["EX_Space"][0], 0), ("EX_Space", 752, 1120)),
-         (("EX_Hub", hub.AIRFIELD[0], hub.H), ("EX_Airfield", air.HUB_X, 0)), (("EX_Hub", hub.GATES["EX_City"][0], hub.H), ("EX_City", 150, 0)), (("EX_Desert", desert.SPACE_ROAD, 0), ("EX_Space", 208, 1120)),
-         (("EX_Camp", camp.SPACE_X, 0), ("EX_Space", 1296, 1120)), (("EX_Desert", desert.AIR_ROAD, desert.H), ("EX_Airfield", air.DESERT_X, 0)), (("EX_Camp", camp.CITY_X, camp.H), ("EX_City", city.CAMP_X, 0)),
-         (("EX_Airfield", air.W, air.CITY_Y), ("EX_City", 0, city.AIR_ROAD))]
+         (("EX_Hub", hub.AIRFIELD[0], hub.H), ("EX_Airfield", air.HUB_X, 0)), (("EX_Hub", hub.GATES["EX_City"][0], hub.H), ("EX_City", 150, 0))]
 
 
 def shapes(town, s):
@@ -98,7 +96,7 @@ def airfield():
     s.shore(shape("land"))
     s.grass(shape("land"))
     s.sand(shape("sand"))
-    belts(s, (240, 0, air.HUB_X - 60, 120), (air.HUB_X + 60, 0, air.W, air.CITY_Y - 90), (air.HUB_X + 60, air.CITY_Y + 110, air.W, 860), (76, 240, 140, 690))
+    belts(s, (240, 0, air.HUB_X - 60, 120), (air.HUB_X + 60, 0, air.W, 860), (76, 240, 140, 690))
     s.im.paste(ROAD_EDGE, (0, 0), grown(shape("path"), 1))
     s.im.paste(ROAD, (0, 0), shape("path"))
     s.tarmac(shape("slab"))

@@ -174,7 +174,7 @@
        "flag": "ex_day_queue_3"
       }
      ],
-     "first": "I found my mate. He'd been queueing at the back of the fountain. It was the fountain's queue. For pigeons.",
+     "first": "I found my mate. He'd been queueing on the other side of the moat. It was the moat's queue. For pigeons.",
      "after": "He had a lovely time, he says."
     }
    ]
@@ -286,7 +286,7 @@
    "at": "Spot_28",
    "move": "idle_down",
    "says": {
-    "meet": "Desert's on the left, the camp's on the right. Space is up past the big hall. The old city's down on the right, and the planes are down on the left. They're all joined up at the back, too. I point at them all day. My arm's enormous.",
+    "meet": "Desert's on the left, the camp's on the right. Space is up past the big hall. The old city's down on the right, and the planes are down on the left. There's one road to each, and I point at them all day. My arm's enormous.",
     "repeat": "Just the one arm. The other one's normal."
    },
    "times": "M,A"
@@ -514,7 +514,7 @@
    "deck": "Somebody Left The Fan On",
    "cards": "4 ex1-72, 3 ex1-46, 3 ex2-81, 3 ex2-37, 3 ex3-75, 2 ex3-2, 2 ex2-14, 1 ex2-18, 4 ex1-89, 3 ex1-92, 3 ex1-86, 3 ex3-88, 2 ex1-91, 2 ex1-82, 11 ex1-106, 11 ex1-109",
    "says": {
-    "meet": "I do the sandstorm in the desert when the wind's got a day off. It's a very big fan. I've lost two hats and a colleague. He came back.",
+    "meet": "I do the sandstorm in the desert when the wind's got a day off. It's only a little fan. I've lost two hats and a colleague. He came back.",
     "repeat": "Turn it off? I'd love to. It's ever so quiet when it's off.",
     "first_win": "That's blown over.",
     "rematch_win": "I'll find the switch one day.",

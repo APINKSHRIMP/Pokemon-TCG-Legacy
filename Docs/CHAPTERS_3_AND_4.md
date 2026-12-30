@@ -28,7 +28,7 @@ Written 29 December 2026 for a fresh Claude. The first part is what Olly asked f
 - **How long:** at two matches in every part of the day chapter 3 is about 35 days, chapter 4 about 18, with every opponent beaten and every scene seen; the story alone needs far fewer matches.
 - **First names** are used once only, over all chapters.
 - **Everyday life:** 94 little groups of people with something to say are data, `NPC_and_Opponent_Data/Small_Talk.json` (`Small_Talk.gd` puts them on the map); add more whenever there is time. Only the 10 where somebody has to walk, come in or leave are scenes: `Small_Scenes.json`, played by `Small_Scene.gd`, all in the debug menu.
-- **Artists unknown:** the Latias plane, and the walking sprites of Glacia and Drake. Credit them once they are found.
+- **Artists unknown:** the walking sprites of Glacia and Drake. Credit them once they are found.
 
 ## 3. The work, in order
 Commit after each step; each step must be playable on its own.

@@ -15,14 +15,14 @@ import rocks
 from city_kit import City, curve, noise, picture_of, shift
 from city_kit import drawn as cut
 from map_ex_hub import INK, ellipse
-from map_goldridge import DIRT, cover, rails
+from map_goldridge import DIRT, cover
 from map_silver_lake import rough
 from room_kit import PROJECT, Image
 from town_kit import first_tiles, recolour, soften
 
 W, H = 1920, 1888
 OLD, GIANT, STRANGE, FAIRY, LAMPS, WOOD = "24_holon_forest", "84_giant_forest", "85_strange_places", "260_fairy_ring", "262_forest_lamps", "261_old_trees"
-CAPS, CAPS_LIT, SWAMP, LILIES, RAILS, LAKE_TREES = "258_glow_mushrooms", "259_glow_mushrooms_lit", "218_swamp", "276_lilies", "254_rails_long", "274_lake_trees"
+CAPS, CAPS_LIT, SWAMP, LILIES, LAKE_TREES = "258_glow_mushrooms", "259_glow_mushrooms_lit", "218_swamp", "276_lilies", "274_lake_trees"
 SHADE = (20, 26, 40, 96)
 CROWN = (960, 800)                      # the middle of the path round the Power Tree
 RING = (306, 212, 232, 146)             # its outer and inner half width and height
@@ -32,14 +32,13 @@ VERGE = (1612, 1782)                    # the grass that's kept short on both si
 PLANE = (140, 1633)                     # its left top corner, with its wheels on the middle of the strip; League_Plane.gd draws it
 # middle and half width and height of every glade
 GLADES = {"map": (470, 1474, 116, 62), "stump": (960, 1312, 214, 120), "stones": (322, 900, 182, 116), "mud": (410, 520, 206, 108), "cave": (930, 330, 168, 88),
-          "nearly": (1540, 330, 172, 94), "pool": (1590, 800, 206, 134), "rail": (1500, 1330, 244, 112)}
+          "nearly": (1540, 330, 172, 94), "pool": (1590, 800, 206, 134), "bench": (1486, 1300, 112, 62)}
 WAYS = ([(560, 1650), (556, 1560), (556, 1440)], [(556, 1440), (690, 1444), (770, 1410), (820, 1340)], [(556, 1440), (560, 1330), (530, 1220), (400, 1120), (330, 1000)],
         [(960, 990), (950, 1100), (950, 1196), (850, 1240), (820, 1340)], [(820, 1340), (850, 1404), (960, 1424), (1070, 1404), (1170, 1330)], [(1170, 1330), (1240, 1350), (1330, 1350), (1400, 1392), (1520, 1400), (1636, 1384)],
         [(1450, 1400), (1430, 1480), (1460, 1570), (1450, 1650)], [(500, 880), (600, 850), (690, 830)], [(330, 1000), (322, 910), (500, 880)], [(322, 910), (262, 850), (244, 760), (268, 660), (340, 604), (440, 600), (540, 552), (620, 470), (700, 420)],
         [(700, 420), (790, 356), (930, 352), (1090, 336)], [(770, 660), (700, 580), (590, 510)], [(970, 610), (930, 520), (940, 400), (930, 352)], [(1090, 336), (1190, 370), (1290, 356), (1440, 396), (1560, 392), (1680, 336)],
         [(1230, 790), (1330, 830), (1400, 820), (1500, 846), (1590, 838)], [(1400, 820), (1390, 660), (1460, 540), (1500, 450), (1480, 400)], [(1500, 846), (1580, 920), (1640, 1050), (1640, 1200), (1610, 1290), (1636, 1384)])
 WAY_OUT = [(1680, 336), (1760, 350), (1840, 328), (1960, 330)]
-TRACK = [(1960, 1300), (1780, 1290), (1640, 1326), (1500, 1340), (1330, 1336)]
 POND = [(1640, 760), (1690, 700), (1790, 690), (1850, 750), (1846, 850), (1770, 906), (1680, 890), (1636, 830)]
 MUD = (374, 512, 122, 54)
 PUDDLE = (370, 504, 40, 17)
@@ -248,7 +247,8 @@ def forest():
     fallen_leaves(t, near)
     t.way = path
     t.phone = {"open": t.open_ground | island, "path": path, "pond": pond, "mud": t.mud, "strip": strip, "pink": t.pink}
-    railway(t)
+    waiting_place(t)
+    t.take(PINK_FROM - 40, 296, W, 372)
     power_tree(t)
     landing(t)
     stump(t)
@@ -584,32 +584,12 @@ def pool(t):
         lantern(t, x, base)
 
 
-def railway(t):
-    """The end of a line nobody can remember the other end of."""
-    rails(t, TRACK, 0.82)
-    d = ImageDraw.Draw(t.ground)
-    for _ in range(420):                    # the wood is taking it back
-        x, y = t.rng.randint(1310, W - 4), t.rng.randint(1276, 1356)
-        d.line((x, y, x + t.rng.choice((-1, 0, 1)), y - t.rng.randint(2, 4)), fill=t.rng.choice(((70, 118, 52, 255), (112, 146, 58, 255), (54, 92, 50, 255))))
-    t.stand(drawn(RAILS, 10, 52), 1752, 1310, depth=20)
-    end = drawn(RAILS, 8, 52).crop((40, 0, 52, 33))
-    t.stand(end, 1322, 1351, depth=20, inset=1)
-    x0, y0, x1, y1 = (1400, 1262, 1570, 1300)
-    plank = recolour(drawn("95_paths", 10, 60).crop((4, 1, 56, 21)), lambda c: (c[0] * 0.70, c[1] * 0.70, c[2] * 0.66))
-    t.ground.paste(t.pattern(plank, x1 - x0, y1 - y0), (x0, y0))
-    d = ImageDraw.Draw(t.ground)
-    d.rectangle((x0, y0, x1, y1), outline=INK)
-    d.rectangle((x0, y1, x1, y1 + 8), fill=(86, 60, 44, 255), outline=INK)
-    for x in range(x0 + 12, x1, 36):
-        d.rectangle((x, y1 + 1, x + 4, y1 + 9), fill=(112, 78, 54, 255), outline=INK)
-    t.take(x0 - 6, y0 - 4, x1 + 6, y1 + 14)
-    bench = drawn("238_station_front", 3, 30)
-    for x in (1424, 1546):
-        t.stand(bench, x, 1277, depth=8, shadow=False)
-    t.read("Platform", "A platform. The timetable says the next train's at 4.15. It doesn't say which year.", 1486, 1268, 50)
-    t.read("Wagon", "A wagon full of stones. A label says \"CURSED. THIS WAY UP.\"", 1752, 1312, 50)
-    for x, base in ((1380, 1290), (1690, 1424)):
-        lantern(t, x, base)
+def waiting_place(t):
+    """A bench under a lamp, for a train that never had a railway."""
+    x, base = 1486, 1274
+    t.stand(drawn("238_station_front", 3, 30), x, base, depth=8)
+    t.read("Timetable", "A bench, with a timetable nailed to it. The next train's at 4.15. There's no railway. There's never been a railway.", x, base - 2, 40)
+    lantern(t, x + 38, base + 4)
 
 
 # -- everything that grows ---------------------------------------------------------------------------------

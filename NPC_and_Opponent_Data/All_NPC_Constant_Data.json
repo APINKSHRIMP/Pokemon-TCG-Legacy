@@ -2543,7 +2543,7 @@
     "Telescope Cleaner Queenie": {
       "sprite": "ExSpace_07",
       "message_colour": "light_blue",
-      "friendly_name": "Hildegard"
+      "friendly_name": "Queenie"
     },
     "Postcard Writer Dorabella": {
       "sprite": "ExSpace_08",
@@ -2647,7 +2647,7 @@
       "message_colour": "dark_blue",
       "friendly_name": "Damian"
     },
-    "Duck Minder Thora": {
+    "Palm Counter Thora": {
       "sprite": "ExDesert_10",
       "message_colour": "lime",
       "friendly_name": "Thora"
@@ -9939,9 +9939,9 @@
       "message_colour": "dark_red",
       "music": "Fun_battle (Pinball Red Field)"
     },
-    "Duck Fan Hattie": {
+    "Oasis Fan Hattie": {
       "sprite": "ExDesert_37",
-      "deck": "Gerald's Number One Fan",
+      "deck": "The Deep End",
       "prize_cards": 5,
       "coin_reward": "EX Desert 25",
       "stars": 3,

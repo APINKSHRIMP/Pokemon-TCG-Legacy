@@ -44,8 +44,8 @@
       "at": "Spot_17",
       "move": "idle_down",
       "says": {
-        "meet": "It's blue wheat. You get blue flour, and you get blue bread. It tastes of bread. Everybody's disappointed.",
-        "repeat": "I've planted some yellow. It's come up tartan."
+        "meet": "I used to do blue wheat. You got blue flour, and you got blue bread. It tasted of bread. Everybody was so disappointed that I do grass now.",
+        "repeat": "It's the easiest thing I've ever grown. I just stopped."
       },
       "times": "M,A,E",
       "reactions": [
@@ -58,7 +58,7 @@
             }
           ],
           "first": "So it was a transmitter the whole time? I've been apologising to that field for eleven years.",
-          "after": "I've gone back to being rude to the wheat. We're both happier."
+          "after": "I've gone back to being rude to it. We're both happier."
         }
       ]
     },

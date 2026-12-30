@@ -243,16 +243,17 @@ def hub():
 
 
 def back_row(t):
-    """The Elite Hall, and the halls that were already here: shut, but too good to take down."""
+    """The Elite Hall by itself in the middle of its terrace: a clipped hedge and one long row of trees run up to it from both sides."""
     lit(t, "64_elite_hall", 1, 224, MID, BACK, target="EX_Elite_Hall", size=(34, 14), colours=48)
-    for n, x, wide, name, words in (
-            (2, 212, 108, "Pyramid", "It's shut, and dark. Somebody inside is saying \"Left. LEFT. Your other left.\""),
-            (1, 340, 66, "Tower", "It's shut. There's a note. \"The lift goes up. It has never said anything about down.\""),
-            (3, 828, 82, "Palace", "It's shut. The Pokemon in here made all their own decisions. They decided to go home."),
-            (5, 946, 108, "Dome", "It's shut. You can hear one person clapping, a long way in."),
-            (4, 1090, 138, "Pike", "It's shut. The queue goes in at the head and comes out at the tail. Nobody will say what's in the middle.")):
-        lit(t, "63_frontier_buildings", n, wide, x, BACK, "118_night_frontier")
-        t.read(name, words, x if n != 4 else x - 48, BACK - 2, 40)
+    gate = GATES["EX_Space"][0]
+    for x0, x1 in ((76, gate - 56), (W - 76 - (gate - 132), W - 76)):
+        t.hedge(x0, BACK - 18, x1, BACK - 4)
+        t.solid(x0, BACK - 16, x1 - x0, 8)
+        t.take(x0 - 2, BACK - 20, x1 + 2, BACK)
+        for k in range(8):
+            t.plant("round", round(x0 + 18 + k * (x1 - x0 - 36) / 7), BACK - 28, keep=12)
+        for k in range(3):
+            bed(t, round(x0 + 54 + k * (x1 - x0 - 108) / 2) - 36, BACK + 6, 4, 1, (0, 4, 1, 7))
 
 
 def stall(t, n, x, base, name, words):
@@ -344,7 +345,7 @@ def bed(t, x0, y0, columns, rows, kinds):
 
 
 def gardens(t):
-    """The same beds, hedges, benches and fountains on either side."""
+    """The same beds, hedges and benches on either side. Every bench has its back to a hedge and looks at the road."""
     bench = drawn("275_castle_garden", 10, 30)
     mixed = (0, 4, 1, 7)
     for side in (-1, 1):
@@ -352,7 +353,6 @@ def gardens(t):
         kinds = mixed[::-side]
         for dx in (404, 292):
             bed(t, at(dx) - 44, 692, 5, 2, kinds)
-            t.thing(bench, at(dx), AVENUE[1] + 22, depth=9)
         bed(t, at(404) - 44, 988, 5, 2, kinds)
         bed(t, at(296) - 28, 478, 3, 2, kinds)
         for x0, x1, y in ((132, 184, 536), (290, 400, 536), (132, 400, 670), (132, 316, 962)):
@@ -360,9 +360,8 @@ def gardens(t):
             t.hedge(low, y, high, y + 14)
             t.solid(low, y + 2, high - low, 8)
             t.take(low - 2, y - 2, high + 2, y + 18)
-        t.thing(drawn("281_ex_decor", 2, 44), at(84), BACK + 52, depth=16)
-        t.thing(drawn("281_ex_decor", 7, 52), at(112), SOUTH[0] - 10, depth=12)
-        t.thing(bench, at(172), SOUTH[1] + 40, depth=9)
+        for dx, y in ((324, AVENUE[0] - 8), (272, AVENUE[0] - 8), (118, SOUTH[0] - 8)):
+            t.thing(bench, at(dx), y, depth=9)
     for x in (YARD[0] + 18, YARD[2] - 18):
         t.thing(drawn("281_ex_decor", 4, 30), x, YARD[3] - 8, depth=10)
 
@@ -386,7 +385,7 @@ def rows_of(t, kinds, x0, y0, x1, y1, across=32, down=26):
 
 def woods(t):
     leafy = ("round", "round_dark")
-    rows_of(t, leafy, 8, 20, W - 8, 112)
+    rows_of(t, leafy, 8, 20, W - 8, 138)
     for x0, x1 in ((8, 44), (W - 44, W - 8)):
         rows_of(t, leafy, x0, 124, x1, 306)
         rows_of(t, leafy, x0, 380, x1, 400)
@@ -396,11 +395,6 @@ def woods(t):
     for x in range(160, 400, 32):
         for u in both(x):
             t.plant("round", u, 398, keep=12)
-    for gate, kind in (("EX_Desert", "palm_mid"), ("EX_Camp", "pine_short")):
-        x, base, _ = GATES[gate]
-        t.plant(kind, x + (64 if x < MID else -64), base - 28)
-    for dx in (-72, 72):
-        t.plant("blossom", GATES["EX_City"][0] + dx, 1076)
 
 
 def walls(t, face, moat):
@@ -417,7 +411,7 @@ def marks(t):
                      **{"Queue_%d" % k: (1040 - 28 * k, CY + 14) for k in range(1, 6)}, "Queue_End": (872, CY + 14),
                      "Scoreboard_Mark": (BOARD[0], 1044), "Hall_Steps": (MID, TERRACE + 56), "Hall_Front": (MID, BACK + 40), "Meet": (MID, 960)}.items():
         t.marker(name, *at)
-    spots = [(180, 266), (308, 266), (384, 266), (872, 266), (994, 266), (1156, 266),                                          # the terrace
+    spots = [(183, 270), (289, 270), (424, 286), (852, 286), (991, 270), (1097, 270),                                          # the terrace
              (508, 296), (772, 296), (300, 580), (364, 610), (160, 590), (1120, 590),                                           # and the avenue
              (MID - 200, 520), (MID + 200, 520), (MID - 200, 690), (MID + 200, 690), (MID - 100, 578), (MID + 100, 578), (MID - 76, 700), (MID + 76, 700),
              (92, 660), (92, 780), (W - 92, 660), (W - 92, 780), (150, 904), (300, 918), (376, 890), (470, 904), (810, 904), (904, 890), (980, 918), (1130, 904),

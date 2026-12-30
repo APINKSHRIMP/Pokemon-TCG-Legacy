@@ -10,7 +10,7 @@ import phone_space  # noqa: F401  (adds the dish and the eye to the icons)
 from phone_maps import BLUE, DRAWN, FOLDER, GOLD, GREEN, NAVY, ORANGE, PURPLE, RED, SLATE, Image, Sheet, grown
 
 SCALE = 0.24                    # of the sheet; it is saved at twice its size
-PINK, HILL, CLIFF, WHEAT, WHEAT_ROW = (222, 186, 198), (232, 204, 214), (126, 96, 168), (84, 136, 216), (60, 100, 180)
+PINK, HILL, CLIFF = (222, 186, 198), (232, 204, 214), (126, 96, 168)
 CANAL, STONE, STONE_RIM = (112, 200, 240), (250, 238, 214), (180, 120, 132)
 AQUA, AQUA_DARK = (92, 188, 184), (36, 116, 128)
 SAGE, SILVER, SPIKES, SPIKE_LIGHT, WOOD = (168, 208, 190), (190, 212, 226), (92, 114, 176), (158, 178, 224), (190, 172, 156)
@@ -39,18 +39,6 @@ DRAWN["delta"] = (SLATE, """
 .##.....##.
 ###########
 ###########""")
-DRAWN["wheat"] = (BLUE, """
-.....#.....
-...#.#.#...
-...##.##...
-.#..###..#.
-.##..#..##.
-..###.###..
-....###....
-.....#.....
-.....#.....
-.....#.....
-.....#.....""")
 DRAWN["apple"] = (PURPLE, """
 .....##....
 ....##.....
@@ -134,10 +122,6 @@ def village():
     outlined(s, flat(s, p["water"]), CANAL, NAVY)
     for x0, y0, x1, y1 in t.open[1:]:
         s.d.rectangle(s.at(x0, y0) + s.at(x1, y1), fill=STONE)
-    outlined(s, flat(s, p["fields"]), WHEAT, NAVY)
-    for x0, y0, x1, y1 in real.FIELDS:
-        for y in range(y0 + 42, y1 - 6, 40):
-            s.d.line(s.at(x0 + 6, y) + s.at(x1 - 8, y), fill=WHEAT_ROW)
     x, y, a, b = real.CIRCLE
     s.d.ellipse(s.at(x - a, y - b) + s.at(x + a, y + b), fill=STONE, outline=RED, width=2)
     s.icon("transmitter", real.CX, real.CY - 20)
@@ -146,7 +130,6 @@ def village():
     s.icon("bed", real.GUEST[0], real.GUEST[1] - 50, "Holon_Guest_House")
     s.icon("cards", real.SHOP[0], real.SHOP[1] - 50, "Holon_Card_Shop")
     s.icon("delta", x, y)
-    s.icon("wheat", 216, 747)
     s.icon("apple", 1140, 710)
     s.icon("dish", 1272, 1000, paint=SLATE)
     return s

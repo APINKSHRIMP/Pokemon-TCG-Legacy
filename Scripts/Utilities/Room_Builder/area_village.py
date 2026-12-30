@@ -1,4 +1,4 @@
-"""Holon and its lake. The village is a neat little town in slightly the wrong colours: rose grass, turquoise trees, blue wheat, and
+"""Holon and its lake. The village is a neat little town in slightly the wrong colours: rose grass, turquoise trees, and
 an eight-cornered canal round the transmitter tower that hums over all of it. The lake is the next map: silent, silver and misty, with
 straight jetties that meet on a small island in the middle.
 """
@@ -155,7 +155,6 @@ CIRCLE = (1042, 1008, 100, 72)          # the battle circle
 HILL, CLIFF, STEPS = (806, -80, W + 80, 200), 44, 1120
 AVENUE, WEST_LANE, EAST_STREET, ORCHARD_LANE, SOUTH_STREET = (176, 312, 1196, 370), (40, 560, 412, 612), (980, 560, 1340, 612), (980, 806, 1340, 862), (40, 1010, 906, 1062)
 SQUARE = (906, 892, 1180, 1128)
-FIELDS = ((40, 644, 174, 850), (258, 644, 392, 850))
 STREETS = (AVENUE, WEST_LANE, EAST_STREET, ORCHARD_LANE, SOUTH_STREET, SQUARE, (412, 312, 980, 862), (FOREST_X - 28, -4, FOREST_X + 28, 340), (190, 600, 242, 1020), (1288, 580, 1340, 850),
            (CX - 28, 850, CX + 28, 1020), (LAKE_X - 28, 850, LAKE_X + 28, 900), (LAKE_X - 28, 1120, LAKE_X + 28, H), (STEPS - 28, 236, STEPS + 28, 330), (594, 286, 798, 330))
 BRIDGES = ((RING[0] - 6, CY - 28, ISLE[0] + 6, CY + 28), (ISLE[2] - 6, CY - 28, RING[2] + 6, CY + 28), (CX - 28, ISLE[3] - 6, CX + 28, RING[3] + 6),
@@ -184,10 +183,9 @@ def village():
     run_on(t, way)
     t.water, t.high, t.face, t.way = water, high, face, way
     canal(t)
-    fields = t.drawing(*[("box", x0, y0, x1 - 1, y1 - 1) for x0, y0, x1, y1 in FIELDS])
-    t.grass = ~way & ~water & ~face & ~fields
-    t.phone = {"way": way, "water": water, "high": high, "face": face, "fields": fields}
-    t.busy |= way | water | face | fields
+    t.grass = ~way & ~water & ~face
+    t.phone = {"way": way, "water": water, "high": high, "face": face}
+    t.busy |= way | water | face
     for box in BRIDGES:
         bridge(t, *box, box in (BRIDGES[2],))
     fall(t, (CUT_IN[0] + CUT_IN[2]) // 2, HILL[3] - 14, HILL[3] + CLIFF + 2, CUT_IN[2] - CUT_IN[0])
@@ -444,42 +442,6 @@ def observatory(t):
     t.read("Observatory", "The observatory. The telescope's pointing at the lake. You can see somebody measuring it.", x, base, 50)
 
 
-def wheat():
-    """Blue wheat, one row in front of the other."""
-    im = Image.new("RGBA", (16, 12), (70, 104, 168, 255))
-    d = ImageDraw.Draw(im)
-    for k in range(4):
-        x, y = k * 4 + 1, (0, 2, 1, 2)[k]
-        d.line((x, y + 5, x, y + 9), fill=(58, 88, 150, 255))
-        d.rectangle((x - 1, y, x + 1, y + 4), fill=(116, 158, 214, 255))
-        d.line((x - 1, y, x - 1, y + 3), fill=(164, 198, 236, 255))
-        d.point((x, y), fill=(210, 228, 246, 255))
-    return im
-
-
-SOIL = (150, 112, 116, 255)
-
-
-def sow(t):
-    """Two fields in even strips, half as high as a person's knee, with the soil between them."""
-    d = ImageDraw.Draw(t.ground)
-    for x0, y0, x1, y1 in FIELDS:
-        d.rectangle((x0, y0, x1 - 1, y1 - 1), fill=SOIL, outline=(108, 78, 92, 255))
-        for y in range(y0 + 7, y1 - 4, 6):
-            d.line((x0 + 3, y, x1 - 4, y), fill=(136, 100, 108, 255))
-        for y in range(y0 + 6, y1 - 30, 40):
-            row = t.pattern(wheat(), x1 - x0 - 12, 32)
-            ImageDraw.Draw(row).rectangle((0, 0, row.width - 1, 31), outline=(44, 68, 124, 255))
-            t.ground.paste(row, (x0 + 6, y))
-            d.rectangle((x0 + 7, y + 28, x1 - 8, y + 31), fill=(48, 74, 132, 255))
-            d.rectangle((x0 + 8, y + 32, x1 - 6, y + 34), fill=(112, 82, 96, 255))
-
-
-def bluer(im):
-    """Straw of the same wheat."""
-    return recolour(im, lambda c: (c[2] * 0.62 + 44, c[1] * 0.66 + 40, min(255, c[0] * 0.92 + 24)) if c[0] > c[2] + 30 else c)
-
-
 def odd_fruit(im, x0=0.0, y0=0.0):
     """The orchard's trees: turquoise leaves and blue apples. Only right of x0 and below y0 (shares of the picture)."""
     def change(c):
@@ -494,7 +456,6 @@ def odd_fruit(im, x0=0.0, y0=0.0):
 
 
 def farm(t):
-    sow(t)
     lit(t, FARM, 1, 96, 92, 526)
     garden_path(t, 92, 526, 560, 30)
     t.read("Barn", "A barn. There's a Miltank in there who's been Water type since Tuesday. She does the washing-up.", 92, 526, 50)
@@ -507,11 +468,8 @@ def farm(t):
     t.read("Round_House", "A house with stairs round the outside. They live upstairs. They've never found the inside.", 312, 526, 30)
     prop(t, FARM, 2, 34, 370, 544, 18)
     t.read("Well", "A well. The water's Grass type today. You can hear it rustling.", 370, 544, 36)
-    prop(t, FARM, 14, 38, 154, 540, 14, bluer)
-    prop(t, FARM, 16, 30, 325, 762, 10)
-    t.read("Scarecrow", "A scarecrow. It's got a lab coat on. The Murkrow bring it questions.", 325, 850, 60)
-    for x0, _, x1, y1 in FIELDS:
-        fence(t, x0, x1, y1 + 14)
+    for x, y in ((70, 700), (124, 724), (76, 790), (132, 830), (300, 704), (356, 730), (296, 800), (352, 836)):
+        t.tree("oak", x, y)
 
 
 def garden_path(t, cx, base, front, path):
@@ -659,7 +617,7 @@ def woods(t):
 def walls(t):
     ys, xs = np.indices((H, W))
     plateau = t.high & ~t.drawing(("box", OBSERVATORY[0] - 90, 120, OBSERVATORY[0] + 90, HILL[3]))
-    shut = shift(t.water, 0, -3) | shift(t.water, 0, 3) | shift(t.water, 3, 0) | shift(t.water, -3, 0) | t.face | t.phone["fields"] | plateau
+    shut = shift(t.water, 0, -3) | shift(t.water, 0, 3) | shift(t.water, 3, 0) | shift(t.water, -3, 0) | t.face | plateau
     shut |= (ys < 60) & (abs(xs - FOREST_X) > 34) | (ys > H - 22) & (abs(xs - LAKE_X) > 34) | (xs < 16) | (xs > W - 16)
     for x0, y0, x1, y1 in t.open:
         shut[round(y0):round(y1), round(x0):round(x1)] = False

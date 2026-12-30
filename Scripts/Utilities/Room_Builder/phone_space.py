@@ -68,8 +68,7 @@ def space():
     for _ in range(90):
         s.d.point((s.rng.randrange(s.w), s.rng.randrange(top - 4)), fill=WHITE)
     s.d.line((0, top, s.w, top), fill=(150, 108, 184))
-    for name, colour in (("low", LOW), ("sand", (244, 196, 142)), ("green", (150, 200, 130))):
-        s.im.paste(colour, (0, 0), shape(name))
+    s.im.paste(LOW, (0, 0), shape("low"))
     for name, colour, rim in (("cliff", HIGH, 1), ("hill", HIGH, 1), ("garden", (88, 184, 172), 2), ("pool", SEA[0], 1), ("pad", (150, 156, 186), 1)):
         s.im.paste(NAVY, (0, 0), grown(shape(name), rim))
         s.im.paste(colour, (0, 0), shape(name))

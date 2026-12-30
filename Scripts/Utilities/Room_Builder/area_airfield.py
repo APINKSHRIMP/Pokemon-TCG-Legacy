@@ -1,6 +1,6 @@
 """The EX League's airfield, in the south-west of the ring: hangars, terminal and control tower in one row along the back, the
 apron with the two planes in front of them (the game puts those there itself: EX_Airfield.gd), a walk to watch from, the
-runway, and the promenade and the sea below. One straight road runs from the hub down to the sea, past the turning to the city.
+runway, and the promenade and the sea below. One straight road runs from the hub down to the sea.
 """
 import numpy as np
 from PIL import ImageDraw
@@ -8,12 +8,12 @@ from PIL import ImageDraw
 import map_southern_island as isl
 import rocks
 from city_kit import City, drawn, picture_of, shift
-from map_ex_hub import INK, STREET, lantern, lay, lit, paint, rows_of, stall, standing
+from map_ex_hub import INK, STREET, lantern, lay, lit, paint, rows_of, standing
 from room_kit import Image
 from town_kit import ASPHALT, PAINT
 
 W, H = 1504, 1056
-DESERT_X, HUB_X, CITY_Y = 176, 1296, 612
+HUB_X = 1296
 BACK = 276                      # the foot of the buildings along the back
 ROAD = 32                       # half of one
 APRON = (212, 334, 1176, 540)
@@ -211,8 +211,8 @@ def airfield():
     paint(t, beach, isl.SAND, rim=(196, 170, 112, 255), light=(246, 230, 182, 255))
     apron = t.drawing(("box", *APRON), *[("box", x - 26, APRON[3] - 4, x + 26, RUNWAY[1] + 2) for x in TAXIWAYS])
     strip = t.drawing(("box", *RUNWAY))
-    paths = t.drawing(("box", DESERT_X - ROAD, -2, DESERT_X + ROAD, APRON[1]), ("box", HUB_X - ROAD, -2, HUB_X + ROAD, PROMENADE[1]), ("box", DESERT_X - ROAD, BACK - 2, HUB_X + ROAD, APRON[1]),
-                      ("box", HUB_X - ROAD, CITY_Y - ROAD, W + 2, CITY_Y + ROAD), ("box", APRON[0], WALK[0], HUB_X, WALK[1]), ("box", 212, PROMENADE[0], HUB_X + ROAD, PROMENADE[1])) & land
+    paths = t.drawing(("box", HUB_X - ROAD, -2, HUB_X + ROAD, PROMENADE[1]), ("box", APRON[0], BACK - 2, HUB_X + ROAD, APRON[1]),
+                      ("box", APRON[0], WALK[0], HUB_X, WALK[1]), ("box", 212, PROMENADE[0], HUB_X + ROAD, PROMENADE[1])) & land
     lay(t, paths, STREET)
     paint(t, apron & ~paths, concrete(), rim=(104, 110, 124, 255), light=(214, 218, 226, 255))
     d = ImageDraw.Draw(t.ground)
@@ -288,8 +288,6 @@ def bench(t, x, base):
 
 
 def beside_the_runway(t):
-    stall(t, 1, 560, WALK[0] - 2, "Runway_Snacks", "Toffee apples and tea. \"PLEASE DO NOT FEED THE PILOTS\".")
-    stall(t, 4, 764, WALK[0] - 2, "Lanterns", "Paper lanterns. They used to be the runway lights.")
     for x in (236, 336, 500, 824, 940, 1090, 1220):
         lantern(t, x, WALK[0] - 4)
     for x in (270, 310, 640, 684, 1090, 1130):
@@ -299,31 +297,18 @@ def beside_the_runway(t):
 
 
 def ways_out(t):
-    t.door("EX_Desert", DESERT_X, 8, "below", (60, 14))
     t.door("EX_Hub", HUB_X, 8, "below", (60, 14))
-    t.door("EX_City", W - 8, CITY_Y, "left", (14, 60))
-    t.open += [(DESERT_X - 28, 0, DESERT_X + 28, BACK), (HUB_X - 28, 0, HUB_X + 28, BACK), (HUB_X, CITY_Y - 28, W, CITY_Y + 28)]
+    t.open.append((HUB_X - 28, 0, HUB_X + 28, BACK))
     standing(t, drawn("279_ex_gates", 1, 84), None, HUB_X, 180, 32, None)
     for x in (-46, 46):
         lantern(t, HUB_X + x, 236)
-        lantern(t, DESERT_X + x, 236)
-        lantern(t, DESERT_X + x, 110)
-    for x in (1400, 1470):
-        for y in (CITY_Y - 40, CITY_Y + 88):
-            t.plant("blossom", x, y)
-    lantern(t, 1366, CITY_Y - 38)
-    lantern(t, 1366, CITY_Y + 54)
 
 
 def by_the_sea(t):
-    lit(t, "207_towers", 1, 60, 128, 858)
-    t.read("Lighthouse", "A lighthouse. It's switched off when a plane's coming, because the pilots keep following it.", 128, 856, 50)
-    t.light(128, 780, 2.6, 0.7)
     base = PROMENADE[1] + 20
     for x in range(270, 1200, 180):
         bench(t, x, base)
         lantern(t, x + 90, base)
-    stall(t, 5, 720 - 36, PROMENADE[0] - 2, "Goldeen", "\"WIN A GOLDEEN\". There's only one left. It's doing very well.")
     for x in range(224, 1330, 60):
         if t.free(x - 14, base - 12, x + 14, base + 10):
             t.plant("palm_mid", x, base + 12, keep=10)
@@ -331,11 +316,9 @@ def by_the_sea(t):
 
 def woods(t):
     leafy = ("round", "round_dark")
-    rows_of(t, leafy, 84, 20, DESERT_X - 48, 110)
-    rows_of(t, leafy, DESERT_X + 48, 20, HUB_X - 48, 140)
-    rows_of(t, leafy, HUB_X + 52, 20, W - 4, CITY_Y - 74)
-    rows_of(t, leafy, HUB_X + 52, CITY_Y + 124, W - 4, COAST - 40)
-    rows_of(t, leafy, 88, 230, 130, 700, across=40)
+    rows_of(t, leafy, 84, 20, HUB_X - 48, 140)
+    rows_of(t, leafy, HUB_X + 52, 20, W - 4, COAST - 40)
+    rows_of(t, leafy, 84, 150, 180, 760)
 
 
 def marks(t):
@@ -344,7 +327,7 @@ def marks(t):
         t.marker(name, *at)
     spots = [(566, 300), (760, 304), (656, 302), (1160, 304), (888, 304), (1040, 306), (980, 306), (1000, 360), (610, 304), (300, 360),
              (1008, 440), (1108, 398), (520, 440), (840, 440), (280, 500), (500, 608), (270, 670), (812, 606), (940, 670), (610, 672),
-             (768, 672), (1110, 672), (330, 306), (HUB_X, 306), (1240, 306), (DESERT_X, 220), (HUB_X, 480), (HUB_X, 560), (330, 836), (440, 836),
+             (768, 672), (1110, 672), (330, 306), (HUB_X, 306), (1240, 306), (560, 616), (HUB_X, 480), (HUB_X, 560), (330, 836), (440, 836),
              (560, 836), (820, 836), (930, 880), (1040, 836), (1180, 836), (HUB_X, 730)]
     for i, at in enumerate(spots, 1):
         t.marker("Spot_%d" % i, *at)

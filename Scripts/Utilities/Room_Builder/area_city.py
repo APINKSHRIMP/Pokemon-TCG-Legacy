@@ -11,8 +11,8 @@ from PIL import ImageDraw
 import map_southern_island as isl
 import rocks
 from city_kit import City, drawn, noise, picture_of, quay_wall, shift
-from map_ex_hub import CONCRETE, INK, blob, ellipse, paint
-from map_goldridge import cover, night_glow
+from map_ex_hub import INK, blob, ellipse, paint
+from map_goldridge import night_glow
 from room_kit import Image
 from rooms_city import restaurant, theatre
 from town_kit import ch, recolour, soften
@@ -23,9 +23,9 @@ NIGHT = {OLD: "107_night_old_city", MORE: "119_night_old_city_more"}
 LAMPS, STALLS, FOOD, NOODLES = "200_lamps", "278_ex_stalls", "98_market", "233b"
 BLOSSOMS, LILIES, BOATS, INSIDE = "210_blossom_trees", "276_lilies", "220_boats_more", "82_old_city_inside"
 
-GATE_X, AXIS, QUAY_X, EAST_X, CAMP_X = 150, 608, 1110, 1350, 1190      # the lines from north to south
+GATE_X, AXIS, QUAY_X, EAST_X, GROVE_X = 150, 608, 1110, 1350, 1190     # the lines from north to south
 NORTH, MIDDLE, BANK, SOUTH = (336, 392), (516, 578), (684, 746), (848, 900)     # the streets from west to east
-AIR_ROAD = 1162
+LOW_STREET = 1162
 ROW_A, ROW_B, ROW_C = 512, 680, 988            # where the houses' feet stand
 STREAM_X, CANAL_Y, WATER = 940, 797, 42
 TERRACE = (446, 150, 770, 292)
@@ -157,10 +157,10 @@ def lay_ground(t):
     beach = land & (isl.away(sea, 16) < 11 + noise(t, 20, 9) * 2) & ~quay & ~canal
     paint(t, beach, isl.SAND, rim=(188, 162, 112, 255), light=(240, 222, 172, 255))
     ways = [("box", x0, y0, x1, y1) for x0, y0, x1, y1 in (
-        (GATE_X - 28, 0, GATE_X + 28, AIR_ROAD), (GATE_X - 28, *_across(NORTH, 1378)), (GATE_X - 28, *_across(MIDDLE, 1378)), (GATE_X - 28, *_across(BANK, 1378)),
+        (GATE_X - 28, 0, GATE_X + 28, LOW_STREET), (GATE_X - 28, *_across(NORTH, 1378)), (GATE_X - 28, *_across(MIDDLE, 1378)), (GATE_X - 28, *_across(BANK, 1378)),
         (GATE_X - 28, *_across(SOUTH, 1340)), (EAST_X - 28, NORTH[0], EAST_X + 28, BANK[1]), (AXIS - 32, 300, AXIS + 32, 540), (534, 540, 682, 720), (AXIS - 32, 740, AXIS + 32, 860),
-        (CAMP_X - 40, 0, CAMP_X + 40, 350), (QUAY_X - 32, 740, QUAY_X + 32, 1000), (0, AIR_ROAD - 26, 750, AIR_ROAD + 26), (740, 1000, 900, 1044), (AXIS - 32, 1100, AXIS + 32, 1150),
-        (GATE_X, 978, 220, 1022), (416, 978, 480, 1022), (SHRINE[0] - 52, 166, CAMP_X, 214), (CAMP_X, 230, BENCH[0] + 44, 276), (48, 520, GATE_X, 572))]
+        (GROVE_X - 40, 166, GROVE_X + 40, 350), (QUAY_X - 32, 740, QUAY_X + 32, 1000), (GATE_X - 28, LOW_STREET - 26, 750, LOW_STREET + 26), (740, 1000, 900, 1044), (AXIS - 32, 1100, AXIS + 32, 1150),
+        (GATE_X, 978, 220, 1022), (416, 978, 480, 1022), (SHRINE[0] - 52, 166, GROVE_X, 214), (GROVE_X, 230, BENCH[0] + 44, 276), (48, 520, GATE_X, 572))]
     ways.append(("box", *MARKET))
     stone = t.drawing(*ways) & land & ~canal & ~pond
     paint(t, stone | quay, PAVING, rim=STONE_RIM, light=STONE_LIGHT)
@@ -390,7 +390,7 @@ def bamboo(t):
     t.read("Small_Shrine", "A very small shrine. Somebody's left a sandwich, and somebody else has left a note asking whose sandwich it is.", *SHRINE, 34)
     prop(t, NOODLES, 5, 28, *BENCH, 9)
     t.read("Bench", "A bench at the end of the path. It looks at some bamboo. The bamboo looks back.", *BENCH, 34)
-    for x, y in ((SHRINE[0] - 34, SHRINE[1] + 2), (SHRINE[0] + 34, SHRINE[1] + 2), (CAMP_X - 48, 330), (CAMP_X + 48, 330)):
+    for x, y in ((SHRINE[0] - 34, SHRINE[1] + 2), (SHRINE[0] + 34, SHRINE[1] + 2), (GROVE_X - 48, 330), (GROVE_X + 48, 330)):
         lamp(t, x, y)
     clear = t.stone | t.drawing(("box", SHRINE[0] - 48, SHRINE[1] - 34, SHRINE[0] + 48, SHRINE[1] + 6), ("box", BENCH[0] - 24, BENCH[1] - 12, BENCH[0] + 24, BENCH[1] + 6))
     wood = t.moss & ~clear
@@ -399,11 +399,10 @@ def bamboo(t):
     for j, y in enumerate(range(8, 326, 14)):
         for x in range(GROVE[0] + 8 + (j % 2) * 10, W + 12, 20):
             u, v = x + t.rng.randint(-2, 2), y + t.rng.randint(-2, 2)
-            if y > 90 or abs(u - CAMP_X) > 120:
-                a, b = max(0, u - 11), min(W, u + 11)
-                if wood[max(0, v - 5):v + 1, a:b].all() and wood[max(0, v - 20), a:b].all():
-                    im = canes[bool((j + x // 20) % 3)]
-                    t.later(v, t.build, im, u, v, depth=8, solid=False)
+            a, b = max(0, u - 11), min(W, u + 11)
+            if wood[max(0, v - 5):v + 1, a:b].all() and wood[max(0, v - 20), a:b].all():
+                im = canes[bool((j + x // 20) % 3)]
+                t.later(v, t.build, im, u, v, depth=8, solid=False)
 
 
 def garden(t):
@@ -493,10 +492,8 @@ def woods(t):
     """What closes the city in: old trees to the north, the west and along the beach."""
     t.wood = np.zeros((H, W), dtype=bool)
     for x0, y0, x1, y1, behind in ((0, 0, 112, 230, True), (188, 0, 900, 140, True), (188, 140, 438, 208, True), (778, 140, 900, 300, True), (0, 230, 112, 396, True),
-                                   (0, 700, 112, 744, True), (0, 850, 112, 1126, True), (762, 912, 880, 990, True), (762, 1056, 876, 1130, True), (0, 1198, 780, 1206, False)):
+                                   (0, 700, 112, 744, True), (0, 850, 112, 1180, True), (762, 912, 880, 990, True), (762, 1056, 876, 1130, True), (0, 1198, 780, 1206, False)):
         belt(t, x0, y0, x1, y1, behind)
-    for x0, x1 in ((CAMP_X - 128, CAMP_X - 40), (CAMP_X + 44, CAMP_X + 134)):
-        belt(t, x0, 0, x1, 60, True, ("pine", "pine_tall"))
     for y in range(372, 700, 46):
         cherry(t, 1398, y)
     for n, wide, x, y in ((2, 24, 1394, 760), (1, 18, 1380, 764), (3, 36, 1382, 912), (2, 24, 1362, 960)):
@@ -513,9 +510,6 @@ def belt(t, x0, y0, x1, y1, behind, kinds=WOODS):
 
 def ways_out(t):
     t.door("EX_Hub", GATE_X, 8, "below", (56, 14))
-    t.door("EX_Camp", CAMP_X, 8, "below", (80, 14))
-    t.door("EX_Airfield", 8, AIR_ROAD, "right", (14, 52))
-    cover(t, t.stone & t.drawing(("box", 0, AIR_ROAD - 40, 40, AIR_ROAD + 40)), CONCRETE, rim=(150, 154, 164, 255))
 
 
 def walls(t):
@@ -523,7 +517,7 @@ def walls(t):
     shut = t.sea & ~t.jetty | t.canal | t.pond | t.face | t.grove | t.wood
     shut |= t.top & ~shift(t.top, 0, -8) | t.top & (ys < PAGODA[1] - 40)
     shut |= rocks.edge_of(t.top, 6)
-    shut |= t.beach | (xs > 1384) & (ys < 760) | (ys > AIR_ROAD + 28) & (xs < 890)
+    shut |= t.beach | (xs > 1384) & (ys < 760) | (ys > LOW_STREET + 28) & (xs < 890)
     shut &= ~t.drawing(("box", GATE_X - 28, 0, GATE_X + 28, 240))
     for x0, y0, x1, y1 in t.open:
         shut[round(y0):round(y1), round(x0):round(x1)] = False
@@ -537,7 +531,7 @@ def marks(t):
              (68, 652), (470, 550), (748, 550), (546, 700), (670, 700), (790, 562),                     # sand, round the tree
              (484, 262), (732, 262), (536, 196), (680, 196), (536, 270), (680, 270),                     # the terrace
              (1034, 710), (1082, 710), (1208, 710), (1256, 710), (1150, 540), (1366, 560),               # the tea row
-             (1064, 194), (1128, 194), (1220, 96), (1262, 262), (1220, 170), (1160, 290),                # the bamboo
+             (1064, 194), (1128, 194), (1214, 190), (1262, 262), (1220, 170), (1160, 290),                # the bamboo
              (302, 1002), (336, 1002), (242, 1060), (384, 1066), (420, 1090), (240, 1160),                # the garden
              (AXIS - 86, 980), (AXIS + 86, 980), (AXIS - 66, 1010), (AXIS + 72, 1010), (AXIS, 920),       # the market
              (1030, 1038), (1166, 1010), (1190, 1038), (1300, 1034), (1110, 1096), (1228, 1038), (940, 1038), (1262, 1014), (420, 1160), (1366, 872)]
