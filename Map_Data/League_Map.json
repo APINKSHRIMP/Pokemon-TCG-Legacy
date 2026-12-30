@@ -25,6 +25,18 @@
 				600
 			]
 		},
+		"EX_Desert": {
+			"name": "Desert",
+			"label": [
+				400,
+				1242
+			],
+			"scale": 0.5,
+			"offset": [
+				48,
+				600
+			]
+		},
 		"EX_City": {
 			"name": "Old City",
 			"label": [
@@ -47,18 +59,6 @@
 			"offset": [
 				220,
 				1424
-			]
-		},
-		"EX_Desert": {
-			"name": "Desert",
-			"label": [
-				400,
-				1242
-			],
-			"scale": 0.5,
-			"offset": [
-				48,
-				600
 			]
 		},
 		"EX_Hub": {
@@ -87,14 +87,6 @@
 			1976,
 			692
 		],
-		"EX_City_Theatre": [
-			1636,
-			1486
-		],
-		"EX_City_Restaurant": [
-			1564,
-			1492
-		],
 		"EX_Tomb_Steel": [
 			300,
 			702
@@ -106,6 +98,14 @@
 		"EX_Tomb_Ice": [
 			500,
 			702
+		],
+		"EX_City_Theatre": [
+			1636,
+			1486
+		],
+		"EX_City_Restaurant": [
+			1564,
+			1492
 		],
 		"EX_Elite_Hall": [
 			1180,

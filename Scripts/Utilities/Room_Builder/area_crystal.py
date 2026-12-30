@@ -20,7 +20,7 @@ from city_kit import City, curve, drawn, noise, picture_of, shift
 from drawn import reduce
 from map_silver_lake import rough
 from room_kit import PROJECT, T, Image
-from tile_kit import BUSHES, GREEN, INK, Kit, ROCKS as STONE_SHEET, blob, ellipse, paint, quarter
+from tile_kit import BUSHES, GREEN, INK, Kit, blob, ellipse, paint, piece, quarter
 from town_kit import SHADOW, ch, ramp, recolour
 
 PICTURES = "Image_Assets/Map_Objects"
@@ -153,8 +153,11 @@ ROSE_SAND = recolour(isl.SAND, lambda c: (min(255, c[0] * 1.01), c[1] * 0.93, c[
 TRODDEN_SAND = recolour(isl.SAND, lambda c: (c[0] * 0.93, c[1] * 0.83, c[2] * 0.86))
 SOFT_ROCK = ramp((0, (40, 34, 58)), (60, (72, 62, 94)), (105, (108, 96, 132)), (150, (148, 134, 166)), (195, (190, 176, 202)), (255, (236, 226, 240)))
 LANTERNS = ((668, 1112), (820, 1080), (1076, 1140), (560, 1130), (884, 830), (700, 790), (640, 560), (660, 606), (800, 604))
-CAMP, BIG, SMALL, MOUTH = "734_camp_things", "761_crystals_big", "762_crystals_small", "764_crystal_cliffs"
-SHINES = {BIG: ("violet", "blue", "rose", "violet", "violet", "blue", "rose", "violet"), SMALL: ("blue", "violet", "rose", "blue") * 4}
+ROSE_GEM = lambda c: (min(255, c[2] * 1.02), c[0] * 0.55 + c[1] * 0.28, c[1] * 0.62 + c[2] * 0.22) if c[2] > c[0] + 16 else c
+CAMP = "74_camp_things"
+# sheet, number, width, the colour of its light
+BIG = ((CRYSTALS, 1, 84, "violet"), (CAVE_THINGS, 1, 62, "blue"), (CAVE_THINGS, 9, 34, "rose"), (CRYSTALS, 1, 72, "violet"), (CAVE_THINGS, 3, 58, "violet"), (CAVE_THINGS, 9, 32, "blue"), (CAVE_THINGS, 1, 54, "rose"), (CRYSTALS, 1, 96, "violet"))
+SMALL = tuple((CAVE_THINGS, 5, wide, colour) for wide, colour in ((12, "blue"), (14, "rose"), (16, "blue"), (18, "rose"))) + tuple((CAVE_THINGS, n, 30, colour) for n, colour in ((1, "blue"), (3, "violet"), (1, "rose"), (3, "violet")))
 # number, x, foot; the nearer to the cave, the bigger
 CRYSTALS_BIG = ((8, 642, 268), (3, 862, 268), (6, 566, 262), (2, 946, 260), (4, 1020, 264), (1, 500, 268), (7, 1080, 316), (5, 494, 356), (2, 672, 556), (7, 836, 552), (3, 806, 706), (1, 726, 716), (4, 888, 716), (4, 566, 560),
                 (7, 352, 596), (5, 600, 616), (1, 1022, 662), (4, 1340, 376), (5, 1110, 340), (1, 1376, 760), (6, 150, 470), (5, 238, 868), (1, 612, 960), (7, 420, 1040), (5, 908, 868), (4, 258, 1144), (5, 1234, 1084))
@@ -163,7 +166,7 @@ STACKS = [(1456, 560, 26), (54, 640, 30), (46, 300, 24), (1462, 960, 30), (90, 1
 
 
 class CrystalIsland(Kit):
-    trees_of = {**{"oak_" + k: (GREEN, n) for n, k in enumerate("abcd", 1)}, **{"gem_" + k: ("763_crystal_trees", n) for n, k in enumerate("abcd", 1)},
+    trees_of = {**{"oak_" + k: (GREEN, n) for n, k in enumerate("abcd", 1)},
                 "palm_a": ("704_trees_palm", 2), "palm_c": ("704_trees_palm", 5), "violet_a": ("704_trees_palm", 6), "violet_b": ("704_trees_palm", 8)}
     colours = {"jungle": lambda c: (c[0] * 0.87, c[1] * 0.86, c[2] * 0.80), "jungle_dark": lambda c: (c[0] * 0.62, c[1] * 0.70, c[2] * 0.62)}
 
@@ -175,13 +178,15 @@ class CrystalIsland(Kit):
             self.bank.paste(recolour(ch(*town_kit.GRASSES[name], False), change), (x, y))
 
 
-def crystal(t, sheet, n, x, base, solid=True):
+def crystal(t, kind, x, base, solid=True):
     """A drawn group of crystals. It lights up what is round it, at night most of all."""
-    im = quarter(sheet, n)
+    sheet, n, wide, colour = kind
+    im = drawn(sheet, n, wide)
+    im = recolour(im, ROSE_GEM) if colour == "rose" else im
     t.shadow(im.width * 0.9, x, base)
     t.build(im, x, base, depth=max(8, round(im.height * 0.34)), inset=3, glow=shining(im, 0.5, 44), solid=solid)
     t.take(x - im.width / 2 - 2, base - im.height * 0.8, x + im.width / 2 + 2, base + 4)
-    t.glows.append((x, round(base - im.height * 0.42), round(im.height * 2.0 + 30), SHINES[sheet][n - 1]))
+    t.glows.append((x, round(base - im.height * 0.42), round(im.height * 2.0 + 30), colour))
     t.stones[max(0, base - im.height):base + 24, max(0, x - im.width // 2):x + im.width // 2] = True
 
 
@@ -237,7 +242,7 @@ def island():
     bathing(t)
     xylophone(t)
     for n, x, base in CRYSTALS_BIG:
-        crystal(t, BIG, n, x, base)
+        crystal(t, BIG[n - 1], x, base)
     in_the_sea(t)
     lanterns(t)
     crystals_everywhere(t)
@@ -320,8 +325,8 @@ def stone_steps(t, cx, foot, wide):
 def cave_mouth(t):
     """The way into the cave, between crystals taller than anybody. The rope across it is the map script's."""
     for n, x, base in sorted(CRYSTALS_ROOF, key=lambda b: b[2]):
-        crystal(t, BIG, n, x, base)
-    im = quarter(MOUTH, 4)
+        crystal(t, BIG[n - 1], x, base)
+    im = piece(CRYSTALS, 6)
     t.build(im, MID, CAVE_FOOT, depth=30, inset=4, glow=shining(im, 0.5, 60))
     t.take(MID - 60, CAVE_FOOT - im.height, MID + 60, CAVE_FOOT + 22)
     t.stones[CAVE_FOOT - im.height:CAVE_FOOT + 24, MID - 66:MID + 66] = True
@@ -366,7 +371,7 @@ def lookout(t):
     x, y = 548, 372
     put(t, "10_rock_pools", 8, 40, x, y, 16, recolour_with(SOFT_ROCK))
     t.read("Dragon_Bowl", "A bowl, big enough for a dragon. \"DRAGON\", it says on the side. It's spotless. There's never been anything in it.", x, y, 50)
-    t.stand(CAMP, 5, 1040, 352, 10)
+    t.stand(LAMPS, 7, 1040, 352, 10)
     t.read("Lookout", "You can see nearly the whole island from up here. It's mostly trees. They've got a very good view of you, too.", 1040, 352, 50)
 
 
@@ -376,8 +381,8 @@ def jetty(t):
     t.deck = t.jetty((JETTY,), [(x, y) for x in (x0, x1) for y in (y0 + 40, y0 + 86, y1 + 6)])
     t.busy |= t.deck
     put(t, SEA_THINGS, 8, 20, x1 - 11, y0 + 58, 10)
-    t.boat(quarter("715_lake_things", 5), x1 + 34, y1 - 26)
-    t.boat(quarter("715_lake_things", 1), x0 - 36, y1 - 6, "Moored_2")
+    t.boat(piece("36_lake_things", 6), x1 + 34, y1 - 26)
+    t.boat(piece("36_lake_things", 5), x0 - 36, y1 - 6, "Moored_2")
     t.marker("Boat_Arrival", 600, 1290)
     t.marker("Ferry", x0 + 12, 1320)
     t.read("Lobster_Pots", "Lobster pots. There's a note in the top one. It's from the lobster. It's found somewhere else.", x1 - 11, y0 + 56, 26, 18)
@@ -385,14 +390,14 @@ def jetty(t):
 
 def brook_mouth(t):
     """The wet corner, where the brook reaches the sea."""
-    for n, x, base in ((2, 300, 838), (4, 362, 830), (3, 214, 868), (2, 180, 926)):
-        t.stand("715_lake_things", n, x, base, 8)
+    for n, x, base in ((4, 300, 838), (6, 362, 830), (6, 214, 868), (4, 180, 926)):
+        t.stand("276_lilies", n, x, base, 8)
     t.read("Mangrove", "Reeds. They're standing on their toes. Somebody's knitted one of them a sock.", 300, 838, 40)
 
 
 def hermit(t):
     x, base = HERMIT
-    t.home("784_desert_things", 2, x, base, share=0.5)
+    t.home(CAMP, 6, x, base, share=0.5)
     t.light(x, base - 12, 1.2, 0.5)
     t.read("Hermit_Hut", "A hermit's tent. There's a doorbell, a visitors' book, and somewhere to queue.", x, base, 50)
 
@@ -400,17 +405,17 @@ def hermit(t):
 def xylophone(t):
     """Seven crystals in a row, longest first. They hum in tune, if you ask nicely."""
     x, base = 400, 1190
-    for k, n in enumerate((8, 7, 6, 5, 7, 6, 5)):
-        crystal(t, SMALL, n, x - 84 + k * 28, base)
+    for k, n in enumerate((3, 2, 2, 1, 1, 0, 0)):
+        crystal(t, SMALL[n], x - 84 + k * 28, base)
     t.read("Xylophone", "Seven crystals in a row. The big one goes \"mmm\". The little one goes \"mee\". There's a spoon on a string.", x, base, 130)
 
 
 def stone_circle(t):
     """Three old stones round a short one. Nobody knows what it was for; everybody has a theory and a flask."""
     x, y = 1266, 408
-    for u, base, n in ((x, y - 26, 39), (x - 42, y + 12, 39), (x + 42, y + 12, 39)):
-        t.stand("745_city_garden", n, u, base, 9)
-    t.stand(STONE_SHEET, 3, x, y + 6, 9)
+    for u, base, n in ((x, y - 26, 8), (x - 42, y + 12, 4), (x + 42, y + 12, 6)):
+        t.stand("25_holon_village", n, u, base, 9)
+    t.stand(ROCKS, 2, x, y + 6, 9)
     t.read("Stone_Circle", "Three very old stones round a short one. Somebody's scratched \"WE DON'T KNOW EITHER\" on the back.", x, y + 8, 44)
 
 
@@ -432,25 +437,25 @@ def wreck(t):
     t.read("Wreck", "A shipwreck. The damage is mostly on the side that somebody parked it with.", 1310, 870, 90)
     put(t, REEF, 9, 21, 1222, 868, 11)
     t.read("Chest", "A treasure chest. It's full of sand. There's a crab in it, and he'd like you to knock.", 1222, 868, 30)
-    t.stand(CAMP, 5, 1292, 926, 10)
+    t.stand(LAMPS, 7, 1292, 926, 10)
 
 
 def camp(t):
     """Everybody's tents at the edge of the trees, one fire, and the packs on a cloth."""
-    for n, x, base in ((1, 884, 1112), (4, 950, 1106), (2, 1016, 1112)):
-        t.home("731_camp_tents", n, x, base, share=0.5)
+    for sheet, n, x, base in (("20_camp", 1, 884, 1112), (CAMP, 6, 950, 1106), ("20_camp", 2, 1016, 1112)):
+        t.home(sheet, n, x, base, share=0.5)
     x, y = FIRE
-    fire = quarter("732_camp_fires", 1)
+    fire = piece("20_camp", 8)
     t.shadow(fire.width, x, y + 6)
     t.build(fire, x, y + 6, depth=15, inset=3, glow=burning(fire))
     t.take(x - 20, y - 20, x + 20, y + 10)
     t.light(x, y - 2, 2.6, 0.8)
     for u, v in ((x - 50, y + 12), (x + 50, y + 12)):
-        t.stand(CAMP, 5, u, v, 10)
+        t.stand(LAMPS, 7, u, v, 10)
     u, v = STALL
-    t.stand("784_desert_things", 12, u, v + 8, 16)
-    t.marker("Stall", u, v - 6)
-    t.stand(CAMP, 7, 760, 1138, 10)
+    t.stand("278_ex_stalls", 3, u, v + 8, 24)
+    t.marker("Stall", u - 38, v + 2)
+    t.stand("65_festival", 14, 760, 1138, 10)
     t.read("Cup_Board", "Everybody who's playing, in chalk. There's no prize. Somebody's underlined \"NO PRIZE\", and somebody else has underlined it harder.", 770, 1138, 40)
 
 
@@ -469,9 +474,9 @@ def bathing(t):
 def in_the_sea(t):
     """Rocks off the coast, some of them with crystals on, and coral where the water is thin."""
     for k, (x, base, _) in enumerate(STACKS):
-        crystal(t, SMALL, 13 + k % 4, x, base, solid=False)
+        crystal(t, SMALL[4 + k % 4], x, base, solid=False)
     for k, (x, base) in enumerate(((480, 640), (430, 600), (540, 660), (400, 690), (1420, 620), (1444, 740), (180, 1220), (880, 1310), (1180, 1320), (720, 1330))):
-        crystal(t, SMALL, 13 + k * 3 % 4, x, base, solid=False)
+        crystal(t, SMALL[4 + k * 3 % 4], x, base, solid=False)
 
 
 # -- what grows --------------------------------------------------------------------------------------------------
@@ -481,16 +486,16 @@ SINGLE_PALMS = [(520, 1160, "a"), (300, 1176, "a"), (1100, 1106, "c"), (1140, 10
 
 def crystals_everywhere(t):
     """Small ones along every path, thickest on the way up to the cave; on the beach they stand in sand of their own."""
-    for sheet_from, spots, near, count in ((9, t.grass, 34, 1400), (5, t.open_ground & ~t.phone["grass"], 96, 500)):
+    for first, spots, near, count in ((4, t.grass, 40, 1400), (0, t.open_ground & ~t.phone["grass"], 96, 500)):
         for _ in range(count):
             x, y = t.rng.randrange(60, W - 60), t.rng.randrange(270, 1230)
             if spots[y - 8:y + 4, x - 12:x + 12].all() and t.free(x - 13, y - 18, x + 13, y + 5) and all(abs(x - u) > near or abs(y - v) > near for u, v in KEEP):
-                crystal(t, SMALL, sheet_from + t.rng.randrange(4), x, y)
+                crystal(t, SMALL[first + t.rng.randrange(4)], x, y)
                 t.take(x - near, y - near * 0.8, x + near, y + near * 0.8)
 
 
 def trees(t):
-    """One kind of wood all over the island. The nearer to the cave, the more of its trees have crystals growing on them; palms stand
+    """One kind of wood all over the island. The nearer to the cave, the more crystals grow between its trees; palms stand
     in the sand and nowhere else, but for a small violet one now and then."""
     for x, y, name in SINGLE_PALMS:
         t.tree("palm_" + name, x, y)
@@ -502,10 +507,13 @@ def trees(t):
             u, v = x + t.rng.randint(-3, 3), y + t.rng.randint(-3, 3)
             gems = 0.10 + 0.34 * max(0, 1 - math.hypot(u - MID, (v - CAVE_FOOT) * 1.4) / 620)
             dice = t.rng.random()
-            name = "gem_" + t.rng.choice("abcd") if dice < gems else "violet_" + t.rng.choice("ab") if dice > 0.955 else "oak_" + "abcd"[(row * 3 + x // 31) % 4]
+            name = "violet_" + t.rng.choice("ab") if dice > 0.955 else "oak_" + "abcd"[(row * 3 + x // 31) % 4]
             wide, tall = t.wood[name]
             if where[min(H - 1, v), min(W - 1, max(0, u))] and t.free(u - wide // 2 + 4, v - tall + 12, u + wide // 2 - 4, v + 4):
-                t.tree(name, u, v, solid=False)
+                if dice < gems * 0.6:
+                    crystal(t, BIG[(1, 4, 6)[row % 3]], u, v, solid=False)
+                else:
+                    t.tree(name, u, v, solid=False)
 
 
 def undergrowth(t):
@@ -597,7 +605,6 @@ TRODDEN = recolour(isl.SAND, ramp((0, (158, 150, 172)), (190, (178, 170, 190)), 
 DARK_ROCK = ramp((0, (18, 14, 34)), (60, (44, 38, 70)), (105, (72, 66, 104)), (150, (100, 94, 134)), (195, (112, 106, 146)), (255, (150, 144, 182)))
 BLACK = (17, 13, 30, 255)
 RIM = ((13, (30, 24, 50, 255)), (10, (66, 58, 96, 255)), (6, (92, 84, 126, 255)), (2.6, (150, 142, 182, 255)))     # the black rock's edge, from the inside out
-ROSE_GEM = lambda c: (min(255, c[2] * 1.02), c[0] * 0.55 + c[1] * 0.28, c[1] * 0.62 + c[2] * 0.22) if c[2] > c[0] + 16 else c
 GEMS = {"blue": (1, 5, 9, None), "green": (2, 6, 10, None), "white": (3, 7, 11, None), "amber": (4, 8, 12, None), "rose": (1, 5, 9, recolour_with(ROSE_GEM)), "violet": (1, 5, 9, violet)}
 CLUSTER, SHARD, PILLAR = 0, 1, 2
 FALL_WIDE, FALL_FRAMES, FALL_X = 58, 4, 300

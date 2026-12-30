@@ -1,24 +1,49 @@
-"""The art that was drawn for these maps in one style (sheets 701 and up): trees on the fixed tiles, ground laid from
-corner tiles, jetties, and buildings that light up like their own night pictures."""
+"""What the outdoor maps are made with: trees that sit on the fixed tiles (sheets 701 to 706), ground and water out of the game's
+own tiles, jetties, and painted buildings that light up like their night pictures."""
 import math
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 import rocks
 import town_kit
-from city_kit import City, picture_of, shift
-from drawn import quarter
+from city_kit import City, lit_windows, picture_of, shift
+from map_goldridge import night_glow
+from map_southern_island import planks
+from drawn import drawn, quarter, things
 from room_kit import T
-from town_kit import recolour
+from town_kit import ch, ramp, recolour
 
 INK = (52, 40, 48, 255)
 SHADE = (40, 32, 64, 80)
 SLOTS = ["pine" + k for k in town_kit.MOUNTAIN] + ["frost" + k for k in town_kit.MOUNTAIN]      # each three tiles wide and five tall
 GREEN, PINES, BLOSSOM, PALMS = "701_trees_green_v2", "702_trees_pine_v2", "703_trees_blossom", "704_trees_palm"
-BUSHES, ROCKS, LAMPS, BENCHES = "706_bushes_hedges", "707_rocks", "708_lamps", "709_benches"
-LAMP = {"city": 1, "harbour": 2, "camp": 3, "paper": 4, "modern": 5}
-BENCH = {"front": 1, "back": 2, "right": 3, "left": 4, "stone": 5, "stone_back": 6, "stone_right": 7, "stone_left": 8}
+BUSHES, ROCKS = "706_bushes_hedges", "99_rocks"
+LAMPS = "200_lamps"
+LAMP = {"city": 2, "harbour": 6, "camp": 3, "paper": 5, "modern": 1}
+BENCH = {"front": 7, "back": 7, "right": 17, "left": 17, "stone": 8, "stone_back": 8, "stone_right": 14, "stone_left": 14}
+## how wide each thing of the painted sheets is on a map
+WIDE = {
+    "200_lamps": {**{n: 15 for n in range(1, 5)}, 5: 19, 6: 14, 7: 30, 8: 30, 9: 30, 13: 16, 14: 16, 17: 17},
+    "276_lilies": {1: 28, 2: 28, 3: 28, 4: 26, 5: 26, 6: 25, 10: 56}, "99_rocks": {1: 14, 2: 24, 3: 42, 4: 14, 5: 24, 6: 42, 7: 14, 8: 24, 9: 42},
+    "25_holon_village": {1: 114, 2: 58, 3: 202, 4: 25, 5: 86, 6: 25, 7: 38, 8: 25}, "36_lake_things": {1: 84, 5: 52, 6: 56, 7: 32, 9: 56},
+    "198_market_boxes": {**{n: 26 for n in range(1, 5)}, **{n: 20 for n in range(5, 12)}, 12: 17, 13: 17}, "94_fences": {6: 44, 7: 8, 10: 44},
+    "20_camp": {1: 58, 2: 58, 8: 26}, "74_camp_things": {6: 62, 9: 38, 10: 44}, "72_red_base": {9: 30}, "73_blue_base": {11: 30}, "216_caves": {5: 84},
+    "22_old_city": {1: 82, 2: 96, 3: 100, 4: 104, 5: 17, 6: 17}, "80_old_city_more": {1: 98, 2: 108, 3: 98, 4: 84, 5: 60, 6: 100}, "83_red_bridges": {1: 72, 2: 72},
+    "35_warehouses": {1: 132, 2: 132, 3: 132, 5: 30, 6: 32, 7: 26, 9: 24}, "207_towers": {1: 66, 2: 62, 3: 66}, "208_stations": {4: 184},
+    "80b_old_city_more": {4: 80, 5: 44, 6: 98}, "81_garden": {20: 80}, "65_festival": {3: 14, 14: 46}, "37_bridges": {2: 86}, "278_ex_stalls": {1: 50, 3: 50}, "258b": {1: 17, 2: 17, 3: 17, 4: 18, 5: 18}, "26_crystal_island": {1: 78, 2: 40, 6: 120},
+    "86_holon_houses": {1: 92, 2: 104, 3: 92, 4: 94, 5: 98, 6: 100}, "86b_holon_houses": {1: 80, 2: 78, 3: 84, 4: 86, 5: 84, 7: 64, 8: 84}, "88_holon_farm": {1: 96, 2: 42, 3: 56, 4: 56, 17: 22, 18: 22, 19: 22},
+    "21_space": {1: 168, 4: 94}, "77_space_base": {1: 104, 2: 98, 3: 66, 4: 66, 7: 62, 10: 46, 11: 26}, "79_rocket_site": {1: 80, 2: 116, 3: 66, 5: 104},
+    "76_moon_ground": {1: 46, 2: 34, 3: 28, 4: 34, 5: 22, 6: 30, 7: 18, 8: 15, 12: 74}, "91_crystal_cave": {1: 32, 3: 28},
+    "202_houses_country": {n: 98 for n in range(1, 7)}, "275_castle_garden": {5: 60, 6: 60, 7: 60, 8: 22, 9: 22, 10: 30, 12: 24, 13: 52, 14: 46},
+}
+## the picture of a sheet after dark
+AFTER_DARK = {"25_holon_village": "108_night_holon_village", "86_holon_houses": "120_night_holon_houses", "21_space": "106_night_space", "35_warehouses": "113_night_warehouses"}
+
+
+def piece(sheet, n):
+    """A plant from the sheets that are drawn on the tiles, or a painted thing at its own width."""
+    return quarter(sheet, n) if sheet[:3] in ("701", "702", "703", "704", "705", "706") else drawn(sheet, n, WIDE[sheet][n], colours=40)
 
 
 def glass(im, colour=(255, 236, 168, 255)):
@@ -26,6 +51,45 @@ def glass(im, colour=(255, 236, 168, 255)):
     px = np.asarray(im).astype(int)
     out = np.zeros(px.shape, dtype=np.uint8)
     out[(px[:, :, 3] > 200) & (px[:, :, 0] > 220) & (px[:, :, 1] > 180) & (px[:, :, 0] > px[:, :, 2] + 18)] = colour
+    return Image.fromarray(out)
+
+
+def lit(im, colour=(255, 206, 120)):
+    """The way in of a tent with a lamp on inside."""
+    px = np.asarray(im).astype(int)
+    dark = (px[:, :, 3] > 200) & (px[:, :, :3].max(axis=2) < 100) & (px[:, :, :3].max(axis=2) - px[:, :, :3].min(axis=2) < 60)
+    ys, xs = np.indices(dark.shape)
+    dark &= (abs(xs - im.width / 2) < im.width * 0.22) & (ys > im.height * 0.4) & (ys < im.height - 2)
+    out = np.zeros(px.shape, dtype=np.uint8)
+    out[dark] = (*colour, 255)
+    return Image.fromarray(out)
+
+
+def paper_windows(im):
+    """The paper windows and lanterns of an old wooden house."""
+    out = np.array(glass(im))
+    out[:round(im.height * 0.3)] = 0
+    return Image.fromarray(out)
+
+
+def small_windows(sheet, n, size):
+    """The blue panes of a cottage. They are found on the big drawing: at its size on a map their blue is nearly gone."""
+    px = np.asarray(things(sheet)[n - 1]).astype(int)
+    blue = (px[:, :, 3] > 200) & (px[:, :, 2] > px[:, :, 0] + 40) & (px[:, :, 2] > 140)
+    blue[:round(len(px) * 0.55)] = False
+    small = np.asarray(picture_of(blue).convert("L").resize(size, Image.BOX)) > 90
+    out = np.zeros((*small.shape, 4), dtype=np.uint8)
+    out[small] = (255, 226, 140, 255)
+    return Image.fromarray(out)
+
+
+def green_panes(im):
+    """The green windows in the lower half of a white building."""
+    px = np.asarray(im).astype(int)
+    on = (px[:, :, 3] > 200) & (px[:, :, 1] > px[:, :, 0] + 22) & (px[:, :, 1] > px[:, :, 2] + 14)
+    on[:round(im.height * 0.5)] = False
+    out = np.zeros(px.shape, dtype=np.uint8)
+    out[on] = (255, 226, 140, 255)
     return Image.fromarray(out)
 
 
@@ -83,60 +147,39 @@ def marks(t, *places):
             t.marker(name, *at)
 
 
-def corners_of(tile, a, b):
-    """Which corners of a tile (top left, top right, bottom left, bottom right) are of the second ground."""
-    px = np.asarray(tile.convert("RGB")).astype(int)
-    found = []
-    for ys, xs in ((0, 0), (0, 1), (1, 0), (1, 1)):
-        part = px[ys * 13:ys * 13 + 3, xs * 13:xs * 13 + 3].reshape(-1, 3).mean(axis=0)
-        found.append(bool(abs(part - b).sum() < abs(part - a).sum()))
-    return tuple(found)
-
-
 class Ground:
-    """One row of sixteen tiles: the first ground, the second, and every way they meet. Two grounds of nearly one colour can't be
-    told apart by looking, so such a row takes its order from another one (`like`). `swap`: the first one is laid on the second."""
-    def __init__(self, sheet, row, change=None, like=None, swap=False):
-        tiles = [quarter(sheet, (row - 1) * 16 + n) for n in range(1, 17)]
-        if swap:
-            tiles[:2] = tiles[1], tiles[0]
-        self.tiles = [recolour(im, change) if change else im for im in tiles]
-        a, b = (np.asarray(im.convert("RGB")).reshape(-1, 3).mean(axis=0) for im in self.tiles[:2])
-        self.order = like.order if like else [corners_of(im, a, b) for im in self.tiles[2:]]
-        self.by_corner = dict(zip(self.order, self.tiles[2:]))
-        self.colours = a, b
-
-    def second(self, tile):
-        """The part of a tile that is the second ground."""
-        px = np.asarray(tile.convert("RGB")).astype(int)
-        a, b = self.colours
-        return abs(px - b).sum(axis=2) < abs(px - a).sum(axis=2)
+    """What a path or a street is made of: a picture that repeats, and the colours of its edge from the outside in. With `water`
+    it is that water of the fixed tiles, and the colours are those of its bank: the edge, the top and the side you look at."""
+    def __init__(self, pic, *edge, water=None):
+        self.pic, self.edge, self.water = pic, edge, water
 
 
-def turned(tile):
-    """Four ways to lay the same tile, two of them with fewer specks, so that no pattern shows."""
-    out = Image.new("RGBA", (32, 32))
-    plain = max(tile.getcolors())[1]
-    for i, im in enumerate((tile, tile.transpose(Image.ROTATE_180), tile.transpose(Image.FLIP_LEFT_RIGHT), tile.transpose(Image.FLIP_TOP_BOTTOM))):
-        im = im.copy()
-        if i > 1:
-            for y in range(4 if i == 2 else 0, 16, 8):
-                im.paste(plain, (0, y, 16, y + 5))
-        out.paste(im, (i % 2 * T, i // 2 * T))
-    return out
+EARTH = Ground(recolour(ch(24, 26, 26, 28, False), lambda c: (min(255, c[0] * 1.38), c[1] * 1.3, c[2] * 1.02)), (142, 108, 66, 255), (238, 212, 158, 255), (190, 154, 102, 255))
+STREET = Ground(recolour(ch(21, 64, 23, 66, False), ramp((0, (120, 104, 90)), (140, (196, 178, 150)), (190, (232, 218, 190)), (255, (250, 242, 224)))),
+                (120, 104, 92, 255), (250, 244, 226, 255), (226, 212, 186, 255))
+COBBLES = Ground(ch(4, 52, 8, 54, False), (120, 104, 92, 255), (250, 244, 226, 255), (226, 212, 186, 255))
+LAKE = Ground(None, (132, 112, 72, 255), (222, 206, 158, 255), (150, 124, 84, 255), water="tarn")
+CANAL = Ground(None, (112, 100, 96, 255), (250, 246, 232, 255), (214, 200, 174, 255), water="tarn_mid")
+
+
+def softened(mask, by=4):
+    """The same shape with its corners taken off."""
+    big = np.pad(mask, 16, mode="edge")
+    return np.asarray(picture_of(big).filter(ImageFilter.GaussianBlur(by)))[16:-16, 16:-16] > 127
+
+
+## what shines on a building that has no picture for the night
+SHINES = {"22_old_city": paper_windows, "80_old_city_more": paper_windows, "80b_old_city_more": paper_windows, "20_camp": lit, "74_camp_things": lit, "77_space_base": green_panes}
 
 
 class Kit(City):
-    """A map made from the 701 sheets. `trees`: name -> (sheet, number); `lays`: fixed ground -> Ground, and which of its two."""
-    trees_of, lays, tint = {}, {}, {}
+    """A map whose trees and bushes are the ones drawn on the tiles (sheets 701 to 706). `trees_of`: name -> (sheet, number)."""
+    trees_of, tint = {}, {}
 
     def __init__(self, *args, **more):
         super().__init__(*args, **more)
         first, places = town_kit.first_tiles()
         self.bank, self.slot, self.wood = first.copy(), {}, {}
-        for name, (ground, which) in self.lays.items():
-            x, y, _, _ = places[name]
-            self.bank.paste(turned(ground.tiles[which]), (x * T, y * T))
         for slot, (name, what) in zip(SLOTS, self.trees_of.items()):
             x, y, w, h = (v * T for v in places[slot])
             im = quarter(*what)
@@ -186,7 +229,7 @@ class Kit(City):
 
     def stand(self, sheet, n, x, base, depth=None, solid=True, change=None):
         """A thing with its shadow, and room kept round it."""
-        im = quarter(sheet, n)
+        im = piece(sheet, n)
         im = change(im) if change else im
         self.shadow(im.width, x, base)
         self.build(im, x, base, depth=depth or max(8, round(im.height * 0.42)), inset=2, solid=solid)
@@ -196,10 +239,17 @@ class Kit(City):
     def shadow(self, wide, cx, base):
         self.ground.alpha_composite(Image.new("RGBA", (max(4, round(wide) - 4), 6), SHADE), (round(cx - wide / 2) + 4, round(base) - 3))
 
-    def home(self, sheet, n, cx, base, night=None, target=None, share=0.6, size=(20, 12)):
+    def home(self, sheet, n, cx, base, target=None, share=0.6, size=(20, 12)):
         """A building, lit after dark the way its night picture is. Its door is in the middle."""
-        im = quarter(sheet, n)
-        glow = night_panes(im, quarter(sheet, n, night)) if night else None
+        im = piece(sheet, n)
+        if sheet in AFTER_DARK:
+            glow = night_glow(sheet, AFTER_DARK[sheet], n, im.size)
+        elif sheet == "202_houses_country":
+            glow = small_windows(sheet, n, im.size)
+        elif sheet in SHINES:
+            glow = SHINES[sheet](im)
+        else:
+            glow = lit_windows(im, self.rng, 0.9, least=70)
         self.shadow(im.width, cx, base)
         self.build(im, cx, base, depth=round(im.height * share), inset=3, glow=glow)
         self.take(cx - im.width / 2 - 4, base - im.height, cx + im.width / 2 + 4, base + 14)
@@ -208,7 +258,7 @@ class Kit(City):
         return im
 
     def lamp_post(self, x, base, kind="camp", reach=2.0, energy=0.6):
-        im = quarter(LAMPS, LAMP[kind])
+        im = piece(LAMPS, LAMP[kind])
         self.shadow(im.width, x, base)
         self.build(im, x, base, depth=7, inset=1, glow=paper(im) if kind == "paper" else glass(im))
         self.take(x - 8, base - 12, x + 8, base + 4)
@@ -224,51 +274,49 @@ class Kit(City):
                         max(g[0][3], min(0.8, g[0][3] + 0.05 * (len(g) - 1)))) for g in groups]
 
     def bench(self, x, base, way="front"):
-        self.stand(BENCHES, BENCH[way], x, base, depth=10)
+        self.stand(LAMPS, BENCH[way], x, base, depth=10)
 
     # -- ground ----------------------------------------------------------------------------------------------
     def lay_ground(self, ground, mask):
-        """Lay the second ground of a row wherever `mask` says, with the tiles where it meets the first. Gives back where it lies."""
-        rows, cols = self.h // T, self.w // T
-        big = np.pad(mask, T, mode="edge")
-        at = big[T // 2 + T // 2::T, T // 2 + T // 2::T][:rows + 1, :cols + 1]
-        lies = np.zeros((self.h, self.w), dtype=bool)
-        for r in range(rows):
-            for c in range(cols):
-                key = (bool(at[r, c]), bool(at[r, c + 1]), bool(at[r + 1, c]), bool(at[r + 1, c + 1]))
-                if not any(key):
-                    continue
-                if all(key):
-                    k = self.rng.randrange(4)
-                    if not hasattr(ground, "whole"):
-                        ground.whole = turned(ground.tiles[1])
-                    tile, part = ground.whole.crop((k % 2 * T, k // 2 * T, k % 2 * T + T, k // 2 * T + T)), True
-                else:
-                    tile = ground.by_corner[key]
-                    part = ground.second(tile)
-                self.ground.paste(tile, (c * T, r * T))
-                lies[r * T:r * T + T, c * T:c * T + T] = part
-        return lies
+        """Lay a ground wherever `mask` says, with its edge. Gives back where it lies."""
+        mask = softened(mask)
+        if ground.water:
+            return self._water(ground, mask)
+        px, pic = np.array(self.ground), np.array(self.pattern(ground.pic, self.w, self.h))
+        px[mask] = pic[mask]
+        for k in range(len(ground.edge), 0, -1):
+            px[mask & ~self._inside(mask, k)] = ground.edge[k - 1]
+        self.ground = Image.fromarray(px)
+        return mask
 
-    def lay_shore(self, by_grass, by_stone, water, stone):
-        """Water that has grass on some sides and paving on others: each edge gets the row that belongs to it."""
-        big, hard = np.pad(water, T, mode="edge"), np.pad(stone, T, mode="edge")
-        lies = np.zeros((self.h, self.w), dtype=bool)
-        for y in range(0, self.h, T):
-            for x in range(0, self.w, T):
-                at = [(y + v + T, x + u + T) for v in (0, T) for u in (0, T)]
-                key = tuple(bool(big[k]) for k in at)
-                if not any(key):
-                    continue
-                row = by_stone if any(hard[k] and not big[k] for k in at) else by_grass
-                tile = row.tiles[1] if all(key) else row.by_corner[key]
-                self.ground.paste(tile, (x, y))
-                lies[y:y + T, x:x + T] = True if all(key) else row.second(tile)
-        return lies
+    @staticmethod
+    def _inside(mask, k):
+        """What is left of a shape with `k` pixels off all round. The edge of the map is no edge."""
+        big = np.pad(mask, k + 1, mode="edge")
+        out = big.copy()
+        for dx, dy in ((k, 0), (-k, 0), (0, k), (0, -k), (k - 1, k - 1), (1 - k, k - 1), (k - 1, 1 - k), (1 - k, 1 - k)):
+            out &= shift(big, dx, dy)
+        return out[k + 1:-k - 1, k + 1:-k - 1]
+
+    def _water(self, ground, mask):
+        rim, top, side = ground.edge
+        self.fill(ground.water, 0, 0, self.w, self.h, picture_of(mask))
+        px = np.array(self.ground)
+        dry = ~mask
+        px[dry & ~self._inside(dry, 5)] = rim
+        px[dry & ~self._inside(dry, 4)] = top
+        px[dry & ~self._inside(dry, 1)] = rim
+        big = np.pad(mask, 12, mode="edge")
+        below = lambda k: shift(big, 0, k)[12:-12, 12:-12]
+        px[mask & ~below(7)] = side
+        px[mask & below(7) & ~below(8)] = rim
+        px[mask & below(8) & ~below(10)] = (196, 228, 240, 255)
+        self.ground = Image.fromarray(px)
+        return mask
 
     def bridge(self, sheet, n, x, y):
         """People go over it from left to right, behind its near railing."""
-        im = quarter(sheet, n)
+        im = piece(sheet, n)
         wide, tall = im.size
         x0, y0, rail = x - wide // 2, y - tall // 2, tall - 17
         self.ground.alpha_composite(im, (x0, y0))
@@ -289,15 +337,14 @@ class Kit(City):
         front = shift(whole, 0, 6) & ~whole
         px[front] = (134, 88, 56, 255)
         px[front & ~shift(whole, 0, 5) | front & (xs % 16 == 0)] = (72, 46, 40, 255)
-        across, along = planks()
         for x0, y0, x1, y1 in boxes:
-            tile = np.array(self.pattern(across if y1 - y0 > x1 - x0 else along, x1 - x0, y1 - y0))
-            px[y0:y1, x0:x1] = tile
+            wide, tall = x1 - x0, y1 - y0
+            px[y0:y1, x0:x1] = np.array(planks(wide, tall) if tall > wide else planks(tall, wide).transpose(Image.TRANSPOSE))
         rim = whole & ~(shift(whole, 1, 0) & shift(whole, -1, 0) & shift(whole, 0, 1) & shift(whole, 0, -1))
         px[rim] = (72, 46, 40, 255)
         self.ground = Image.fromarray(px)
         self.decks = whole
-        pole = quarter("713_lake_jetty_v2", 7)
+        pole = piece("94_fences", 7).crop((0, 0, 8, 16))
         for x, base in posts:
             self.build(pole, x, base, depth=6, inset=1)
         for x0, y0, x1, y1 in boxes:
@@ -305,23 +352,4 @@ class Kit(City):
         return whole
 
 
-def planks():
-    """The boards of the drawn jetty without its posts: for walking up and down, and for walking left and right."""
-    im = quarter("713_lake_jetty_v2", 1).crop((7, 16, 25, 31))       # three boards, five high
-    wide = Image.new("RGBA", (36, 15))
-    wide.paste(im, (0, 0))
-    wide.paste(im.crop((0, 5, 18, 15)), (18, 0))
-    wide.paste(im.crop((0, 0, 18, 5)), (18, 10))
-    return wide, wide.transpose(Image.TRANSPOSE)
-
-
-def night_panes(day, night):
-    """What shines in the night picture of a building: warm and brighter than anything dark about it."""
-    px = np.asarray(night).astype(int)
-    warm = (px[:, :, 3] > 200) & (px[:, :, 0] > 190) & (px[:, :, 1] > 140) & (px[:, :, 0] > px[:, :, 2] + 40)
-    out = np.zeros(px.shape, dtype=np.uint8)
-    out[warm] = px[warm]
-    return Image.fromarray(out)
-
-
-__all__ = ["BENCHES", "BLOSSOM", "BUSHES", "GREEN", "Ground", "Kit", "LAMPS", "PALMS", "PINES", "ROCKS", "glass", "greener", "keep_clear", "marks", "picture_of", "quarter", "recolour", "run_on", "shift"]
+__all__ = ["BLOSSOM", "BUSHES", "GREEN", "CANAL", "COBBLES", "EARTH", "Ground", "Kit", "LAKE", "LAMPS", "PALMS", "PINES", "ROCKS", "STREET", "glass", "greener", "keep_clear", "lit", "marks", "picture_of", "piece", "quarter", "recolour", "run_on", "shift"]

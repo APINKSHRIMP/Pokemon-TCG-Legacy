@@ -1,7 +1,7 @@
 """Holon's Mirage Forest: a dim wood of giant trees, where the light comes down green and gold and nobody ever sees far. Its
 glades hang round the Power Tree like beads on a string; every path leads round to another one, so nobody is ever really lost.
 Along the bottom an old landing strip is cut straight through the trees, with the plane at its western end; in the north-east the
-grass turns pink, and that's Holon.
+wood gets lighter, and that's Holon.
 """
 import json
 import math
@@ -43,7 +43,7 @@ POND = [(1640, 760), (1690, 700), (1790, 690), (1850, 750), (1846, 850), (1770, 
 MUD = (374, 512, 122, 54)
 PUDDLE = (370, 504, 40, 17)
 VIOLET, AMBER = (206, 140, 255, 255), (255, 220, 130, 255)
-PINK_FROM = 1738                        # from here on the green goes out of the grass
+LIGHT_FROM = 1738                       # from here on the grass is the village's
 LEAVES = ((226, 182, 70, 255), (196, 146, 52, 255), (160, 170, 64, 255))
 
 
@@ -56,14 +56,13 @@ DEEP = leafy(lambda c: (c[0] * 0.50, c[1] * 0.68, c[2] * 0.84 + 8))
 MIDDLE = leafy(lambda c: (c[0] * 0.78, c[1] * 0.86, c[2] * 0.8))
 GOLDEN = leafy(lambda c: (c[1] * 0.94 + 8, c[1] * 0.78 + 4, c[2] * 0.62))
 DARK, UNDER, MOSS, GOLD_LIT = (lambda c: (c[0] * 0.34, c[1] * 0.44, c[2] * 0.42)), (lambda c: (c[0] * 0.50, c[1] * 0.60, c[2] * 0.50)), (lambda c: (c[0] * 0.80, c[1] * 0.76, c[2] * 0.66)), (lambda c: (min(255, c[0] * 1.12 + 22), c[1] * 0.88 + 6, c[2] * 0.66))
-PINK = leafy(lambda c: (min(255, c[1] * 0.92 + 52), c[1] * 0.60 + 22, c[1] * 0.74 + 48))
 EARTH = recolour(DIRT, lambda c: (c[0] * 0.66, c[1] * 0.62, c[2] * 0.52))
 CONCRETE, SEAM, WORN = (124, 130, 112, 255), (92, 98, 82, 255), (196, 196, 168, 255)
 # what grows in the wood, big ones first: sheet, number, width
 KINDS = [(GIANT, 1, 156), (GIANT, 5, 150), (GIANT, 3, 158), (GIANT, 2, 150), (GIANT, 6, 134), (GIANT, 4, 150), (OLD, 7, 112), (LAKE_TREES, 1, 98), (LAKE_TREES, 6, 104), (LAKE_TREES, 2, 88), (LAKE_TREES, 5, 80), (LAKE_TREES, 4, 66), (LAKE_TREES, 8, 60)]
 _trees, _fine = {}, {}
 OUTLINE = 66                            # as dark as a drawn line
-PINK_FROM_TOP, PINK_TO = 214, 440       # above and below these rows everything is green
+LIGHT_TOP, LIGHT_FOOT = 214, 440        # above and below these rows everything is dark
 
 
 def drawn(sheet, n, wide):
@@ -93,7 +92,7 @@ def drawn(sheet, n, wide):
 
 def tree_art(kind, tint):
     if (kind, tint) not in _trees:
-        _trees[kind, tint] = recolour(drawn(*KINDS[kind]), {"deep": DEEP, "middle": MIDDLE, "golden": GOLDEN, "pink": PINK}[tint])
+        _trees[kind, tint] = recolour(drawn(*KINDS[kind]), {"deep": DEEP, "middle": MIDDLE, "golden": GOLDEN}[tint])
     return _trees[kind, tint]
 
 
@@ -240,15 +239,15 @@ def forest():
     turf(t, lawn, MOSS)
     turf(t, sunlit(t, glades | island, dots), GOLD_LIT)
     paint_path(t, path)
-    pink_grass(t, coarse, xs)
+    t.path = path
+    light_grass(t, coarse, xs)
     mud_bath(t, coarse)
     water(t, pond)
     strip = landing_strip(t)
     fallen_leaves(t, near)
-    t.way = path
-    t.phone = {"open": t.open_ground | island, "path": path, "pond": pond, "mud": t.mud, "strip": strip, "pink": t.pink}
+    t.phone = {"open": t.open_ground | island, "path": path, "pond": pond, "mud": t.mud, "strip": strip}
     waiting_place(t)
-    t.take(PINK_FROM - 40, 296, W, 372)
+    t.take(LIGHT_FROM - 40, 296, W, 372)
     power_tree(t)
     landing(t)
     stump(t)
@@ -289,16 +288,13 @@ def paint_path(t, mask):
     t.ground = Image.fromarray(px)
 
 
-def pink_grass(t, coarse, xs):
+def light_grass(t, coarse, xs):
     """Holon begins: a blade at a time, then all of it."""
     ys = np.arange(H)[:, None]
-    far = (xs - PINK_FROM + coarse * 60 + noise(t, 12, 41) * 40) / 100
+    far = (xs - LIGHT_FROM + coarse * 60 + noise(t, 12, 41) * 40) / 100
     grain = np.random.default_rng(4).random((H // 2, W // 2)).repeat(2, 0).repeat(2, 1)
-    t.pink = (grain < far) & (ys > PINK_FROM_TOP - 60) & (ys < PINK_TO)
-    px = np.array(t.ground)
-    dyed = np.array(recolour(t.ground, lambda c: (min(255, c[1] * 0.74 + 94), c[1] * 0.52 + 44, c[1] * 0.58 + 74) if c[1] > c[0] else (min(255, c[0] * 0.9 + 60), c[1] * 0.8 + 34, c[2] * 0.7 + 72)))
-    px[t.pink] = dyed[t.pink]
-    t.ground = Image.fromarray(px)
+    t.light_part = (grain < far) & (ys > LIGHT_TOP - 60) & (ys < LIGHT_FOOT) & ~t.path
+    turf(t, t.light_part, lambda c: (min(255, c[0] * 1.12 + 26), min(255, c[1] * 0.98 + 8), min(255, c[2] * 1.05 + 20)))
 
 
 def mud_bath(t, coarse):
@@ -381,7 +377,7 @@ def fallen_leaves(t, near):
     d = ImageDraw.Draw(t.ground)
     for _ in range(3000):
         x, y = t.rng.randint(4, W - 6), t.rng.randint(4, H - 4)
-        if near[y, x] < 30 and not t.mud[y, x] and not t.hard[y, x] and not t.pond[y, x] and not t.pink[y, x]:
+        if near[y, x] < 30 and not t.mud[y, x] and not t.hard[y, x] and not t.pond[y, x] and not t.light_part[y, x]:
             d.rectangle((x, y, x + 1 + (x % 2), y + (y % 2)), fill=LEAVES[(x + y) % 3])
 
 
@@ -595,16 +591,14 @@ def waiting_place(t):
 # -- everything that grows ---------------------------------------------------------------------------------
 def dressing(t):
     """Groups of mushrooms, roots and stones, on the corners of the paths."""
-    mushrooms(t, (10, 32, 690, 726), (6, 16, 670, 738), (2, 11, 708, 740), (7, 28, 1262, 676), (3, 14, 1282, 686), (6, 20, 1240, 938), (7, 20, 700, 960), (3, 12, 718, 968),
-              (10, 30, 420, 1216), (2, 12, 440, 1224), (7, 24, 1080, 1130), (2, 12, 1098, 1136), (6, 18, 862, 1120), (7, 22, 470, 740), (3, 12, 488, 746),
-              (10, 28, 1180, 442), (3, 13, 1162, 452), (7, 22, 760, 474), (7, 26, 1720, 1090), (2, 12, 1702, 1098), (6, 20, 1500, 1090), (3, 12, 1516, 1096),
-              (7, 22, 1244, 1440), (2, 12, 1260, 1446), (7, 24, 1396, 1546), (3, 13, 1380, 1554), (10, 26, 500, 1570), (3, 13, 88, 1330), (7, 20, 122, 980), (6, 18, 178, 720))
+    mushrooms(t, (10, 32, 690, 726), (6, 16, 670, 738), (7, 28, 1262, 676), (3, 14, 1282, 686), (10, 30, 420, 1216), (2, 12, 440, 1224), (7, 24, 1080, 1130),
+              (10, 28, 1180, 442), (3, 13, 1162, 452), (7, 26, 1720, 1090), (2, 12, 1702, 1098), (7, 24, 1396, 1546), (10, 26, 500, 1570), (7, 20, 122, 980))
     t.ground.alpha_composite(drawn(FAIRY, 3, 60), (1210, 1500))
-    for n, wide, x, base in ((8, 50, 560, 720), (7, 40, 1390, 1020), (8, 48, 520, 1160), (7, 40, 700, 1220), (7, 38, 1350, 690)):
+    for n, wide, x, base in ((8, 50, 560, 720), (7, 40, 1390, 1020), (8, 48, 520, 1160)):
         low(t, FAIRY, n, wide, x, base, MIDDLE)
     for n, wide, x, base in ((4, 64, 600, 990), (5, 54, 1330, 930), (4, 62, 1290, 500), (4, 60, 1700, 1180)):
         low(t, WOOD, n, wide, x, base, MIDDLE, True)
-    for n, wide, x, base in ((7, 46, 574, 814), (7, 44, 1390, 904), (7, 44, 800, 1470), (7, 42, 1260, 424), (8, 30, 700, 356)):
+    for n, wide, x, base in ((7, 46, 574, 814), (7, 44, 800, 1470)):
         t.stand(recolour(drawn(WOOD, n, wide), MIDDLE), x, base, depth=13)
 
 
@@ -631,19 +625,19 @@ def woods(t):
                 if any(abs(u - a) < gap and abs(v - b) < 34 for a, b in feet) or full(u - im.width * 0.42, v - im.height * 0.94, u + im.width * 0.42, v - im.height * 0.3) or full(u - im.width * 0.3, v - im.height * 0.3, u + im.width * 0.3, v + 6):
                     continue
                 feet.append((u, v))
-                tint = "pink" if PINK_FROM_TOP < v < PINK_TO and u > PINK_FROM + 60 else t.rng.choices(("deep", "middle", "golden"), (5, 3, 2))[0]
+                tint = "middle" if LIGHT_TOP < v < LIGHT_FOOT and u > LIGHT_FROM + 60 else t.rng.choices(("deep", "middle", "golden"), (5, 3, 2))[0]
                 t.stand(tree_art(kind, tint), u, v, depth=round(im.height * 0.2), solid=False)
     for _ in range(3200):
         x, y = t.rng.randint(10, W - 10), t.rng.randint(30, H - 6)
         n, wide = t.rng.choice(((15, 34), (16, 24), (15, 28), (21, 18), (20, 26)))
         if not keep[y, x] and not t.busy[max(0, y - 22):y + 4, max(0, x - wide // 2):x + wide // 2].any() and not t.mud[y, x]:
-            low(t, GIANT, n, wide, x, y, PINK if x > PINK_FROM + 70 and y < PINK_TO else MIDDLE)
+            low(t, GIANT, n, wide, x, y, MIDDLE)
 
 
 def walls(t):
     """Nobody gets further into the trees than an arm's length."""
     walk = np.asarray(picture_of(t.open_ground).filter(ImageFilter.MinFilter(9))) > 0
-    walk |= t.way | ellipse(t, CROWN[0], CROWN[1], RING[0], RING[1])
+    walk |= t.path | ellipse(t, CROWN[0], CROWN[1], RING[0], RING[1])
     t.block(picture_of(~walk | t.pond), 8)
     for x, y, w, h in ((-10, 0, 16, H), (W - 4, 0, 14, 290), (W - 4, 372, 14, H - 372)):
         t.solid(x, y, w, h)

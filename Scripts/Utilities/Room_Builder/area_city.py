@@ -5,7 +5,7 @@ import numpy as np
 from drawn import drawn
 from room_kit import Image
 from rooms_city import restaurant, theatre
-from tile_kit import BENCHES, BLOSSOM, BUSHES, GREEN, ROCKS, Ground, Kit, greener, keep_clear, marks, picture_of, quarter, recolour, run_on, shift
+from tile_kit import BLOSSOM, BUSHES, CANAL as WATER, GREEN, ROCKS, STREET, Kit, glass, keep_clear, marks, picture_of, piece, recolour, run_on, shift
 
 W, H = 1152, 896
 WEST, EAST = 160, 1032                    # the two avenues
@@ -26,24 +26,11 @@ SHRINE = (EAST, 112)
 STREETS = ((WEST - HALF, 0, WEST + HALF, SOUTH + HALF), *((WEST - HALF, y - HALF, EAST + HALF, y + HALF) for y in (NORTH, MIDDLE, SOUTH)), (EAST - HALF, NORTH, EAST + HALF, SOUTH),
            (EAST - 32, 112, EAST + 32, NORTH), SQUARE, (432, 656, 480, SOUTH), (800, 192, 944, NORTH), (WEST - HALF, SOUTH, 416, 816))
 DEBUG_AT = (1096, 700)
-NIGHT = {"741_city_houses": "805_night_741_city_houses", "742_city_landmarks": "806_night_742_city_landmarks"}
-
-
-def warmer(c):
-    """The same, with paving that has had the sun on it for 600 years."""
-    c = greener(c)
-    return (c[0] * 1.10 + 8, c[1] * 1.06 + 4, c[2] * 0.96) if max(c) - min(c) < 26 else c
-
-
-STONE = Ground("743_city_ground_tiles", 3, warmer)
-RAKED = Ground("743_city_ground_tiles", 2, greener)
-WATER = Ground("744_city_canal", 2, greener)
 WOOD, CHERRY, CANES = ("oak_a", "oak_b", "oak_c", "oak_d", "oak_e"), ("cherry_a", "cherry_b", "cherry_c", "cherry_d"), ("cane_a", "cane_b")
 
 
 class OldCity(Kit):
     trees_of = {**{name: (GREEN, n) for n, name in enumerate(WOOD, 1)}, **{name: (BLOSSOM, n) for n, name in enumerate(CHERRY, 1)}, "cane_a": ("705_bamboo", 2), "cane_b": ("705_bamboo", 3)}
-    lays = {"grass": (STONE, 0), "tarn": (WATER, 1)}
 
 
 def city():
@@ -84,61 +71,58 @@ def boxes(t, *what):
 def lay_ground(t):
     t.fill("grass", 0, 0, W, H)
     bed = boxes(t, TREE_BED)
-    way = t.lay_ground(STONE, boxes(t, *STREETS) & ~bed & ~boxes(t, (CANAL[0] - 8, 0, CANAL[2] + 8, H)))
-    t.sand = t.lay_ground(RAKED, boxes(t, SAND))
-    t.water = t.lay_ground(WATER, boxes(t, CANAL, HARBOUR)) | t.lay_ground(WATER, boxes(t, POND))
-    full = t.water.reshape(H // 16, 16, W // 16, 16).all(axis=(1, 3))
-    t.fill("tarn", 0, 0, W, H, picture_of(np.kron(full, np.ones((16, 16), dtype=bool))))
+    way = t.lay_ground(STREET, boxes(t, *STREETS) & ~bed)
+    t.sand = boxes(t, SAND)
+    t.flat(piece("81_garden", 20), (SAND[0] + SAND[2]) // 2, (SAND[1] + SAND[3]) // 2)
+    t.water = t.lay_ground(WATER, boxes(t, CANAL, HARBOUR, POND))
+    way &= ~t.water
     run_on(t, way)
     t.busy |= way | t.sand
     t.grass = ~way & ~t.water & ~t.sand & ~shift(t.water, 0, -8)
-    for y, n in ((NORTH, 33), (MIDDLE, 34), (SOUTH, 33)):
-        t.bridge("744_city_canal", n, (CANAL[0] + CANAL[2]) // 2, y)
+    for y in (NORTH, MIDDLE, SOUTH):
+        t.bridge("83_red_bridges", 2, (CANAL[0] + CANAL[2]) // 2, y)
     t.jetty((JETTY, JETTY_END), [(x, y) for x, y in ((880, 796), (928, 796), (856, 820), (952, 820), (856, 868), (952, 868))])
     t.phone = {"way": way, "water": t.water, "sand": t.sand, "decks": t.decks}
 
 
 # -- what stands -----------------------------------------------------------------------------------------
 def house(t, sheet, n, x, base, target=None, share=0.55):
-    t.home(sheet, n, x, base, NIGHT[sheet], target, share)
+    t.home(sheet, n, x, base, target, share)
     t.light(x, base - 6, 1.9, 0.5)
 
 
 def lantern(t, x, base):
-    im = quarter("745_city_garden", 36)
-    px = np.asarray(im).astype(int)
-    glass = (px[:, :, 3] > 200) & (px[:, :, 0] > 215) & (px[:, :, 1] > 180) & (px[:, :, 0] > px[:, :, 2] + 40)
-    glow = np.zeros(px.shape, dtype=np.uint8)
-    glow[glass] = (255, 234, 156, 255)
+    im = piece("22_old_city", 5)
     t.shadow(im.width, x, base)
-    t.build(im, x, base, depth=9, inset=3, glow=Image.fromarray(glow))
+    t.build(im, x, base, depth=9, inset=3, glow=glass(im))
     t.take(x - 13, base - 12, x + 13, base + 4)
     t.light(x, base - 30, 1.8, 0.55)
 
 
 def gate(t):
     """The gate from the plaza: people walk through between its posts."""
-    im, (x, base) = quarter("745_city_garden", 33), GATE
+    im, (x, base) = piece("80_old_city_more", 4), GATE
     x0, y0, low = x - im.width // 2, base - im.height, round(im.height * 0.5)
     t.ground.alpha_composite(im.crop((0, low, im.width, im.height)), (x0, y0 + low))
     t.over.alpha_composite(im.crop((0, 0, im.width, low)), (x0, y0))
     for side in (-1, 1):
-        t.solid(x + side * 24 - 7, base - 12, 14, 12)
+        t.solid(x + side * 33 - 9, base - 12, 18, 12)
     t.take(x0, y0, x0 + im.width, base + 6)
 
 
 def houses(t):
-    for n, x, base in ((1, 250, ROW_A), (6, 250, ROW_B), (2, 366, ROW_B), (3, 544, ROW_B), (5, 790, ROW_B), (4, 926, ROW_B)):
-        house(t, "741_city_houses", n, x, base)
-    house(t, "742_city_landmarks", 2, *THEATRE, "EX_City_Theatre", 0.5)
-    house(t, "741_city_houses", 4, *RESTAURANT, "EX_City_Restaurant")
+    old, more, tall = "22_old_city", "80_old_city_more", "80b_old_city_more"
+    for sheet, n, x, base in ((old, 2, 250, ROW_A), (more, 1, 250, ROW_B), (more, 6, 366, ROW_B), (more, 3, 544, ROW_B), (old, 3, 790, ROW_B), (old, 2, 926, ROW_B)):
+        house(t, sheet, n, x, base)
+    house(t, more, 2, *THEATRE, "EX_City_Theatre", 0.5)
+    house(t, old, 3, *RESTAURANT, "EX_City_Restaurant")
     t.read("Tea_House", "\"TEA\", it says. Then \"NO COFFEE\". Then, smaller, \"PLEASE STOP ASKING HAROLD\".", 250, ROW_B, 40)
     t.read("Lantern_Maker", "Lanterns for every occasion. \"Birthday\", \"Festival\", \"Couldn't Find the Switch\".", 366, ROW_B, 40)
     t.read("Baths", "The baths. \"HOT\", \"HOTTER\" and \"PLEASE KNOCK\".", 544, ROW_B, 40)
 
 
 def pagoda(t):
-    house(t, "742_city_landmarks", 1, *PAGODA, share=0.3)
+    house(t, "22_old_city", 1, *PAGODA, share=0.3)
     t.read("Pagoda", "The pagoda has five floors. The stairs only go up to the fourth. The fifth is for the view, from outside.", *PAGODA, 44)
 
 
@@ -155,11 +139,11 @@ def square(t):
 def noodles(t):
     """The noodle shop, with its tables outside. Nobody has ever asked for one inside."""
     x, base = NOODLES
-    house(t, "742_city_landmarks", 3, x, base)
+    house(t, "80b_old_city_more", 6, x, base)
     t.read("Noodle_Bar", "The noodle shop. There's one star on the door. It's a sticker. It was there when they moved in.", x, base, 44)
     for u in (x - 92, x, x + 92):
         table(t, u, base + 66)
-    im = quarter("734_camp_things", 4)
+    im = piece("198_market_boxes", 13)
     t.shadow(im.width, 588, 700)
     t.build(im, 588, 700, depth=10, inset=1)
     t.take(574, 676, 602, 706)
@@ -183,7 +167,7 @@ def west_side(t):
     x0, y0, x1, y1 = SAND
     t.solid(x0 + 4, y0 + 4, x1 - x0 - 8, y1 - y0 - 10)
     t.read("Raked_Sand", "Sand, raked into perfect lines. There's one footprint, right in the middle. It's yours. You don't know how.", (x0 + x1) // 2, y1, 74)
-    im = quarter("715_lake_things", 11)
+    im = piece("80b_old_city_more", 5)
     t.shadow(im.width, 80, 352)
     t.build(im, 80, 352, depth=16, inset=2)
     t.take(56, 300, 104, 358)
@@ -192,28 +176,28 @@ def west_side(t):
 
 def garden(t):
     """A pond to sit by."""
-    for x, y in ((826, 596), (892, 610), (858, 580)):
-        for k, (dx, dy) in enumerate(((0, 0), (20, 8), (-12, 12))):
-            t.flat(quarter("715_lake_things", 6 + k), x + dx, y + dy)
-    t.stand(BENCHES, 5, 864, 534, 10)
+    for x, y in ((828, 592), (886, 616)):
+        for k, (dx, dy) in enumerate(((0, 0), (22, 10))):
+            t.flat(piece("276_lilies", 1 + k), x + dx, y + dy)
+    t.bench(864, 534)
     t.read("Garden_Hut", "A bench for looking at the pond in silence. It seats four. They take turns to be silent.", 864, 532, 40)
 
 
 def harbour(t):
     """The jetty, its boats, and the red gate that has stood in the water since the day somebody read the plan upside down."""
     t.fishing.append(("Fish_Down", (JETTY_END[0] + JETTY_END[2]) // 2, JETTY_END[3] - 12, 60, 20))
-    im, (x, base) = quarter("745_city_garden", 33), SEA_GATE
+    im, (x, base) = piece("80b_old_city_more", 4), SEA_GATE
     t.build(im, x, base, depth=8, inset=0, solid=False)
     t.read("Sea_Gate", "A gate, in the water. You could walk through it, if you were a fish. The fish go round.", 930, 836, 30)
-    for n, u, v, name in ((1, 804, 838, "Moored_1"), (5, 756, 866, "Moored_2"), (1, 990, 846, "Moored_3")):
-        boat = quarter("715_lake_things", n)
+    for n, u, v, name in ((5, 804, 838, "Moored_1"), (6, 756, 872, "Moored_2"), (5, 990, 850, "Moored_3")):
+        boat = piece("36_lake_things", n)
         t.boat(boat, u, v, name)
 
 
 def shrine(t):
     """One short path through a wood so thick that it's always evening."""
     x, base = SHRINE
-    im = quarter("715_lake_things", 11)
+    im = piece("80b_old_city_more", 5)
     t.shadow(im.width, x, base)
     t.build(im, x, base, depth=16, inset=2)
     t.take(x - 24, base - 50, x + 24, base + 6)
@@ -226,7 +210,7 @@ LANTERNS = ((116, 166), (204, 166), (800, 230), (944, 230), (214, 536), (344, 53
 CHERRIES = (("cherry_a", 212, 376), ("cherry_b", 418, 372), ("cherry_c", 462, 384), ("cherry_a", 612, 352), ("cherry_b", 608, 416), ("cherry_c", 748, 340), ("cherry_a", 746, 180), ("cherry_b", 612, 180),
             ("cherry_c", 782, 206), ("cherry_a", 966, 200), ("cherry_b", 770, 628), ("cherry_c", 956, 620), ("cherry_a", 612, 616), ("cherry_b", 740, 580), ("cherry_c", 96, 600), ("cherry_a", 300, 600),
             ("cherry_b", 984, 690), ("cherry_a", 1090, 560), ("cherry_c", 1092, 330), ("cherry_b", 860, 358), ("cherry_a", 960, 352))
-STONES = ((790, 650, 3), (938, 654, 2), (742, 764, 3), (1090, 768, 4), (56, 470, 2), (622, 800, 2))
+STONES = ((790, 650, 2), (938, 654, 1), (1090, 768, 2), (56, 470, 1), (622, 800, 1))
 SHRUBS = ((210, 230, 5), (940, 560, 5), (786, 556, 4), (92, 520, 5), (246, 580, 4), (600, 780, 5), (1088, 470, 5))
 
 

@@ -124,7 +124,7 @@ def village():
         s.d.rectangle(s.at(x0, y0) + s.at(x1, y1), fill=WOOD, outline=NAVY)
     s.d.rectangle(s.at(*real.COURT[:2]) + s.at(*real.COURT[2:]), fill=COURT, outline=STONE_RIM)
     for row in (real.NORTH_ROW, real.FARM_ROW, real.EAST_ROW, real.SOUTH_ROW):
-        for x, _ in row:
+        for x, *_ in row:
             s.house(x, real.BASES[row][0], ROOF)
     s.icon("transmitter", real.CX, real.CY - 20)
     s.icon("flask", real.LAB_AT[0], real.LAB_AT[1] - 40, "Holon_Lab")

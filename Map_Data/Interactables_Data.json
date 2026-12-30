@@ -189,10 +189,10 @@
 		"Volcano": "Team Magma's volcano. It's a heap of stones with a kettle in it. Inside is their secret hideout: two brooms, and a rota.",
 		"Loud_Tent": "Somebody in there is trying to get to sleep by counting Mareep. Out loud. They've lost one, and they've gone back for it.",
 		"Bath": "A bath, out in the open. \"ARCHIE'S\", it says on the side. Under that, in red, \"HALF ARCHIE'S\".",
-		"Washing_Line": "A washing line. Half of it's Magma's and half of it's Aqua's, and all of it has run.",
+		"Flags": "A string of little flags. Magma wanted red ones and Aqua wanted blue ones. It took a week, and now there's one of everything.",
 		"Submarine": "Team Aqua's submarine. It's a pedalo. There's a bell on the handlebars.",
 		"Lighthouse": "A lighthouse. Magma painted the top half and Aqua painted the bottom half. They both say that theirs is the half that works.",
-		"Knots": "A board of knots, with their names. The last one's called \"HELP\".",
+		"Knots": "A map of every walk there is from here. They've all been rubbed out except one. It goes once round the table.",
 		"New_Sea": "A hole with water in it. It's Team Aqua's new sea. They've been carrying it over in a bucket since March.",
 		"Big_Bush": "A bush. Somebody turned left at it. It's not even that big.",
 		"Boardroom": "A desk, in a wood. There's a bell on it, and a bowl of mints. This is what the nine percent pays for."
@@ -256,8 +256,8 @@
 		"Hangar_3": "Hangar three. \"LOST LUGGAGE\". It's stacked to the roof, and most of it is umbrellas.",
 		"Terminal": "The terminal. There's one gate, one desk and one chair, and somebody's asleep in the chair.",
 		"Tower": "The control tower. A voice is coming out of it. \"I can SEE you, Orville. I'm waving. Look up.\"",
-		"Luggage": "A trolley full of suitcases. The one at the bottom has a label. \"FRAGILE. SORRY.\"",
-		"Fuel": "A tanker. \"FUEL OR SOUP\". One of the words will have to be crossed out one day.",
+		"Luggage": "Three crates of suitcases. The one at the bottom has a label. \"FRAGILE. SORRY.\"",
+		"Fuel": "Six barrels. \"FUEL OR SOUP\", they say. One of the words will have to be crossed out one day.",
 		"Spotters": "A plane spotters' bench. Somebody's scratched the score into it. \"PLANES 2. BIRDS 611.\""
 	},
 	"Holon_Mirage_Forest": {
@@ -290,8 +290,8 @@
 		"Well": "The village spring. The water's Grass type today. You can hear it rustling.",
 		"Apple_House": "The blue apples have all been picked. They taste of red apples. It's been a very difficult year for the label people.",
 		"Old_House": "There's a hole in the roof, round the back, the shape of a plus. There's a bucket under it. The bucket's the shape of a plus.",
-		"Greenhouse": "\"GREENHOUSE\", it says on the door. It's a house. It's green. Visitors come from miles away.",
-		"Beehives": "Three beehives. They used to be crates. The honey comes out as Lightning type. It's nice on toast. It makes the toast.",
+		"Greenhouse": "\"GREENHOUSE\", it says on the door. It's a house. It isn't green. Visitors come from miles away.",
+		"Beehives": "Three beehives. The honey comes out as Lightning type. It's nice on toast. It makes the toast.",
 		"Dish": "It listens to the tower. So far it's heard humming, and somebody eating crisps."
 	},
 	"Holon_Lab": {

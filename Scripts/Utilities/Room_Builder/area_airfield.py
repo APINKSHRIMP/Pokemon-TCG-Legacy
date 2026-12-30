@@ -6,7 +6,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import map_southern_island as isl
-from tile_kit import GREEN, PALMS, Ground, Kit, greener, keep_clear, marks, paint, picture_of, quarter, run_on, shift
+from tile_kit import GREEN, PALMS, STREET, Ground, Kit, keep_clear, marks, paint, picture_of, recolour, run_on, shift
+from town_kit import ch
 
 W, H = 1504, 928
 HUB_X = 1296
@@ -19,43 +20,37 @@ COAST = 812
 TAXIWAYS = (416, 1008)
 ## the planes' left top corners, 166 x 99 each, and an empty stand
 RED, BLUE, FREE = (628, 392), (332, 392), (924, 392)
-THINGS, ROADS, HANGARS = "755_air_things", "754_air_ground_tiles", "753_air_hangars"
-BARS, WHITE_LINE, YELLOW_DOWN, YELLOW_ACROSS = 19, 21, 22, 23
+THINGS = "35_warehouses"
+WHITE, YELLOW = (240, 242, 244, 255), (240, 196, 76, 255)
 
 
-TARMAC, PATH = Ground(ROADS, 1, greener, swap=True), Ground("712_lake_ground_tiles", 1, greener)
+def tarmac(shade):
+    """The quiet grey patch from Celeste's sheet, darker."""
+    return Ground(recolour(ch(9, 51, 11, 53, False), lambda c: tuple(v * k for v, k in zip(c, shade))), (74, 78, 90, 255), (206, 210, 216, 255), (206, 210, 216, 255))
+
+
+SLAB, TARMAC = tarmac((0.86, 0.88, 0.92)), tarmac((0.62, 0.65, 0.7))
 WOOD = tuple("oak_" + k for k in "abcdef")
 
 
 class Airfield(Kit):
     trees_of = {**{name: (GREEN, n) for n, name in enumerate(WOOD, 1)}, "palm_a": (PALMS, 2), "palm_b": (PALMS, 5)}
-    lays = {"grass": (PATH, 0)}
-
-
-def line_of(n):
-    """Only the paint of a drawn road tile."""
-    px = np.array(quarter(ROADS, n))
-    plain = np.asarray(quarter(ROADS, 17))[16, 16, :3].astype(int)
-    px[abs(px[:, :, :3].astype(int) - plain).sum(axis=2) < 60] = 0
-    im = Image.fromarray(px)
-    return im.crop(im.getbbox())
 
 
 def paint_lines(t):
     """The runway's bars and dashes, and the yellow lines the planes follow from their stands."""
-    bars, dash, down, across = (line_of(n) for n in (BARS, WHITE_LINE, YELLOW_DOWN, YELLOW_ACROSS))
+    d = ImageDraw.Draw(t.ground)
     x0, y0, x1, y1 = RUNWAY
     middle = (y0 + y1) // 2
-    for x in (x0 + 16, x1 - 48):
-        t.ground.alpha_composite(bars, (x, middle - bars.height // 2))
+    for x in (x0 + 14, x1 - 46):
+        for y in range(y0 + 10, y1 - 10, 9):
+            d.rectangle((x, y, x + 31, y + 3), fill=WHITE)
     for x in range(x0 + 80, x1 - 90, 48):
-        t.ground.alpha_composite(dash.crop((0, 0, 24, dash.height)), (x, middle - dash.height // 2))
-    foot, line = APRON[3] - 20, FREE[0] + 84
-    for x in range(TAXIWAYS[0], line, 32):
-        t.ground.alpha_composite(across.crop((0, 0, min(32, line - x), across.height)), (x, foot))
+        d.rectangle((x, middle - 1, x + 23, middle + 1), fill=WHITE)
+    foot = APRON[3] - 18
+    d.rectangle((TAXIWAYS[0] - 1, foot, FREE[0] + 85, foot + 2), fill=YELLOW)
     for x, y, end in [(x, foot, y0 - 4) for x in TAXIWAYS] + [(x + 84, y + 104, foot) for x, y in (RED, BLUE, FREE)]:
-        for v in range(y, end, 32):
-            t.ground.alpha_composite(down.crop((0, 0, down.width, min(32, end - v))), (x - down.width // 2, v))
+        d.rectangle((x - 1, y, x + 1, end), fill=YELLOW)
 
 
 def airfield():
@@ -76,8 +71,9 @@ def airfield():
         inland &= shift(land, 0, -k) & (shift(land, k, 0) | (xs < k)) & (shift(land, k, -k) | (xs < k))
     beach = land & ~inland
     paint(t, beach, isl.SAND, rim=(196, 170, 112, 255), light=(246, 230, 182, 255))
-    paths = t.lay_ground(PATH, t.drawing(*[("box", *box) for box in (ROAD, FRONT, PROMENADE)]))
-    slab = t.lay_ground(TARMAC, t.drawing(("box", *APRON), ("box", *RUNWAY), *[("box", x - 24, APRON[3] - 16, x + 24, RUNWAY[1] + 16) for x in TAXIWAYS]))
+    paths = t.lay_ground(STREET, t.drawing(*[("box", *box) for box in (ROAD, FRONT, PROMENADE)]))
+    apron = t.lay_ground(SLAB, t.drawing(("box", *APRON), *[("box", x - 24, APRON[3] - 16, x + 24, RUNWAY[1] + 16) for x in TAXIWAYS]))
+    slab = t.lay_ground(TARMAC, t.drawing(("box", *RUNWAY))) | apron
     run_on(t, paths)
     paint_lines(t)
     t.busy |= paths | slab
@@ -103,23 +99,22 @@ def buildings(t):
     for n, x, name, words in ((1, 306, "Hangar_1", "Hangar one. It's full of deckchairs."),
                               (2, 462, "Hangar_2", "Hangar two. There's a plane in there under a very big blanket. It's snoring. That's probably a person."),
                               (3, 1004, "Hangar_3", "Hangar three. \"LOST LUGGAGE\". It's stacked to the roof, and most of it is umbrellas.")):
-        t.home(HANGARS, n, x, BACK)
+        t.home(THINGS, n, x, BACK)
         t.read(name, words, x, BACK - 2, 70)
-    t.home("751_air_terminal", 1, 682, BACK, "807_night_751_air_terminal")
+    t.home("208_stations", 4, 682, BACK)
     t.light(682, BACK - 24, 2.4, 0.5)
     t.read("Terminal", "The terminal. There's one gate, one desk and one chair, and somebody's asleep in the chair.", 682, BACK - 2, 60)
-    t.home("752_air_tower", 1, 852, BACK, "808_night_752_air_tower")
+    t.home("207_towers", 2, 852, BACK)
     t.light(852, BACK - 104, 1.8, 0.6)
     t.read("Tower", "The control tower. A voice is coming out of it. \"I can SEE you, Orville. I'm waving. Look up.\"", 852, BACK - 2, 40)
 
 
 def on_the_apron(t):
-    for n, x, base, depth in ((1, 1114, 268, 12), (1, 870, 376, 12), (2, 268, 410, 20), (3, 1010, 420, 22), (6, 1140, 444, 14), (7, 1140, 484, 14), (4, 196, 690, 8)):
+    for n, x, base, depth in ((6, 1114, 268, 14), (7, 252, 410, 14), (7, 282, 414, 14), (5, 1146, 410, 12), (9, 1122, 450, 14), (6, 1148, 488, 14)):
         t.stand(THINGS, n, x, base, depth)
-    for x in range(496, 960, 84):
-        t.stand(THINGS, 5, x, 561, 8)
-    t.read("Luggage", "A trolley full of suitcases. The one at the bottom has a label. \"FRAGILE. SORRY.\"", 1114, 268, 60)
-    t.read("Fuel", "A tanker. \"FUEL OR SOUP\". One of the words will have to be crossed out one day.", 268, 410, 80)
+    t.stand("65_festival", 3, 196, 690, 6)
+    t.read("Luggage", "Three crates of suitcases. The one at the bottom has a label. \"FRAGILE. SORRY.\"", 1114, 268, 60)
+    t.read("Fuel", "Six barrels. \"FUEL OR SOUP\", they say. One of the words will have to be crossed out one day.", 268, 410, 80)
     for x, y in (RED, BLUE):
         t.take(x - 14, y - 12, x + 180, y + 120)
         for box in ((3, 47, 160, 14), (56, 59, 37, 20), (70, 75, 30, 22), (30, 59, 4, 20), (47, 59, 4, 20), (33, 59, 15, 5)):

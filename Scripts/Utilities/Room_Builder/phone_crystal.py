@@ -99,7 +99,7 @@ def island():
     for x, y, _ in real.SINGLE_PALMS:
         s.palm(x, y)
     for n, x, base in real.CRYSTALS_BIG + real.CRYSTALS_ROOF:
-        gem(s, x, base, GEM_COLOURS[real.SHINES[real.BIG][n - 1]], 9 if n in (2, 3, 6, 8) else 7)
+        gem(s, x, base, GEM_COLOURS[real.BIG[n - 1][3]], 9 if n in (2, 3, 6, 8) else 7)
     s.icon("cave", real.MID, 236, "Holon_Crystal_Cave")
     s.icon("gem", 800, 690, paint=CYAN)
     s.icon("basket", *real.STALL, paint=PURPLE)

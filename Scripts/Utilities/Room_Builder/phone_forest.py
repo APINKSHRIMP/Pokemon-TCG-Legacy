@@ -9,7 +9,7 @@ from phone_maps import BLUE, DRAWN, FOLDER, GOLD, GREEN, NAVY, ORANGE, RED, SLAT
 
 SCALE = 0.24                    # of the sheet; it is saved at twice its size
 WOOD, LAWN = (74, 128, 84), (150, 190, 92)
-WATER, MUD, CONCRETE, PINK = (150, 206, 238), (150, 112, 78), (204, 206, 196), (240, 164, 206)
+WATER, MUD, CONCRETE = (150, 206, 238), (150, 112, 78), (204, 206, 196)
 TREE_RIM, TREE = (40, 84, 58), (112, 156, 58)
 SIZES = (118, 78)               # half the width and height of the Power Tree's crown
 DRAWN["plane"] = (BLUE, """
@@ -109,8 +109,7 @@ def forest():
     s.grass(shape(everywhere))
     s.im.paste(WOOD, (0, 0), shape(everywhere))
     s.im.paste(LAWN, (0, 0), shape(p["open"]))
-    s.forest(shape(~p["open"] & ~p["pink"] & ~p["pond"] & ~p["mud"]))
-    s.im.paste(PINK, (0, 0), shape(p["pink"]))
+    s.forest(shape(~p["open"] & ~p["pond"] & ~p["mud"]))
     s.im.paste(MUD, (0, 0), shape(p["mud"]))
     s.im.paste(NAVY, (0, 0), grown(shape(p["pond"]), 1))
     s.im.paste(WATER, (0, 0), shape(p["pond"]))

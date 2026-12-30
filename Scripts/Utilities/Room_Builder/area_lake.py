@@ -1,14 +1,14 @@
 """Holon Lake: a silver lake in a pine wood. Three houses look out over it from the north bank, one long jetty crosses it by way
 of the island with the old stones, and to the east it opens, which is where the ferry goes."""
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 from city_kit import curve
-from tile_kit import BUSHES, PINES, ROCKS, Ground, Kit, greener, keep_clear, marks, picture_of, quarter, run_on, shift
+from tile_kit import BUSHES, EARTH, LAKE, PINES, ROCKS, Kit, keep_clear, marks, picture_of, piece, run_on, shift
 
 W, H = 1280, 1040
 ROAD_X = 208                             # the road up to Holon
-LAKE = [(330, 356), (480, 340), (640, 348), (800, 340), (960, 346), (1120, 338), (1330, 344), (1330, 636), (1190, 640), (1096, 676), (1060, 750), (980, 806), (840, 826), (690, 812), (540, 824), (400, 806),
+SHORE = [(330, 356), (480, 340), (640, 348), (800, 340), (960, 346), (1120, 338), (1330, 344), (1330, 636), (1190, 640), (1096, 676), (1060, 750), (980, 806), (840, 826), (690, 812), (540, 824), (400, 806),
         (292, 740), (242, 640), (232, 540), (244, 440), (276, 386)]
 ISLE = (640, 568, 144, 96)               # its middle and how far it reaches
 WALKS = (([(ROAD_X, -16), (ROAD_X, 180), (192, 300), (172, 430), (164, 560), (180, 690), (236, 800), (350, 866), (520, 886), (680, 874), (840, 888), (1000, 874), (1110, 900), (1200, 968)], 46),
@@ -22,23 +22,11 @@ BOATHOUSE, TEA_HOUSE, HOLIDAY = (900, 254), (400, 254), (596, 254)
 SHRINE = (104, 560)
 POLE = (860, 372)
 DEBUG_AT = (1216, 992)
-
-def brighter(c):
-    """The grass and the water in the green and the blue of the rest of the game."""
-    return (c[0] * 0.8, c[1] * 0.97, min(255, c[2] * 1.1)) if c[2] >= c[0] + 8 else greener(c)
-
-
-SHORE = Ground("711_lake_shore_tiles_v2", 1, brighter)
-REEDS = Ground("711_lake_shore_tiles_v2", 2, brighter)
-STONE = Ground("711_lake_shore_tiles_v2", 3, brighter)
-PATH = Ground("712_lake_ground_tiles", 1, brighter)
-DAMP = Ground("712_lake_ground_tiles", 2, brighter)
 WOOD = ("pine_a", "pine_b", "pine_c", "pine_d", "pine_e")
 
 
 class Lake(Kit):
     trees_of = {name: (PINES, n) for n, name in enumerate(WOOD, 1)}
-    lays = {"grass": (SHORE, 0), "tarn": (SHORE, 1)}
 
 
 def lake():
@@ -48,9 +36,9 @@ def lake():
     t.fill("grass", 0, 0, W, H)
     x, y, a, b = ISLE
     isle = t.drawing(("box", x - a, y - b + 32, x + a, y + b - 32), ("box", x - a + 32, y - b, x + a - 32, y + b))
-    water = t.drawing(("shape", curve(LAKE))) & ~isle
-    way = t.lay_ground(PATH, t.drawing(*[("line", curve(points), wide) for points, wide in WALKS]))
-    t.water = lay_water(t, water)
+    water = t.drawing(("shape", curve(SHORE))) & ~isle
+    way = t.lay_ground(EARTH, t.drawing(*[("line", curve(points), wide) for points, wide in WALKS]))
+    t.water = t.lay_ground(LAKE, water)
     run_on(t, way)
     t.busy |= way
     t.grass = ~way & ~t.water & ~shift(t.water, 0, -8)
@@ -77,25 +65,6 @@ def lake():
     return t
 
 
-def lay_water(t, water):
-    """Calm water from corner tiles: grass banks, reeds where it is shallow, bare stone round the point in the east."""
-    lies = np.zeros_like(water)
-    rows, cols = H // 16, W // 16
-    at = np.pad(water, 16, mode="edge")[16::16, 16::16]
-    reedy, stony = t.drawing(*[("box", *b) for b in REED_BEDS]), t.drawing(("box", 1040, 600, W, H))
-    for r in range(rows):
-        for c in range(cols):
-            key = tuple(bool(at[r + j, c + i]) for j in (0, 1) for i in (0, 1))
-            if any(key) and not all(key):
-                kind = STONE if stony[r * 16 + 8, c * 16 + 8] else REEDS if reedy[r * 16 + 8, c * 16 + 8] else SHORE
-                t.ground.paste(kind.by_corner[key], (c * 16, r * 16))
-                lies[r * 16:r * 16 + 16, c * 16:c * 16 + 16] = kind.second(kind.by_corner[key])
-            elif all(key):
-                t.fill("tarn", c * 16, r * 16, c * 16 + 16, r * 16 + 16)
-                lies[r * 16:r * 16 + 16, c * 16:c * 16 + 16] = True
-    return lies
-
-
 def jetties(t):
     posts = [(x, y) for y in range(338, 500, 40) for x in (504, 552)] + [(x, y) for y in range(676, 850, 40) for x in (696, 744)]
     posts += [(x, y) for x in (288, 336, 416) for y in (454 if x > 330 else 476, 548 if x > 330 else 524)]
@@ -104,16 +73,14 @@ def jetties(t):
 
 
 def homes(t):
-    night = "801_night_714_lake_buildings"
-    for n, (x, base) in ((1, BOATHOUSE), (2, TEA_HOUSE), (3, HOLIDAY)):
-        t.home("714_lake_buildings", n, x, base, night)
+    for n, (x, base) in ((4, BOATHOUSE), (3, TEA_HOUSE), (6, HOLIDAY)):
+        t.home("202_houses_country", n, x, base)
         t.light(x, base - 16, 1.8, 0.5)
     t.read("Oar_Hut", "The Warden's boathouse. It's full of oars. There's a list of who's sorry.", BOATHOUSE[0], BOATHOUSE[1], 50)
     t.read("Tea_Stall", "A tea house. The kettle's not allowed to whistle, so it just looks at you.", TEA_HOUSE[0], TEA_HOUSE[1], 50)
     t.read("Holiday_Hut", "Somebody's holiday house. The bell's got a sock on it.", HOLIDAY[0], HOLIDAY[1], 50)
-    t.stand("715_lake_things", 9, 822, 252, 8)
-    t.stand("715_lake_things", 10, 786, 252, 8)
-    t.stand("734_camp_things", 3, 962, 254, 8)
+    for n, x in ((11, 826), (7, 804), (12, 966)):
+        t.stand("198_market_boxes", n, x, 254, 8)
     for x, n in ((336, 5), (464, 5), (540, 4), (654, 4)):
         t.stand(BUSHES, n, x, 254, 8)
 
@@ -121,45 +88,33 @@ def homes(t):
 def island(t):
     """Three old stones round a ball of light that has never once explained itself."""
     x, y, _, _ = ISLE
-    ring = quarter("716_lake_stones", 4)
-    dry = np.array(ring)
-    dry[(abs(dry[:, :, :3].astype(int) - np.asarray(ring)[ring.height // 2, 2, :3]).sum(axis=2) < 12)] = 0
-    ring = Image.fromarray(dry)
-    ring = ring.crop(ring.getbbox())
-    t.flat(ring, x, y - 14)
-    for n, dx, dy in ((1, 0, -36), (2, -62, -14), (3, 62, -14)):
-        t.stand("716_lake_stones", n, x + dx, y + dy, 12)
-    orb, halo = ball_of_light()
-    t.shadow(16, x, y - 8)
-    t.build(orb, x, y - 14, depth=9, inset=2, glow=halo)
+    for n, dx, dy in ((8, 0, -40), (4, -54, -8), (6, 54, -8)):
+        t.stand("25_holon_village", n, x + dx, y + dy, 12)
+    orb = piece("25_holon_village", 7)
+    px = np.asarray(orb)
+    halo = np.zeros_like(px)
+    halo[px[:, :, 3] > 200] = (176, 232, 255, 255)
+    t.build(orb, x, y - 8, depth=14, inset=4, glow=Image.fromarray(halo))
     t.take(x - 60, y - 60, x + 60, y + 20)
     t.light(x, y - 24, 3.4, 0.9)
     t.read("Sphere", "Three old stones and a ball that floats. It's warm. People dry their socks on it.", x, y - 14, 50)
 
 
-def ball_of_light():
-    im = Image.new("RGBA", (22, 22))
-    d = ImageDraw.Draw(im)
-    for r, dx, colour in ((10, 0, (70, 122, 150)), (9, 0, (132, 190, 208)), (7, -1, (176, 222, 230)), (5, -2, (214, 242, 244)), (2, -3, (255, 255, 255))):
-        d.ellipse((10 + dx - r, 10 + dx - r, 10 + dx + r, 10 + dx + r), fill=(*colour, 255))
-    return im, im.copy()
-
-
 def shrine(t):
     x, base = SHRINE
-    t.home("715_lake_things", 11, x, base)
+    t.home("80b_old_city_more", 5, x, base)
     t.light(x, base - 16, 1.6, 0.5)
     t.read("Shrine", "A little stone house for whoever lived in the lake first. Somebody's left it a biscuit.", x, base, 40)
 
 
 def afloat(t):
     """The ferry has oars, because the engine is the principle."""
-    for n, x, y, name in ((5, *FERRY_AT, "Moored_1"), (1, 812, 372, "Moored_2"), (1, 440, 520, "Moored_3")):
-        im = quarter("715_lake_things", n)
+    for n, x, y, name in ((5, *FERRY_AT, "Moored_1"), (5, 812, 380, "Moored_2"), (5, 456, 524, "Moored_3")):
+        im = piece("36_lake_things", n)
         t.boat(im, x, y, name)
         t.take(x - 30, y - im.height - 2, x + 30, y + 8)
     x, base = POLE
-    im = quarter("734_camp_things", 13)
+    im = piece("94_fences", 7)
     t.build(im, x, base, depth=6, inset=1)
     t.take(x - 12, base - 36, x + 12, base + 8)
     t.read("Water_Mark", "It says how high the lake is. Same as yesterday. There's four hundred pages of yesterday.", x, 312, 40)
@@ -167,10 +122,10 @@ def afloat(t):
 
 def point(t):
     """The stony end, where the first crystals of the island across the water have come up."""
-    for n, x, y in ((9, 1112, 748), (10, 1150, 726), (12, 1196, 742), (11, 1236, 724), (12, 1140, 786), (9, 1210, 790), (10, 1252, 768), (11, 1178, 822), (12, 1240, 838)):
-        t.stand("762_crystals_small", n, x, y, 10)
+    for n, x, y in ((1, 1112, 752), (3, 1160, 726), (1, 1214, 744), (3, 1130, 800), (1, 1186, 812), (3, 1246, 806)):
+        t.stand("91_crystal_cave", n, x, y, 10)
         t.light(x, y - 10, 0.9, 0.35)
-    t.crystals = [(1112, 748), (1196, 742), (1210, 790), (1240, 838)]
+    t.crystals = [(1112, 752), (1214, 744), (1186, 812)]
 
 
 def ends(t):
@@ -180,11 +135,11 @@ def ends(t):
         t.lamp_post(x, 66)
 
 
-LAMP_SPOTS = ((148, 236), (272, 246), (494, 246), (704, 246), (990, 246), (1150, 248), (134, 420), (138, 690), (260, 860), (440, 922), (620, 916), (880, 924), (1070, 930), (490, 520), (566, 520), (684, 652), (756, 652))
+LAMP_SPOTS = ((148, 236), (272, 246), (494, 246), (704, 246), (990, 246), (1150, 248), (134, 420), (138, 690), (260, 860), (440, 922), (620, 916), (880, 924), (1070, 930), (566, 520), (684, 652), (756, 652))
 SEATS = ((740, 250, "front"), (1080, 250, "front"), (440, 848, "back"), (880, 852, "back"), (1220, 936, "back"))
 REED_BEDS = ((200, 560, 330, 840), (330, 740, 560, 840), (780, 740, 1000, 840), (1100, 300, W, 420), (250, 320, 420, 380))
 LILY_GROUPS = ((330, 620), (430, 730), (464, 400), (860, 720), (900, 620), (1180, 420))
-STONES = ((262, 344, 3), (1190, 334, 4), (252, 758, 3), (600, 846, 2), (1110, 704, 5), (1160, 858, 4), (1246, 900, 5), (1070, 806, 3))
+STONES = ((262, 344, 1), (1190, 334, 2), (252, 758, 1), (600, 846, 1), (1090, 704, 2), (1160, 862, 1), (1246, 900, 2), (1070, 806, 1))
 
 
 def growing(t):
@@ -192,8 +147,8 @@ def growing(t):
         if t.free(x - 12, y - 10, x + 12, y + 2):
             t.stand(ROCKS, n, x, y, 8)
     for x, y in LILY_GROUPS:
-        for k, (dx, dy) in enumerate(((0, 0), (24, 8), (-18, 14), (10, 24))):
-            t.flat(quarter("715_lake_things", 6 + k % 3), x + dx, y + dy)
+        for k, (dx, dy) in enumerate(((0, 0), (32, 12), (-16, 22))):
+            t.flat(piece("276_lilies", 1 + k), x + dx, y + dy)
     zone = t.drawing(*[("box", *b) for b in REED_BEDS])
     rim = t.water & ~shift(t.water, 0, 10) & shift(t.water, 0, -6) & zone | t.water & (~shift(t.water, 12, 0) | ~shift(t.water, -12, 0)) & zone
     ys, xs = np.nonzero(rim)
@@ -205,7 +160,7 @@ def growing(t):
         if t.free(x - 8, y - 10, x + 8, y + 4) and all(abs(x - u) > 26 or abs(y - v) > 18 for u, v in spots):
             spots.append((x, y))
     for k, (x, y) in enumerate(sorted(spots, key=lambda p: p[1])):
-        t.build(quarter("715_lake_things", 2 + k % 3), x, y + 4, depth=6, inset=5, solid=False)
+        t.build(piece("276_lilies", (4, 6)[k // 2 % 2]), x, y + 4, depth=6, inset=5, solid=False)
         t.take(x - 8, y - 10, x + 8, y + 5)
 
 

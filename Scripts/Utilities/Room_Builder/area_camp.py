@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 from city_kit import curve, drawn
 from room_kit import flip
 from rooms_camp import aqua_tent, magma_tent
-from tile_kit import BUSHES, GREEN, ROCKS, Ground, Kit, greener, keep_clear, marks, picture_of, quarter, recolour, run_on, shift
+from tile_kit import BUSHES, EARTH, GREEN, LAKE, ROCKS, Kit, keep_clear, lit, marks, picture_of, piece, recolour, run_on, shift
 
 W, H, MID = 1120, 912, 500               # MID is the line
 ROAD = 560
@@ -23,17 +23,12 @@ JETTY, JETTY_END = (872, 226, 1048, 274), (984, 226, 1064, 290)
 SUBMARINE = (990, 372)
 NEW_SEA = (704, 672, 768, 720)
 SECRET = (836, 796)                      # Team Rocket's desk in the wood
-LAKE = [(884, -20), (892, 120), (876, 240), (888, 360), (904, 436), (960, 466), (1010, 500), (1020, 566), (1000, 620), (960, 676), (980, 760), (1010, 830), (1020, 940), (1200, 940), (1200, -20)]
+SHORE = [(884, -20), (892, 120), (876, 240), (888, 360), (904, 436), (960, 466), (1010, 500), (1020, 566), (1000, 620), (960, 676), (980, 760), (1010, 830), (1020, 940), (1200, 940), (1200, -20)]
 WAYS = (([(-16, ROAD), (300, ROAD), (640, ROAD), (944, ROAD)], 50), ([(RED, CROSS), (RED, ROAD)], 40), ([(BLUE, CROSS), (BLUE, ROAD)], 40), ([(RED - 8, CROSS), (904, CROSS)], 40),
         ([(MID, ROAD), (MID, SOUTH)], 44), ([(210, SOUTH - 6), (MID, SOUTH), (736, SOUTH + 40)], 40), ([(736, SOUTH + 40), (800, 780), (836, 816)], 40))
 ROUNDS = ((RED, FIRES, 66, 46), (BLUE, FIRES, 66, 46), (MID, SOUTH + 6, 104, 62), (836, 816, 60, 34))
 CHALK = (250, 248, 238, 255)
 DEBUG_AT = (60, 616)
-
-
-def brighter(c):
-    """The same, and the water in the blue of the rest of the game."""
-    return (c[0] * 0.74, c[1] * 0.97, min(255, c[2] * 1.14)) if c[2] >= c[0] + 8 else greener(c)
 
 
 def softer(c):
@@ -42,14 +37,11 @@ def softer(c):
     return tuple(v * 0.74 + grey * 0.2 + 14 for v in c)
 
 
-SHORE = Ground("711_lake_shore_tiles_v2", 1, brighter)
-PATH = Ground("712_lake_ground_tiles", 1, greener)
 WOOD = ("oak_a", "oak_b", "oak_c", "oak_d", "oak_e", "oak_f")
 
 
 class Camp(Kit):
     trees_of = {name: (GREEN, n) for n, name in enumerate(WOOD, 1)}
-    lays = {"grass": (SHORE, 0), "tarn": (SHORE, 1)}
 
 
 def camp():
@@ -57,10 +49,9 @@ def camp():
     t.start()
     t.spawn = (90, ROAD)
     t.fill("grass", 0, 0, W, H)
-    water = t.drawing(("shape", curve(LAKE)))
-    way = t.lay_ground(PATH, t.drawing(*[("line", points, wide) for points, wide in WAYS], *[("round", x - a, y - b, x + a, y + b) for x, y, a, b in ROUNDS]))
-    t.water = t.lay_ground(SHORE, water) | t.lay_ground(SHORE, t.drawing(("box", *NEW_SEA)))
-    t.fill("tarn", 0, 0, W, H, picture_of(whole_tiles(t.water)))
+    water = t.drawing(("shape", curve(SHORE)))
+    way = t.lay_ground(EARTH, t.drawing(*[("line", points, wide) for points, wide in WAYS], *[("round", x - a, y - b, x + a, y + b) for x, y, a, b in ROUNDS]))
+    t.water = t.lay_ground(LAKE, water | t.drawing(("box", *NEW_SEA)))
     run_on(t, way)
     chalk(t)
     t.busy |= way
@@ -87,13 +78,6 @@ def camp():
     return t
 
 
-def whole_tiles(water):
-    """Only the tiles that are water from edge to edge."""
-    rows, cols = H // 16, W // 16
-    full = water[:rows * 16, :cols * 16].reshape(rows, 16, cols, 16).all(axis=(1, 3))
-    return np.kron(full, np.ones((16, 16), dtype=bool))
-
-
 def chalk(t):
     """One line, drawn by somebody walking backwards with a stick of chalk."""
     d = ImageDraw.Draw(t.ground)
@@ -101,17 +85,6 @@ def chalk(t):
         x = round(MID + 0.8 * np.sin(n / 9) + 0.6 * np.sin(n / 3.1))
         if n % 19 != 7:
             d.rectangle((x - 1, y, x + 1, y + 2), fill=CHALK)
-
-
-def lit(im, colour=(255, 206, 120)):
-    """The way in of a tent with a lamp on inside."""
-    px = np.asarray(im).astype(int)
-    dark = (px[:, :, 3] > 200) & (px[:, :, :3].max(axis=2) < 100) & (px[:, :, :3].max(axis=2) - px[:, :, :3].min(axis=2) < 60)
-    ys, xs = np.indices(dark.shape)
-    dark &= (abs(xs - im.width / 2) < im.width * 0.22) & (ys > im.height * 0.4) & (ys < im.height - 2)
-    out = np.zeros(px.shape, dtype=np.uint8)
-    out[dark] = (*colour, 255)
-    return Image.fromarray(out)
 
 
 def standing(t, im, cx, base, glow=None, target=None, size=(20, 12), depth=None):
@@ -133,20 +106,16 @@ def burning(im):
 
 
 def fire(t, n, x, base, reach, energy=0.8):
-    """A camp fire in its ring of stones; number 2 has the pot over it."""
-    im = quarter("732_camp_fires", n)
+    """A camp fire; number 9 of the camp things has a pot over it."""
+    im = piece("74_camp_things" if n == 9 else "20_camp", n)
     t.build(im, x, base, depth=20, inset=2, glow=burning(im))
     t.take(x - im.width / 2 - 4, base - im.height, x + im.width / 2 + 4, base + 6)
     t.light(x, base - 14, reach, energy)
 
 
-def thing(t, n, x, base, depth=None):
-    t.stand("734_camp_things", n, x, base, depth)
-
-
 def logs(t, x, y, out):
     for side in (-1, 1):
-        im = quarter("734_camp_things", 5)
+        im = piece("200_lamps", 7)
         t.shadow(im.width, x + side * out, y)
         t.build(im if side < 0 else flip(im), x + side * out, y, depth=9, inset=1)
         t.take(x + side * out - 20, y - 12, x + side * out + 20, y + 4)
@@ -164,47 +133,50 @@ def between(t):
     t.light(STALL[0], STALL[1] - 16, 1.6, 0.6)
 
 
-def camp_of(t, middle, row, seat, big, target):
+def camp_of(t, middle, small, seat, big, target):
     """The leader's tent, four small ones and a fire: the same on both sides, since nobody would have less than the others."""
     marquee = recolour(drawn("20_camp", big, 100), softer)
     standing(t, marquee, middle, BIG_TENTS, glow=lit(marquee), target=target, size=(28, 12))
     t.light(middle, BIG_TENTS - 10, 1.6, 0.5)
-    for i, base in enumerate(TENT_ROWS):
+    for base in TENT_ROWS:
         for side in (-1, 1):
-            n = 3 * row + 1 + (i + (side > 0)) % 3
-            im = quarter("731_camp_tents", n)
-            standing(t, im, middle + side * TENT_OUT, base, glow=lit(quarter("731_camp_tents", 3 * row + 2)) if (middle + side * TENT_OUT, base) == LOUD else None)
+            im = recolour(piece("20_camp", small), softer)
+            standing(t, im, middle + side * TENT_OUT, base, glow=lit(im) if (middle + side * TENT_OUT, base) == LOUD else None)
     logs(t, middle, FIRES + 4, seat)
 
 
 def magma(t):
-    camp_of(t, RED, 0, 58, 4, "EX_Camp_Magma_Tent")
-    fire(t, 2, RED, FIRES, 2.8)
+    camp_of(t, RED, 1, 58, 4, "EX_Camp_Magma_Tent")
+    fire(t, 9, RED, FIRES, 2.8)
     t.read("Saucepan", "A pot of beans. \"PROPERTY OF MAXIE\", it says on the handle. Under that, in blue, \"IS IT?\"", RED, FIRES, 44)
     x, base = VOLCANO
-    standing(t, quarter("735_camp_cave", 4), x, base, depth=52)
+    standing(t, recolour(piece("216_caves", 5), softer), x, base, depth=52)
     t.read("Volcano", "Team Magma's volcano. It's a heap of stones with a kettle in it. Inside is their secret hideout: two brooms, and a rota.", x, base, 44)
-    for n, u, v in ((2, 236, 462), (3, 206, 462)):
-        thing(t, n, u, v, 12)
+    t.stand("72_red_base", 9, 222, 462, 12)
+
+
+def flags():
+    """Two posts and a string of little flags."""
+    return recolour(drawn("65_festival", 1, 84), softer)
 
 
 def aqua(t):
-    camp_of(t, BLUE, 1, 58, 5, "EX_Camp_Aqua_Tent")
-    fire(t, 1, BLUE, FIRES, 2.8)
+    camp_of(t, BLUE, 2, 58, 5, "EX_Camp_Aqua_Tent")
+    fire(t, 8, BLUE, FIRES, 2.8)
     t.light(LOUD[0], LOUD[1] - 14, 1.8, 0.55)
     t.read("Loud_Tent", "Somebody in there is trying to get to sleep by counting Mareep. Out loud. They've lost one, and they've gone back for it.", *LOUD, 40)
     standing(t, recolour(drawn("73_blue_base", 12, 44), softer), *BATH, depth=24)
     t.read("Bath", "A bath, out in the open. \"ARCHIE'S\", it says on the side. Under that, in red, \"HALF ARCHIE'S\".", *BATH, 46)
-    for n, u, v in ((2, 770, 462), (4, 798, 462), (4, 848, 462)):
-        thing(t, n, u, v, 12)
-    x, base = WASHING
-    line = quarter("734_camp_things", 10)
+    t.stand("73_blue_base", 11, 772, 462, 12)
+    for u, v in ((746, 462), (884, 446)):
+        t.stand("198_market_boxes", 13, u, v, 10)
+    x, base = FLAGS
+    line = flags()
     for side in (-1, 1):
         t.solid(x + side * (line.width / 2 - 3) - 3, base - 6, 6, 6)
     t.build(line, x, base, depth=6, inset=0, solid=False)
     t.take(x - line.width / 2, base - line.height, x + line.width / 2, base + 4)
-    t.read("Washing_Line", "A washing line. Half of it's Magma's and half of it's Aqua's, and all of it has run.", x, base, 60)
-
+    t.read("Flags", "A string of little flags. Magma wanted red ones and Aqua wanted blue ones. It took a week, and now there's one of everything.", x, base, 60)
 
 def lakeside(t):
     """The first submarine, moored by the jetty, and the lighthouse at the end of the road."""
@@ -212,7 +184,7 @@ def lakeside(t):
     t.boat(sub, *SUBMARINE)
     t.take(SUBMARINE[0] - 74, SUBMARINE[1] - sub.height, SUBMARINE[0] + 74, SUBMARINE[1] + 8)
     t.read("Submarine", "Team Aqua's submarine. It's a pedalo. There's a bell on the handlebars.", SUBMARINE[0] + 10, JETTY_END[3] - 22, 40)
-    t.boat(quarter("715_lake_things", 1), 1052, 676, "Moored_2")
+    t.boat(piece("36_lake_things", 5), 1052, 676, "Moored_2")
     px = np.array(recolour(drawn("207_towers", 1, 66), softer))
     low = px[round(len(px) * 0.5):]
     stripe = (low[..., 3] > 200) & (low[..., 0] > 130) & (low[..., 0] > low[..., 2] * 1.4)
@@ -227,17 +199,16 @@ def lakeside(t):
 
 def shared(t):
     """The big fire everybody uses, the scouts to the west of it, and to the east the sea that Team Aqua has made so far."""
-    fire(t, 1, MID, SOUTH, 4.2, 0.95)
+    fire(t, 8, MID, SOUTH, 4.2, 0.95)
     logs(t, MID, SOUTH - 2, 64)
-    for n, x in ((1, 240), (2, 314), (1, 388)):
-        im = quarter("784_desert_things", n)
+    for x in (240, 314, 388):
+        im = recolour(piece("74_camp_things", 6), softer)
         standing(t, im, x, 666, glow=lit(im))
-    thing(t, 7, 160, 666, 10)
-    t.read("Knots", "A board of knots, with their names. The last one's called \"HELP\".", 160, 666, 40)
-    for n, x in ((1, 112), (2, 82)):
-        thing(t, n, x, 668, 12)
+    t.stand("74_camp_things", 10, 156, 666, 16)
+    t.read("Knots", "A map of every walk there is from here. They've all been rubbed out except one. It goes once round the table.", 160, 666, 40)
+    t.stand("198_market_boxes", 12, 100, 668, 10)
     x0, y0, x1, y1 = NEW_SEA
-    thing(t, 4, x1 + 20, y0 + 6, 10)
+    t.stand("198_market_boxes", 13, x1 + 20, y0 + 6, 10)
     t.solid(x0 + 4, y0 + 6, x1 - x0 - 8, y1 - y0 - 12)
     t.take(x0 - 8, y0 - 8, x1 + 8, y1 + 8)
     t.read("New_Sea", "A hole with water in it. It's Team Aqua's new sea. They've been carrying it over in a bucket since March.", (x0 + x1) // 2, y1 - 4, 60)
@@ -253,10 +224,10 @@ def rockets(t):
 
 
 LOUD = (BLUE + TENT_OUT, TENT_ROWS[1])
-WASHING = (616, 516)
+FLAGS = (616, 516)
 LAMP_SPOTS = ((70, 530), (250, 530), (400, 530), (600, 598), (760, 530), (880, 530), (120, 598), (408, 598), (850, 598), (240, 222), (340, 222), (660, 222), (760, 222), 
               (448, 638), (552, 638), (888, 806), (862, 222))
-STONES = ((78, 262, 4), (842, 480, 3), (870, 640, 4), (930, 740, 5), (600, 780, 3), (900, 150, 4), (430, 330, 2), (572, 440, 2), (660, 660, 2))
+STONES = ((78, 262, 1), (842, 480, 2), (870, 640, 1), (930, 740, 2), (600, 780, 2), (900, 150, 2), (430, 330, 1), (572, 440, 1), (660, 660, 1))
 SHRUBS = ((372, 236, 2), (636, 236, 4), (842, 150, 6), (900, 690, 2), (420, 800, 6), (200, 800, 4), (560, 800, 2), (440, 500, 4), (92, 470, 2))
 
 
@@ -266,8 +237,8 @@ def growing(t):
             if t.free(x - 12, y - 10, x + 12, y + 2):
                 t.stand(what, n, x, y, 8)
     for x, y in ((924, 100), (930, 420), (1070, 440), (1040, 560), (1030, 760), (1080, 120)):
-        for k, (dx, dy) in enumerate(((0, 0), (22, 8), (-14, 14))):
-            t.flat(quarter("715_lake_things", 6 + k), x + dx, y + dy)
+        for k, (dx, dy) in enumerate(((0, 0), (30, 12), (-14, 22))):
+            t.flat(piece("276_lilies", 1 + k), x + dx, y + dy)
 
 
 def woods(t):

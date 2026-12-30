@@ -15,7 +15,7 @@ from halls import MATS, Hall
 from map_southern_island import sea as water
 from room_kit import PROJECT, Image, carpet
 from rooms_ex import floor_of
-from tile_kit import INK, ROCKS, Ground, Kit, marks, quarter, turned
+from tile_kit import INK, STREET as PAVING, Ground, Kit, marks, piece
 from town_kit import ch, ramp, recolour
 
 W, H = 1120, 832
@@ -25,18 +25,16 @@ STREET, LANE = (408, 472), (600, 648)
 ROW, HOMES = 400, 584                 # the feet of everything along the high street, and of the domes
 COASTS = ([(0, HORIZON), (240, HORIZON), (240, 192), (160, 192), (160, 208), (104, 208), (104, 240), (76, 240), (76, 420), (60, 420), (60, 640), (72, 640), (72, 780), (60, 780), (60, H), (0, H)],
           [(W, HORIZON), (880, HORIZON), (880, 192), (968, 192), (968, 208), (1024, 208), (1024, 250), (1046, 250), (1046, 440), (1060, 440), (1060, 640), (1048, 640), (1048, 770), (1060, 770), (1060, H), (W, H)])
-PAD = (108, 408)                      # the left end and the foot of the launch pad
-ROCKET = PAD[0] + 97                  # the middle of the rocket itself
+ROCKET, LIFT, PAD = 158, 254, 392      # the rocket, the tower with the lift in it, and where they stand
 OFFICE, CENTRE, OBSERVATORY, PLANETARIUM = 368, MID, 880, 984
-DISHES = (668, 730, 792)
+DISHES = (692, 748, 804)
 DOMES, AIRLOCK = (156, 238, 402, 484), 320
 GARDEN_MID = 816
 BIG_CRYSTAL = (GARDEN_MID, 582)
 STALL = (430, 738)
 METEORITE = (250, 740)
 PICTURES = "Image_Assets/Map_Objects"
-BUILDINGS, NIGHT = "773_space_buildings", "810_night_773_space_buildings"
-PLANTS, GEMS, BIG_GEMS, THINGS = "775_space_plants", "762_crystals_small", "761_crystals_big", "772_hub_things"
+SPACE, BASE, SITE, MOON_THINGS, GLOWING = "21_space", "77_space_base", "79_rocket_site", "76_moon_ground", "258b"
 FAR_HILLS, NEAR_HILLS = (92, 88, 128), (134, 130, 160)
 MOON = ramp((0, (44, 42, 62)), (60, (74, 72, 98)), (105, (112, 109, 136)), (150, (152, 149, 172)), (195, (192, 190, 208)), (255, (232, 231, 242)))
 CLIFF = recolour(ch(15, 21, 19, 26, False), MOON)
@@ -45,12 +43,11 @@ NIGHT_SEA = {
     "shallows": ramp((0, (78, 98, 192)), (163, (78, 98, 192)), (180, (88, 110, 204)), (193, (106, 130, 218)), (206, (140, 164, 236))),
     "reef": ramp((0, (52, 62, 148)), (129, (52, 62, 148)), (163, (68, 82, 172)), (180, (88, 104, 194))),
     "ocean": ramp((0, (36, 40, 112)), (129, (36, 40, 112)), (163, (48, 54, 134)), (180, (64, 72, 156))),
+    "moss": ramp((0, (34, 92, 104)), (120, (52, 124, 130)), (150, (72, 150, 148)), (190, (98, 178, 168)), (255, (150, 214, 196))),
     "tarn": ramp((0, (44, 50, 128)), (112, (44, 50, 128)), (128, (70, 82, 168)), (140, (150, 170, 236))),
 }
-GROUNDS = "776_space_ground_tiles"
-SAND = Ground(GROUNDS, 1)
-STONE, MOSS = Ground(GROUNDS, 2, like=SAND), Ground(GROUNDS, 3)
-POCKS = 49                            # the first of the hollows
+PALE = Ground(recolour(PAVING.pic, ramp((0, (120, 116, 140)), (170, (196, 193, 210)), (220, (226, 224, 234)), (255, (240, 239, 246)))), (112, 108, 136, 255), (246, 245, 251, 255), (212, 209, 224, 255))
+MOSS_EDGE = ((74, 72, 104, 255), (232, 230, 240, 255), (62, 104, 116, 255))
 
 
 class Space(Kit):
@@ -60,13 +57,32 @@ class Space(Kit):
         _, places = town_kit.first_tiles()
         for name, change in NIGHT_SEA.items():
             x, y, _, _ = (v * 16 for v in places[name])
-            self.bank.paste(recolour(ch(*town_kit.WATERS[name][0], False), change), (x, y))
+            self.bank.paste(recolour(ch(*(town_kit.WATERS[name][0] if name in town_kit.WATERS else town_kit.GRASSES[name]), False), change), (x, y))
 
 
 # -- the ground ------------------------------------------------------------------------------------------
+def moon_tile():
+    """The quiet grey patch from Celeste's sheet, in the lilac of this place, with its little marks further apart."""
+    marked = recolour(ch(9, 51, 11, 53, False), lambda c: (c[0] + 4, c[1] + 1, c[2] + 14))
+    out = Image.new("RGBA", (128, 128), marked.getpixel((0, 0)))
+    for x, y in ((8, 16), (72, 0), (40, 56), (96, 72), (0, 96), (56, 104)):
+        out.paste(marked.crop((0, 0, 16, 16) if (x + y) % 32 else (16, 16, 32, 32)), (x, y))
+    return out
+
+
+def moss(t, mask):
+    """The beds of the garden, each with a low kerb."""
+    t.fill("moss", 0, 0, t.w, t.h, picture_of(mask))
+    px = np.array(t.ground)
+    for k in range(len(MOSS_EDGE), 0, -1):
+        px[mask & ~t._inside(mask, k)] = MOSS_EDGE[k - 1]
+    t.ground = Image.fromarray(px)
+    return mask
+
+
 def moon_ground(t, land):
     """Moon ground with a strip of white dust along the sea, each with a clean edge."""
-    px, tile = np.array(t.ground), np.array(t.pattern(turned(SAND.tiles[0]), t.w, t.h))
+    px, tile = np.array(t.ground), np.array(t.pattern(moon_tile(), t.w, t.h))
     px[land] = tile[land]
     inner = land.copy()
     for k in range(1, 16):
@@ -166,33 +182,17 @@ def stars_in_the_sea(t, sea):
 
 
 # -- what stands on it -------------------------------------------------------------------------------------
-def standing_alone(im):
-    """The rocket, cut out of the picture of the whole launch pad, and the pad without it."""
-    px = np.array(im)
-    ys, xs = np.indices(px.shape[:2])
-    blue = px[:, :, 2].astype(int) > px[:, :, 0].astype(int) + 24
-    arm = (ys >= 34) & (ys < 41)
-    rocket = (xs >= np.where(arm, 81, 79)) & (xs < 116) & (ys < 186)
-    rocket |= (ys >= 88) & (ys < 186) & (xs >= np.where((ys >= 134) & (ys < 141), 65, 64)) & (xs < 131)
-    rocket |= (ys >= 142) & (ys < 181) & (xs >= 54) & (xs < 142) & (blue | (ys < 176))
-    for x0, x1, foot in ((67, 80, 192), (85, 110, 196), (115, 128, 192)):
-        rocket |= (xs >= x0) & (xs < x1) & (ys >= 185) & (ys < foot)
-    alone, pad = px.copy(), px.copy()
-    alone[~rocket] = 0
-    for y in range(px.shape[0]):
-        pad[y, rocket[y]] = 0 if y < 176 else px[y, 143 if y < 186 else 60]
-    return Image.fromarray(alone), Image.fromarray(pad)
-
-
 def launch_site(t):
-    whole = quarter("774_space_rocket", 1)
-    rocket, pad = standing_alone(whole)
-    x, base = PAD[0] + whole.width // 2, PAD[1]
-    t.shadow(whole.width, x, base)
-    t.build(pad, x, base, depth=36, inset=1)
-    t.take(PAD[0] - 4, base - whole.height, PAD[0] + whole.width + 4, base + 6)
+    """The rocket on its round of paving, and the grey tower with the lift."""
+    base = PAD
+    tower, rocket = piece(SITE, 2), piece(SITE, 1)
+    t.shadow(64, LIFT + 26, base)
+    t.build(tower, LIFT, base, depth=30, inset=1)
+    t.shadow(rocket.width, ROCKET, base)
+    t.solid(ROCKET - 40, base - 40, 80, 42)
+    t.take(ROCKET - 46, base - rocket.height, LIFT + 62, base + 6)
     rocket.save(os.path.join(PROJECT, PICTURES, "EX_Space_Rocket.png"), optimize=True)
-    t.images.append(("Rocket", "res://%s/EX_Space_Rocket.png" % PICTURES, x, base - whole.height / 2, 1, 9))
+    t.images.append(("Rocket", "res://%s/EX_Space_Rocket.png" % PICTURES, ROCKET, base - rocket.height / 2, 1, 9))
     puff = Image.new("RGBA", (16, 16))
     d = ImageDraw.Draw(puff)
     d.ellipse((0, 0, 15, 15), fill=(214, 212, 226, 255))
@@ -200,11 +200,11 @@ def launch_site(t):
     puff.save(os.path.join(PROJECT, PICTURES, "EX_Space_Puff.png"), optimize=True)
     t.light(ROCKET, base - 30, 2.8, 0.7)
     t.light(ROCKET, base - 130, 2.4, 0.5)
-    t.read("Rocket_Pad", "The launch pad. There are two buttons. One says \"UP\" and one says \"TEA\". The \"TEA\" one's nearly worn away.", x, base - 2, 90)
+    t.read("Rocket_Pad", "The launch pad. There are two buttons. One says \"UP\" and one says \"TEA\". The \"TEA\" one's nearly worn away.", (ROCKET + LIFT) // 2, base - 2, 90)
 
 
-def house(t, n, x, base, name=None, words="", target=None, reach=1.6):
-    t.home(BUILDINGS, n, x, base, NIGHT, target)
+def house(t, sheet, n, x, base, name=None, words="", target=None, reach=1.6):
+    t.home(sheet, n, x, base, target)
     t.light(x, base - 16, reach, 0.4)
     if name:
         t.read(name, words, x, base - 4, 44)
@@ -212,30 +212,31 @@ def house(t, n, x, base, name=None, words="", target=None, reach=1.6):
 
 def high_street(t):
     launch_site(t)
-    house(t, 4, OFFICE, ROW, "Launch_Office", "A window for launches. It's shut. There's a note. \"BACK IN 10, 9, 8, 7...\"")
-    house(t, 2, CENTRE, ROW, target="EX_Space_Centre", reach=2.2)
-    for side, n in ((-1, 9), (1, 10)):
-        t.stand(THINGS, n, CENTRE + side * 82, ROW + 2, 8)
+    house(t, SITE, 5, OFFICE, ROW, "Launch_Office", "A window for launches. It's shut. There's a note. \"BACK IN 10, 9, 8, 7...\"")
+    house(t, SPACE, 1, CENTRE, ROW, target="EX_Space_Centre", reach=2.2)
+    for side in (-1, 1):
+        t.stand(BASE, 11, CENTRE + side * 97, ROW + 2, 8)
     for x in DISHES:
-        t.stand(BUILDINGS, 1, x, ROW - 4, 14)
+        t.stand(BASE, 10, x, ROW - 4, 14)
     t.read("Dishes", "Three dishes, listening to space. So far they've got the shipping forecast, and somebody called Geoffrey.", DISHES[1], ROW - 6, 160)
-    house(t, 3, OBSERVATORY, ROW, "Observatory", "The biggest telescope for miles. It's pointed at the hotel. \"They've got toast,\" says a note.", reach=2.0)
-    house(t, 5, PLANETARIUM, ROW, "Planetarium", "A planetarium. You go indoors, in the dark, and look at a picture of outside.")
+    house(t, SPACE, 4, OBSERVATORY, ROW, "Observatory", "The biggest telescope for miles. It's pointed at the hotel. \"They've got toast,\" says a note.", reach=2.0)
+    house(t, BASE, 2, PLANETARIUM, ROW, "Planetarium", "A planetarium. You go indoors, in the dark, and look at a picture of outside.")
 
 
 def homes(t):
     """Where the people who work here live."""
-    for i, x in enumerate(DOMES):
-        house(t, 4 + i % 2, x, HOMES)
-    house(t, 5, AIRLOCK, HOMES, "Airlock", "An airlock. It's got two doors, so the space can't get in. The cat got in.")
+    for x in DOMES:
+        house(t, BASE, 3, x, HOMES)
+    house(t, BASE, 7, AIRLOCK, HOMES, "Airlock", "An airlock. It's got two doors, so the space can't get in. The cat got in.")
 
 
 def grow(t, sheet, n, x, base):
     """A plant or a crystal that shines a little in the dark."""
-    im = quarter(sheet, n)
+    im = piece(sheet, n)
     t.shadow(im.width * 0.7, x, base)
     glow = np.array(im)
     glow[np.asarray(im)[:, :, :3].max(axis=2) < 150] = 0
+    glow[:, :, 3] = glow[:, :, 3] * 0.6
     t.build(im, x, base, depth=6, inset=4, glow=Image.fromarray(glow))
     t.take(x - im.width / 2, base - im.height, x + im.width / 2, base + 2)
 
@@ -243,28 +244,28 @@ def grow(t, sheet, n, x, base):
 def moon_garden(t):
     """Beds in rows, on moss, with the big crystal at the end of the path."""
     x, base = BIG_CRYSTAL
-    t.stand(BIG_GEMS, 2, x, base, 20)
+    grow(t, "26_crystal_island", 2, x, base)
     t.light(x, base - 24, 3.0, 0.5)
     for side in (-1, 1):
-        for n, far, y in ((9, 48, 582), (11, 70, 590)):
-            grow(t, GEMS, n, x + side * far, y)
+        for n, far, y in ((7, 40, 582), (8, 62, 588)):
+            grow(t, MOON_THINGS, n, x + side * far, y)
         for row, y in enumerate((526, 562, 690, 720)):
             for k in range(3):
-                grow(t, PLANTS, 1 + (row * 5 + k * 2 + (side > 0)) % 12, x + side * (100 + k * 30 if y < 600 else 56 + k * 32), y)
+                grow(t, GLOWING, 1 + (row * 2 + k + (side > 0)) % 5, x + side * (100 + k * 30 if y < 600 else 56 + k * 32), y)
     t.read("Crystal", "A big blue crystal. It hums, very quietly. It's the theme from a programme about cooking.", *BIG_CRYSTAL, 50)
 
 
 def landing_field(t):
     """The field where things come down: hollows, and the meteorite in the biggest."""
-    for n, x, y in ((8, METEORITE[0], METEORITE[1] - 6), (3, 170, 716), (2, 330, 712), (4, 136, 770), (3, 356, 790), (1, 226, 800), (2, 420, 780), (6, 96, 560), (5, 680, 330), (6, 460, 330), (5, 1018, 440),
-                    (3, 690, 790), (4, 810, 780), (2, 890, 800), (7, 976, 770)):
-        t.ground.alpha_composite(quarter(GROUNDS, POCKS - 1 + n), (x - 16, y - 16))
-    t.stand(ROCKS, 5, *METEORITE, 10)
+    x, y = METEORITE
+    t.stand(MOON_THINGS, 12, x, y, 30)
+    for n, u, v in ((2, 346, 794), (3, 172, 722), (1, 724, 812), (3, 816, 800), (2, 956, 786)):
+        t.stand(MOON_THINGS, n, u, v, 14)
     t.read("Meteorite", "A meteorite. It's round, it's grey, and it's got holes in where the raisins were.", *METEORITE, 60)
-    for n, x, y in ((4, 100, 800), (2, 126, 806), (3, 290, 812), (5, 1012, 806), (3, 740, 768), (4, 850, 812)):
-        t.stand(ROCKS, n, x, y, 8)
-    for n, x, y in ((12, 100, 730), (10, 122, 736), (11, 176, 812), (12, 460, 660), (11, 392, 812), (10, 660, 812), (12, 984, 720), (9, 1008, 728), (11, 930, 812)):
-        grow(t, GEMS, n, x, y)
+    for n, x, y in ((4, 100, 800), (5, 128, 806), (5, 290, 812), (4, 1012, 806), (5, 880, 812)):
+        t.stand(MOON_THINGS, n, x, y, 10)
+    for n, x, y in ((6, 104, 730), (7, 176, 812), (8, 396, 812), (7, 664, 812), (6, 1000, 728), (8, 930, 812)):
+        grow(t, MOON_THINGS, n, x, y)
 
 
 def walls(t, sea):
@@ -280,7 +281,7 @@ SPOTS = {1: (140, 440), 2: (388, 434), 3: (416, 434), 4: (444, 434), 5: (472, 43
          16: (508, 704), 17: (612, 704), 18: (508, 756), 19: (612, 756), 21: (850, 438), 22: (814, 420), 23: (1000, 424), 24: (1028, 506), 25: (1026, 620), 26: (1024, 720), 27: (296, 776), 28: (196, 752), 29: (380, 776),
          31: (150, 744), 32: (440, 776), 33: (1030, 770), 35: (690, 760), 36: (770, 790), 37: (860, 772), 38: (356, 690), 39: (88, 560), 40: (92, 660), 41: (740, 744), 42: (950, 626)}
 MARKS = {"Welcome": (MID, 760), "Countdown": (212, 448), "Plaza": (MID, 440), "Scone_Mark": (METEORITE[0], 772), "Coast": (86, 500), "Garden_Mark": (GARDEN_MID, 690), "Twins_Mark": (GARDEN_MID, 644), "Tate": (GARDEN_MID - 24, 606),
-         "Liza": (GARDEN_MID + 24, 606), "Visitor": (700, 616), "Flags": (650, 436), "Cat": (AIRLOCK, 612), "Tickets": (346, 420), "Telescope": (938, 420), "Stall": (STALL[0], STALL[1] - 6), "Postcards": (660, 700), "Meteorite_Prof": (300, 740),
+         "Liza": (GARDEN_MID + 24, 606), "Visitor": (700, 616), "Flags": (650, 436), "Cat": (AIRLOCK, 612), "Tickets": (346, 420), "Telescope": (938, 420), "Stall": (STALL[0] - 40, STALL[1]), "Postcards": (660, 700), "Meteorite_Prof": (300, 740),
          "Garden_One": (900, 612), "Garden_Two": (904, 744), "Bedside": (444, 612)}
 
 
@@ -298,15 +299,15 @@ def space():
     water(t)
     moon_ground(t, land)
     sky(t)
-    path = t.lay_ground(SAND, t.drawing(("box", 104, STREET[0], 1016, STREET[1]), ("box", 104, LANE[0], 1000, LANE[1]), ("box", MID - 24, STREET[0], MID + 24, H + 40), ("box", 488, 680, 632, 776), ("box", GARDEN_MID - 24, LANE[0], GARDEN_MID + 24, 728)))
-    garden = t.lay_ground(MOSS, t.drawing(("box", 648, 504, 984, 584), ("box", 680, 664, 776, 728), ("box", 856, 664, 952, 728)))
+    path = t.lay_ground(PALE, t.drawing(("round", ROCKET - 62, PAD - 34, ROCKET + 62, PAD + 24), ("box", 104, STREET[0], 1016, STREET[1]), ("box", 104, LANE[0], 1000, LANE[1]), ("box", MID - 24, STREET[0], MID + 24, H + 40), ("box", 488, 680, 632, 776), ("box", GARDEN_MID - 24, LANE[0], GARDEN_MID + 24, 728)))
+    garden = moss(t, t.drawing(("box", 648, 504, 984, 584), ("box", 680, 664, 776, 728), ("box", 856, 664, 952, 728)))
     north = block(t, 240, 160, 880, 208) | block(t, 432, 176, 688, 224)
     t.where["cliffs"] = north
     stars_in_the_sea(t, sea)
     high_street(t)
     homes(t)
     moon_garden(t)
-    t.stand("784_desert_things", 12, *STALL, 8)
+    t.stand("278_ex_stalls", 1, *STALL, 24)
     t.read("Toffee_Apples", "Toffee apples. \"LITTLE RED PLANETS ON A STICK\", it says. One's got a bite out of it. \"DISCOVERED\", it says.", *STALL, 40)
     t.read("Pool", "The sea's full of stars. Somebody's thrown a coin in, for luck. Somebody else has thrown in a sock.", 1040, 560, 24)
     landing_field(t)
@@ -317,7 +318,7 @@ def space():
         t.bench(x, y, "back")
     walls(t, sea)
     marks(t, MARKS, {"Spot_%d" % n: at for n, at in SPOTS.items()})
-    t.person("MR.DEBUG", 1000, 270)
+    t.person("MR.DEBUG", 1000, 276)
     t.gather_lights()
     t.phone = {"land": land, "path": path, "cliff": north, "garden": garden}
     return t
