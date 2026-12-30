@@ -324,8 +324,8 @@
 		"Lookout": "You can see nearly the whole island from up here. It's mostly trees. They've got a very good view of you, too.",
 		"Warm_Pool": "The water's warm. The crystals do that. Nobody's asked them how, in case they stop.",
 		"Stone_Circle": "Three very old stones round a short one. Somebody's scratched \"WE DON'T KNOW EITHER\" on the back.",
-		"Mangrove": "The trees are standing on their toes. Somebody's knitted one of them a sock.",
-		"Hermit_Hut": "A hermit's tree. There's a doorbell, a visitors' book, and somewhere to queue.",
+		"Mangrove": "Reeds. They're standing on their toes. Somebody's knitted one of them a sock.",
+		"Hermit_Hut": "A hermit's tent. There's a doorbell, a visitors' book, and somewhere to queue.",
 		"Wreck": "A shipwreck. The damage is mostly on the side that somebody parked it with.",
 		"Chest": "A treasure chest. It's full of sand. There's a crab in it, and he'd like you to knock.",
 		"Cup_Board": "Everybody who's playing, in chalk. There's no prize. Somebody's underlined \"NO PRIZE\", and somebody else has underlined it harder.",
@@ -336,11 +336,10 @@
 		"Sunny_Bench": "The only bench down here in the sun. There's a rota.",
 		"Sign_In": "The visitors' book. Under \"reason for visit\" everybody's put \"just looking\". There are four pages of it.",
 		"Helmets": "A barrel for lost property. One glove, one flask, and one very small helmet with \"FLUFFY\" on it.",
-		"Pond": "A pond. The frog in it hums a third above the crystals. It's a duet, and they've been rehearsing.",
+		"Pond": "A frog lives behind the crystals. It hums a third above them. It's a duet, and they've been rehearsing.",
 		"Waterfall": "Somebody's put a rubber duck in the waterfall. It goes round. It seems to be having a better day than most people.",
 		"Chair": "An armchair, carried down here by hand, by somebody who then needed to sit in it. The cushion says \"RUNNER-UP, NINE TIMES\".",
 		"Echo": "If you say \"hello\", it says \"hello\". If you say \"good game\", it says \"was it?\"",
-		"Spring": "A warm spring. There's a towel over the best rock. There's been a towel over the best rock since six o'clock.",
 		"Kettle": "The kettle. It's the reason anybody ever finds this place.",
 		"Lake": "The lake's so clear that you can see the bottom. Somebody's lost a coin down there. It landed on tails, of course."
 	}

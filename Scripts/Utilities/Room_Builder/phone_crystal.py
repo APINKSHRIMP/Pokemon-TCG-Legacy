@@ -96,12 +96,10 @@ def island():
     s.track(shape(p["way"]))
     s.wood(*real.JETTY)
     s.wood(real.MID - 26, 480, real.MID + 26, 530)
-    for x, y, name in t.planted[::9]:
-        if y > 40 and not p["open"][min(real.H - 1, y), min(real.W - 1, max(0, x))]:
-            s.palm(x, y)
-    for x, base, tall, colour, _ in real.BUNCHES + real.ROOF_BUNCHES:
-        if tall > 40:
-            gem(s, x, base, GEM_COLOURS[colour], 5 + tall // 20)
+    for x, y, _ in real.SINGLE_PALMS:
+        s.palm(x, y)
+    for n, x, base in real.CRYSTALS_BIG + real.CRYSTALS_ROOF:
+        gem(s, x, base, GEM_COLOURS[real.SHINES[real.BIG][n - 1]], 9 if n in (2, 3, 6, 8) else 7)
     s.icon("cave", real.MID, 236, "Holon_Crystal_Cave")
     s.icon("gem", 800, 690, paint=CYAN)
     s.icon("basket", *real.STALL, paint=PURPLE)

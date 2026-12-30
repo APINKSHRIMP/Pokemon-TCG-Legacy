@@ -25,6 +25,16 @@ def glass(im, colour=(255, 236, 168, 255)):
     return Image.fromarray(out)
 
 
+def paper(im):
+    """The whole of a paper lantern, but not the post it hangs on."""
+    px = np.array(im)
+    red = (px[:, :, 3] > 200) & (px[:, :, 0].astype(int) > 180)
+    red[round(im.height * 0.55):] = False
+    px[~red] = 0
+    px[red, :3] = np.round(px[red, :3] * 0.6 + np.array((255, 214, 150)) * 0.4)
+    return Image.fromarray(px)
+
+
 def run_on(t, way):
     """A street that leaves the map has no kerb across its end."""
     px = np.array(t.ground)
@@ -171,7 +181,7 @@ class Kit(City):
     def lamp_post(self, x, base, kind="camp", reach=2.0, energy=0.6):
         im = quarter(LAMPS, LAMP[kind])
         self.shadow(im.width, x, base)
-        self.build(im, x, base, depth=7, inset=1, glow=glass(im))
+        self.build(im, x, base, depth=7, inset=1, glow=paper(im) if kind == "paper" else glass(im))
         self.take(x - 8, base - 12, x + 8, base + 4)
         self.light(x, base - im.height + 12, reach, energy)
 

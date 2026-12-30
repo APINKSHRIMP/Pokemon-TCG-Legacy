@@ -2876,7 +2876,7 @@
       "friendly_name": "Vesper"
     },
     "Ferryman Wystan": {
-      "sprite": "ExHolonLake_01",
+      "sprite": "ExHolonIsland_01",
       "message_colour": "dark_blue",
       "friendly_name": "Wystan",
       "npc_type": "pilot"

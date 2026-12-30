@@ -118,7 +118,7 @@
       ],
       "move": "idle_down",
       "says": {
-        "meet": "I inspect ponds. This one's a good one. It's wet, it's round, and there's a frog. That's full marks.",
+        "meet": "I inspect ponds. There isn't one. I've walked all the way round it. But there's a frog, so it gets half marks.",
         "repeat": "I've given it a certificate. The frog's eaten it.",
         "first_win": "I'll have to take a mark off for that. Off me.",
         "rematch_win": "Two marks. I was never very good at this bit.",
