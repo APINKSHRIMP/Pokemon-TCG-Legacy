@@ -13,18 +13,6 @@
 				48
 			]
 		},
-		"EX_Hub": {
-			"name": "EX League",
-			"label": [
-				1504,
-				1586
-			],
-			"scale": 0.5,
-			"offset": [
-				1064,
-				792
-			]
-		},
 		"EX_Camp": {
 			"name": "Camp",
 			"label": [
@@ -35,6 +23,18 @@
 			"offset": [
 				2028,
 				600
+			]
+		},
+		"EX_Hub": {
+			"name": "EX League",
+			"label": [
+				1504,
+				1586
+			],
+			"scale": 0.5,
+			"offset": [
+				1064,
+				792
 			]
 		},
 		"EX_Airfield": {
@@ -79,6 +79,14 @@
 			1500,
 			298
 		],
+		"EX_Camp_Magma_Tent": [
+			2256,
+			748
+		],
+		"EX_Camp_Aqua_Tent": [
+			2840,
+			812
+		],
 		"EX_Elite_Hall": [
 			1504,
 			932
@@ -114,14 +122,6 @@
 		"EX_Hotel_Room": [
 			1780,
 			1148
-		],
-		"EX_Camp_Magma_Tent": [
-			2256,
-			748
-		],
-		"EX_Camp_Aqua_Tent": [
-			2840,
-			812
 		],
 		"EX_Tomb_Rock": [
 			548,

@@ -120,45 +120,42 @@ def dots(d, a, b):
         d.ellipse((x - 5, y - 4, x + 5, y + 4), fill=ROAD, outline=ROAD_EDGE)
 
 
-def door(sheet, name, x, y):
-    left, top = AT[name]
-    return left + min(x * sheet.scale, sheet.w), top + min(y * sheet.scale, sheet.h)
+def door(sheet, at, x, y):
+    return at[0] + min(x * sheet.scale, sheet.w), at[1] + min(y * sheet.scale, sheet.h)
 
 
-def draw(name):
-    return {"EX_Space": phone_space.space, "EX_Desert": phone_desert.desert, "EX_Camp": phone_camp.camp, "EX_City": phone_city.city, "EX_Hub": plaza, "EX_Airfield": airfield}[name]()
-
-
-def one(name):
-    s = draw(name)
+def one(job):
+    name, draw = job
+    s = draw()
     return name, s.im, s.scale, s.pins
 
 
-def league():
+def join(picture, notes, size, at, names, roads, draws, written_by):
+    """Every map of a region on one picture (`picture`.png in Map_Maps) and where each map and room lies on it (Map_Data/`notes`)."""
     sheets = {}
     with Pool(3) as pool:
-        for name, im, scale, pins in pool.imap_unordered(one, AT):
+        for name, im, scale, pins in pool.imap_unordered(one, draws.items()):
             sheets[name] = Sheet(name, *im.size, scale)
             sheets[name].im.paste(im)
             sheets[name].pins = pins
-    big = Sheet("EX_League", W, H, 1.0)
+    big = Sheet(picture, *size, 1.0)
     places, rooms = {}, {}
-    for (a, ax, ay), (b, bx, by) in ROADS:
-        dots(big.d, door(sheets[a], a, ax, ay), door(sheets[b], b, bx, by))
+    for (a, ax, ay), (b, bx, by) in roads:
+        dots(big.d, door(sheets[a], at[a], ax, ay), door(sheets[b], at[b], bx, by))
     for name, s in sheets.items():
-        x, y = AT[name]
+        x, y = at[name]
         for i, colour in enumerate((NAVY, WHITE, NAVY)):
             s.d.rounded_rectangle((i, i, s.w - 1 - i, s.h - 1 - i), 12 - i, outline=colour)
         cut = Image.new("L", (s.w, s.h))
         ImageDraw.Draw(cut).rounded_rectangle((0, 0, s.w - 1, s.h - 1), 12, fill=255)
         big.im.paste((44, 92, 172), (x + 4, y + 6), cut)
         big.im.paste(s.im, (x, y), cut)
-        places[name] = {"name": NAMES[name], "label": [x * 2 + s.w, (y + s.h) * 2 - 6], "scale": round(s.scale * 2, 4), "offset": [x * 2, y * 2]}
-        rooms.update({room: [u + x * 2, v + y * 2] for room, u, v in s.pins})
+        places[name] = {"name": names[name], "label": [x * 2 + s.w, (y + s.h) * 2 - 6], "scale": round(s.scale * 2, 4), "offset": [x * 2, y * 2]}
+        rooms.update({room: [u + x * 2, v + y * 2] for room, u, v in s.pins if room not in at})
     big.save(ROOT + "/Image_Assets/Map_Maps/")
-    with open(ROOT + "/Map_Data/League_Map.json", "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"_help": "Written by Scripts/Utilities/Room_Builder/phone_league.py", "places": places, "rooms": rooms}, f, indent="\t")
+    with open(ROOT + "/Map_Data/" + notes, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"_help": "Written by Scripts/Utilities/Room_Builder/" + written_by, "places": places, "rooms": rooms}, f, indent="\t")
 
 
 if __name__ == "__main__":
-    league()
+    join("EX_League", "League_Map.json", (W, H), AT, NAMES, ROADS, {"EX_Space": phone_space.space, "EX_Desert": phone_desert.desert, "EX_Camp": phone_camp.camp, "EX_City": phone_city.city, "EX_Hub": plaza, "EX_Airfield": airfield}, "phone_league.py")

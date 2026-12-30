@@ -12,19 +12,17 @@ from PIL import ImageDraw, ImageFilter
 import map_southern_island as isl
 import rocks
 import town_kit
-from area_camp import burning, opening
+from area_camp import burning
 from city_kit import City, curve, drawn, noise, picture_of, shift
-from drawn import things
 from map_ex_hub import INK, blob, ellipse, paint
-from map_goldridge import cover
 from map_silver_lake import rough
-from room_kit import PROJECT, Image, flip
-from town_kit import SHADOW, ramp, recolour, soften
+from room_kit import PROJECT, Image
+from town_kit import SHADOW, ramp, recolour
 
 PICTURES = "Image_Assets/Map_Objects"
 CRYSTALS, CAVE_THINGS, CAVES, PALMS, BEACH, REEF, SWAMP = "26_crystal_island", "91_crystal_cave", "216_caves", "48_palms", "49_beach", "51_reef", "218_swamp"
 LAMPS, TABLES, FESTIVAL, MARKET, HUTS, CARAVAN, STONES = "200_lamps", "66_battle_tables", "65_festival", "98_market", "50_island_buildings", "70_caravan", "87_holon_water"
-SEA_THINGS, BOATS, ROCKS, MINE, FROST = "52_sea_things", "220_boats_more", "99_rocks", "253_mine_nature", "90_ice"
+SEA_THINGS, BOATS, ROCKS = "52_sea_things", "220_boats_more", "99_rocks"
 
 
 class Tinted(City):
@@ -59,7 +57,7 @@ class Tinted(City):
 
 
 # -- pieces both maps use --------------------------------------------------------------------------------------
-def shining(im, share=1.0):
+def shining(im, share=0.42):
     """A crystal at night: everything on it but its outline and the stones round its foot."""
     px = np.asarray(im).astype(int)
     r, g, b = px[:, :, 0], px[:, :, 1], px[:, :, 2]
@@ -180,6 +178,7 @@ TERRACE = [(480, -40), (456, 110), (430, 190), (384, 300), (346, 410), (396, 500
 MASSIF = [(540, -40), (520, 100), (610, 176), (780, 212), (MID, 220), (1120, 212), (1290, 176), (1390, 90), (1370, -40)]
 TERRACE_TALL, MASSIF_TALL = 44, 93
 CAVE_FOOT = 330
+TERRACE_ENDS = ((420, 590), (1320, 1480))   # where crystals close the way round behind the massif
 STEPS_WIDE = 128
 JETTY = [(620, 1500, 676, 1662), (560, 1608, 740, 1662)]
 BRIDGES = [(MID - 26, 1030, MID + 26, 1186), (MID - 26, 680, MID + 26, 806), (590, 896, 764, 940)]
@@ -187,7 +186,6 @@ MOUTH_BRIDGE = (1384, 1140, 1440, 1330)
 BOARDWALK = [(268, 806, 480, 850), (232, 770, 330, 890)]
 STONE_CIRCLE = (1590, 420, 106, 78)
 CAMP = (1560, 900, 122, 84)
-COURT = (1190, 1400, 0, 0)
 STALL = (780, 1300)
 HUT = (330, 1190)
 WARM_POOL = (1446, 690, 62, 36)
@@ -202,6 +200,7 @@ SHELL = recolour(isl.SAND, lambda c: (min(255, c[0] * 1.02), c[1] * 0.985, c[2] 
 VIOLET_ROCK = ramp((0, (44, 30, 70)), (60, (74, 54, 112)), (105, (112, 88, 156)), (150, (152, 126, 190)), (195, (194, 172, 220)), (255, (238, 224, 246)))
 STANDING_STONE = ramp((0, (44, 40, 66)), (110, (120, 116, 146)), (160, (168, 164, 190)), (255, (240, 236, 246)))
 PLUM_WOOD = lambda c: (min(255, c[0] * 1.0), c[1] * 0.90, min(255, c[2] * 1.12))
+LANTERN_GLOW = 130
 PAPER = ((255, 128, 146), (255, 204, 96), (112, 226, 214), (196, 146, 255), (255, 166, 104))
 FRONDS = {"teal": lambda c: (c[0] * 0.42, min(255, c[1] * 0.92), min(255, c[2] * 0.7 + c[1] * 0.62)), "violet": lambda c: (min(255, c[1] * 0.62 + c[0] * 0.3), c[1] * 0.46, min(255, c[1] * 0.98)),
           "rose": lambda c: (min(255, c[1] * 1.04), c[1] * 0.52, min(255, c[1] * 0.72))}
@@ -247,8 +246,8 @@ def lamp(t, x, base, colour=None):
     px[paper, :3] = np.clip(px[paper, :3] * 0.35 + colour * 0.68, 0, 255)
     im = Image.fromarray(px.astype(np.uint8))
     glow = np.zeros(px.shape, dtype=np.uint8)
-    glow[paper, :3] = np.clip(colour * 0.7 + 90, 0, 255)
-    glow[paper, 3] = 255
+    glow[paper, :3] = colour
+    glow[paper, 3] = LANTERN_GLOW
     t.build(im, x, base, depth=9, inset=8, glow=Image.fromarray(glow))
     t.take(x - 13, base - 14, x + 13, base + 4)
     t.light(x + 4, base - 22, 2.4, 0.64)
@@ -271,7 +270,7 @@ def lantern_strings(t, spans):
             over.line((x + 3, y + 4, x + 3, y + 13), fill=dark + (255,))
             over.rectangle((x - 2, y + 1, x + 2, y + 2), fill=INK)
             over.rectangle((x - 2, y + 15, x + 2, y + 16), fill=INK)
-            glow.ellipse((x - 5, y + 3, x + 5, y + 14), fill=light + (255,))
+            glow.ellipse((x - 5, y + 3, x + 5, y + 14), fill=c + (LANTERN_GLOW,))
 
 
 def tall_post(t, x, base):
@@ -419,6 +418,8 @@ def cave_mouth(t):
         crystal(t, CRYSTALS, n, wide, x, base, change, 1.8)
     for n, wide, x, base, change in ((1, 128, 760, 110, None), (1, 150, 1010, 122, turquoise), (1, 104, 1216, 96, None), (1, 86, 640, 84, turquoise), (2, 34, 900, 78, None), (3, 30, 1122, 70, None)):
         crystal(t, CRYSTALS, n, wide, x, base, change, 1.6)
+    for n, wide, x, base, change in ((1, 74, 486, 156, turquoise), (1, 60, 540, 166, None), (1, 74, 1424, 156, None), (1, 60, 1366, 170, turquoise)):
+        crystal(t, CRYSTALS, n, wide, x, base, change, 1.4)
     rope = rope_picture()
     rope.save(os.path.join(PROJECT, PICTURES, "Holon_Island_Rope.png"), optimize=True)
     for side in (-1, 1):
@@ -711,13 +712,18 @@ def island_walls(t, land):
     t.block(picture_of(shut), 8)
     for x in (-10, W - 6):
         t.solid(x, 0, 16, H)
+    for x0, x1 in TERRACE_ENDS:
+        t.solid(x0, 128, x1 - x0, 20)
     t.solid(0, H - 8, W, 16)
     t.fishing.append(("Fish_Right", JETTY[1][2] - 8, 1640, 22, 40))
 
 
 ISLAND_MARKS = {"Meet": (648, 1470), "Welcome": (MID, 1230), "Cup": (MID, 990), "Thessaly": (MID + 58, 372), "Knot": (MID, 420), "Hermit": (330, 1222), "Spoon": (452, 1424), "Camp_Fire": (1560, 950), "Circle_Mark": (1590, 466), "Bowl_Mark": (556, 412),
                 "Towels": (1210, 1440), "Pool_Mark": (1392, 776), "Lookout_Mark": (1364, 412), "Alexander": (1290, 414), "Stall_Front": (780, 1330)}
-ISLAND_PEOPLE = {}
+ISLAND_PEOPLE = {"Score": (872, 884), "w1": (1602, 900), "w2": (1660, 930), "t1": (1540, 372), "l1": (1086, 1262), "p1": (1534, 712), "x1": (404, 1418),
+                 "o1": (1110, 1440), "o2": (860, 1476), "o3": (560, 1200), "o4": (690, 1300), "o5": (720, 690), "o6": (1486, 878), "o7": (1500, 1120), "o8": (360, 826), "o9": (1530, 482), "o10": (448, 1212),
+                 "o11": (1026, 884), "o12": (1200, 1300), "o13": (520, 700), "o14": (620, 424), "o15": (1180, 640), "o16": (616, 1092), "o17": (646, 1120), "o18": (1130, 436),
+                 "o20": (1390, 1030), "o21": (860, 1010), "o22": (612, 1636), "o23": (1424, 610), "o24": (780, 440)}
 
 
 def island_marks(t):
@@ -729,14 +735,14 @@ def island_marks(t):
 # -- the cave --------------------------------------------------------------------------------------------------
 CW, CH, CMID = 1808, 1600, 904
 HALLS = {"door": (CMID, 1396, 236, 118), "lake": (CMID, 850, 452, 334), "green": (336, 1200, 256, 196), "blue": (356, 556, 262, 206), "violet": (CMID, 262, 306, 178), "rose": (1456, 556, 262, 206), "amber": (1476, 1200, 256, 196)}
-PASSAGES = [([(CMID, 1400), (CMID, 1140)], 118), ([(CMID, 1390), (700, 1330), (480, 1270)], 96), ([(CMID, 1390), (1110, 1330), (1330, 1270)], 96), ([(330, 1180), (300, 900), (340, 640)], 104), ([(1482, 1180), (1510, 900), (1470, 640)], 104),
+PASSAGES = [([(CMID, 1400), (CMID, 1140)], 118), ([(CMID, 1400), (700, 1356), (480, 1290)], 136), ([(CMID, 1400), (1110, 1356), (1330, 1290)], 136), ([(330, 1180), (300, 900), (340, 640)], 104), ([(1482, 1180), (1510, 900), (1470, 640)], 104),
             ([(300, 880), (520, 868)], 96), ([(1510, 880), (1290, 868)], 96), ([(400, 520), (560, 360), (760, 280)], 100), ([(1410, 520), (1250, 360), (1050, 280)], 100), ([(CMID, 300), (CMID, 580)], 124), ([(CMID, 1400), (CMID, 1640)], 112)]
 LAKES = {"lake": (CMID, 858, 322, 214), "fall": (300, 494, 142, 62), "pond": (226, 1286, 78, 38), "spring": (1600, 632, 72, 36)}
 CLEARINGS = [(372, 1226), (380, 604), (CMID, 300), (1440, 596), (1470, 1240), (CMID, 1390)]
 HOLE = (CMID, 850, 132, 88)
 GLASS = [(CMID - 26, 930, CMID + 26, 1086), (CMID - 26, 628, CMID + 26, 774), (570, 836, 782, 880), (1026, 836, 1238, 880)]
 CAVE_TALL = rocks.STEP * 2
-SHADES = {"white": (226, 214, 255), "green": (70, 255, 130), "blue": (60, 150, 255), "violet": (190, 90, 255), "rose": (255, 76, 136), "amber": (255, 170, 48), "sun": (255, 244, 206), "lamp": (255, 206, 140), "water": (84, 206, 232)}
+SHADES = {"white": (226, 214, 255), "green": (70, 255, 130), "blue": (60, 150, 255), "violet": (190, 90, 255), "rose": (255, 76, 136), "amber": (255, 152, 20), "sun": (255, 244, 206), "lamp": (255, 206, 140), "water": (84, 206, 232)}
 DARKNESS = np.array((0.34, 0.31, 0.46))
 SLATE = recolour(isl.SAND, ramp((0, (120, 116, 142)), (190, (142, 138, 166)), (240, (158, 154, 182)), (255, (170, 166, 192))))
 TRODDEN = recolour(isl.SAND, ramp((0, (158, 150, 172)), (190, (178, 170, 190)), (240, (196, 188, 206)), (255, (208, 200, 216))))
@@ -796,7 +802,7 @@ def gem(t, colour, shape, wide, x, base, reach=0.0, energy=0.5, change=None):
     if tint:
         im = tint(im)
     shade_under(t, im, x, base)
-    t.thing(im, x, base, depth=max(8, round(im.height * 0.34)))
+    t.thing(im, x, base, depth=max(8, round(im.height * 0.34)), glow=shining(im))
     if reach:
         t.light(x, base - 8, reach, energy, colour)
 
@@ -854,7 +860,7 @@ def cave():
     t.door("Holon_Crystal_Island", CMID, CH - 18, "above", (96, 18))
     for name, at in {**CAVE_MARKS, **CAVE_PEOPLE}.items():
         t.marker(name, *at)
-    t.fishing.append(("Fish_Lake", 720, 1010, 60, 40))
+    t.fishing.append(("Fish_Lake", 720, 1062, 60, 40))
     return t
 
 
@@ -909,7 +915,7 @@ def glass_bridges(t):
 def cave_lamp(t, x, base):
     im = drawn(LAMPS, 3, 20)
     shade_under(t, im, x, base, 4)
-    t.build(im, x, base, depth=9, inset=5)
+    t.build(im, x, base, depth=9, inset=5, glow=burning(im))
     t.take(x - 12, base - 14, x + 12, base + 4)
     t.light(x, base - 6, 1.9, 0.62)
 
@@ -932,9 +938,9 @@ def way_in(t):
 def green_hall(t):
     """Moss, mushrooms and a pond: the damp room. Everything in it is comfortable except the chairs."""
     t.light(330, 1200, 5.0, 0.95, "green")
-    for shape, wide, x, base in ((CLUSTER, 86, 250, 1116), (PILLAR, 34, 318, 1104), (CLUSTER, 70, 386, 1112), (CLUSTER, 58, 130, 1220), (CLUSTER, 54, 470, 1360), (PILLAR, 28, 156, 1172), (CLUSTER, 48, 356, 1382)):
+    for shape, wide, x, base in ((CLUSTER, 86, 200, 1124), (PILLAR, 30, 256, 1112), (CLUSTER, 70, 428, 1122), (CLUSTER, 58, 130, 1220), (CLUSTER, 54, 470, 1360), (PILLAR, 28, 156, 1172), (CLUSTER, 48, 356, 1382)):
         gem(t, "green", shape, wide, x, base, 1.9, 0.42)
-    for n, wide, x, base in ((2, 34, 118, 1300), (6, 26, 142, 1326), (1, 30, 314, 1330), (5, 24, 340, 1346), (3, 28, 520, 1180), (10, 34, 204, 1368), (9, 24, 236, 1380), (2, 26, 436, 1130)):
+    for n, wide, x, base in ((2, 34, 118, 1300), (6, 26, 142, 1326), (1, 30, 314, 1330), (5, 24, 340, 1346), (3, 28, 520, 1180), (10, 34, 204, 1368), (9, 24, 236, 1380), (2, 26, 486, 1146)):
         put(t, "259_glow_mushrooms_lit", n, wide, x, base, 10)
         t.light(x, base - 8, 1.0, 0.4, {1: "blue", 5: "blue", 9: "blue", 3: "amber"}.get(n, "green"))
     put(t, TABLES, 5, 54, 380, 1226, 22)
@@ -996,12 +1002,12 @@ def rose_hall(t):
 
 def amber_hall(t):
     """Everybody's camp: tents, a kettle and socks."""
-    t.light(1476, 1200, 5.0, 0.95, "amber")
-    for shape, wide, x, base in ((CLUSTER, 88, 1420, 1112), (PILLAR, 34, 1490, 1100), (CLUSTER, 74, 1556, 1112), (CLUSTER, 58, 1682, 1230), (CLUSTER, 50, 1340, 1368), (PILLAR, 28, 1656, 1176), (CLUSTER, 46, 1450, 1388)):
+    t.light(1476, 1200, 5.0, 1.25, "amber")
+    for shape, wide, x, base in ((CLUSTER, 88, 1376, 1122), (PILLAR, 30, 1562, 1112), (CLUSTER, 74, 1616, 1124), (CLUSTER, 58, 1682, 1230), (CLUSTER, 50, 1340, 1368), (PILLAR, 28, 1656, 1176), (CLUSTER, 46, 1450, 1388)):
         gem(t, "amber", shape, wide, x, base, 1.9, 0.42)
     put(t, CARAVAN, 1, 84, 1612, 1330, 32)
     put(t, CARAVAN, 2, 78, 1330, 1206, 30)
-    put(t, "74_camp_things", 9, 50, 1488, 1270, 22)
+    put(t, "74_camp_things", 9, 50, 1488, 1270, 22, glow=burning(drawn("74_camp_things", 9, 50)))
     t.light(1488, 1264, 2.2, 0.8)
     for x, base in ((1428, 1290), (1546, 1296)):
         t.thing(town_kit.prop("log"), x, base, depth=10)
@@ -1102,7 +1108,10 @@ def still_shining(t):
     t.over.alpha_composite(Image.fromarray(alpha))
 
 
-CAVE_MARKS = {"Way_In": (CMID, 1440), "Torch": (1000, 1410), "Sunny": (CMID, 872), "Champion_Chair": (CMID, 212), "Champion_Mark": (CMID, 400), "Echo_Mark": (1460, 500), "Kettle_Mark": (1488, 1300), "Fall_Mark": (330, 590), "Pond_Mark": (290, 1330), "Lake_South": (CMID, 1112)}
-CAVE_PEOPLE = {}
+CAVE_MARKS = {"Way_In": (CMID, 1440), "Torch": (1000, 1410), "Sunny": (CMID, 872), "Champion_Chair": (CMID, 204), "Champion_Mark": (CMID, 400), "Echo_Mark": (1460, 500), "Kettle_Mark": (1488, 1300), "Fall_Mark": (330, 590), "Pond_Mark": (290, 1330), "Lake_South": (CMID, 1112)}
+CAVE_PEOPLE = {"k1": (1532, 1262), "e1": (1500, 500), "t1": (560, 780), "r1": (1034, 396),
+               "o1": (800, 1400), "o2": (420, 1330), "o3": (330, 1296), "o4": (1440, 1216), "o5": (1392, 1246), "o6": (250, 590), "o7": (430, 520), "o8": (1500, 640), "o9": (1360, 540), "o10": (744, 1112),
+               "o11": (1130, 1080), "o12": (860, 880), "o13": (1040, 1440), "o14": (230, 1190), "o15": (1560, 710), "o16": (770, 330), "o17": (300, 900), "o18": (1510, 900),
+               "o20": (634, 362), "o21": (1178, 362), "o22": (700, 640), "o23": (780, 236), "o24": (1110, 640)}
 
 MAPS = {"Holon_Crystal_Island": island, "Holon_Crystal_Cave": cave}

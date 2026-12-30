@@ -1,0 +1,611 @@
+{
+  "map": "Holon_Crystal_Island",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "MR.DEBUG": {
+      "at": [
+        886,
+        1512
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I AM MR.DEBUG",
+        "repeat": "I AM MR.DEBUG"
+      },
+      "times": "M,A,E,N"
+    },
+    "Ferryman Wystan": {
+      "at": "Ferry",
+      "move": "idle_down",
+      "says": {
+        "meet": "Back to the lake? An hour. It was 50 minutes on the way out, but the lake's uphill. Shall we go?",
+        "repeat": "I'm not competing. I'm just here. I've got a deck in the boat. It's a coincidence."
+      },
+      "times": "M,A,E,N"
+    },
+    "Pack Seller Celandine": {
+      "at": "Stall",
+      "move": "idle_down",
+      "says": {
+        "meet": "Dragon Frontiers! Fresh off the ferry! The cards in the crystal cave haven't been let out yet. Thessaly's got a rope across it.",
+        "repeat": "Everybody says that they're only here for the peace and quiet. I've sold 400 packs since breakfast."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "cave",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_island"
+            }
+          ],
+          "first": "Crystal Guardians are in! They came out of the cave on a wheelbarrow. Don't lick them. Somebody licked them.",
+          "after": "The rope's down, the packs are out, and I've not sat down since Tuesday."
+        }
+      ]
+    },
+    "Scorekeeper Gervase": {
+      "at": "Score",
+      "move": "idle_down",
+      "says": {
+        "meet": "There's no prize money. There's no trophy. There's no prize of any sort. I've had to hire a second scorekeeper, because the first one couldn't take the pressure.",
+        "repeat": "Please don't touch the board. Somebody rubbed out a 3 last night. We've closed the ferry before, for less than that."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "champion",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "holon_champion"
+            }
+          ],
+          "first": "I've written your name at the top. In PEN. I've never used the pen before.",
+          "after": "People have been coming to look at the pen."
+        }
+      ]
+    },
+    "Hermit Nicodemus": {
+      "at": "Hermit",
+      "move": "idle_down",
+      "says": {
+        "meet": "I came here to be alone. That was six years ago. I've had 9,000 visitors. They want to know what it's like, being alone.",
+        "repeat": "Sign the book on your way out. There's a biscuit. There's always a biscuit. I'm a dreadful hermit."
+      },
+      "times": "M,A,E"
+    },
+    "Castaway Mungo": {
+      "at": "w1",
+      "move": "idle_down",
+      "says": {
+        "meet": "We were shipwrecked here two tournaments ago. We've been waiting for a rescue ever since. The ferry? Oh, we don't want to be a bother.",
+        "repeat": "It's Thursday. We have fish on Thursdays. We have fish on all of them, but it's better on Thursdays."
+      },
+      "times": "M,A,E,N"
+    },
+    "Castaway Ines": {
+      "at": "w2",
+      "move": "idle_down",
+      "says": {
+        "meet": "I've written HELP in the sand, in letters nine metres high. A boat came. They only wanted to know if we needed help with the garden.",
+        "repeat": "I said yes, actually. They did a lovely job of the hedge."
+      },
+      "times": "M,A,E"
+    },
+    "Theorist Beata": {
+      "at": "t1",
+      "move": "idle_down",
+      "says": {
+        "meet": "These stones are 4,000 years old. It's a calendar. Or it's a clock. Or somebody had four big stones, and nowhere to put them.",
+        "repeat": "I've got a new theory. Table football."
+      },
+      "times": "M,A"
+    },
+    "Lamplighter Ida": {
+      "at": "l1",
+      "move": "idle_down",
+      "says": {
+        "meet": "There are 91 paper lanterns on this island. I light every one of them by hand. By the time that I've lit the last one, it's morning.",
+        "repeat": "I tried starting in the morning. It's a lovely job, but nobody notices."
+      },
+      "times": "E,N"
+    },
+    "Bather Boniface": {
+      "at": "p1",
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm not here for the tournament. I'm here for the warm water. I'm seventh. Not that I've looked.",
+        "repeat": "Eighth! EIGHTH? Who's done that? I mean, how interesting."
+      },
+      "times": "M,A,E"
+    },
+    "Spoon Player Effie": {
+      "at": "x1",
+      "move": "idle_down",
+      "says": {
+        "meet": "I can play \"Happy Birthday\" on the crystals! The third one's a bit flat. We don't tell it.",
+        "repeat": "It's nobody's birthday. I've asked everybody. I've got one more person to ask. It's your turn."
+      },
+      "times": "M,A"
+    }
+  },
+  "opponents": {
+    "Sunbather Balfour": {
+      "at": [
+        "o1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm on holiday. I'm completely relaxed. Is that a deck? Have you got a DECK?",
+        "repeat": "I haven't thought about you once. I've made a small chart.",
+        "first_win": "I'm not annoyed. I'm on holiday. I'm going to go and lie down very hard.",
+        "rematch_win": "I've burned one side. I was facing the wrong way, thinking about it.",
+        "loss": "YES! I mean, oh. Did I win? How funny."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "24_Slowpoke"
+    },
+    "Shell Collector Dinah": {
+      "at": [
+        "o2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "If you hold this one to your ear, you can hear the sea. You can hear it without, as well. We're next to it.",
+        "repeat": "I've found one that says \"hello\". There's somebody in it.",
+        "first_win": "I'll swap you the win for a whelk. You've already got the win? Oh.",
+        "rematch_win": "I'm keeping my whelk.",
+        "loss": "I'm going to put this one on the shelf, next to the nice pink one!"
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Celestial_Espeon"
+    },
+    "Gardener Fidelia": {
+      "at": [
+        "o3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "The palms came up purple this year. And pink. I only asked them how they were feeling.",
+        "repeat": "I planted a crystal. It's come up as a slightly bigger crystal. I'm thrilled.",
+        "first_win": "Well, I've been pruned.",
+        "rematch_win": "That's right back to the root, that is.",
+        "loss": "And THAT'S why you talk to your plants."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Charizard_Sugi"
+    },
+    "Electrician Laszlo": {
+      "at": [
+        "o4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I came to fix the lights. They're candles. I'm still getting paid.",
+        "repeat": "I've put a plug on a palm tree. It just seemed right.",
+        "first_win": "I've blown a fuse. It was a candle, so I've just blown it out.",
+        "rematch_win": "That's both of my candles.",
+        "loss": "Shocking! I've been saving that. Since Monday."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Dragonite_4"
+    },
+    "Yoga Teacher Amabel": {
+      "at": [
+        "o5"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Breathe in. Hold it. Now think of something peaceful. I'm thinking about beating you.",
+        "repeat": "Breathe OUT! You should've breathed out. I went for lunch.",
+        "first_win": "I'm at peace with it. I'm at peace with it. I'm at PEACE with it.",
+        "rematch_win": "I'm going to go and be at peace with it somewhere that nobody can hear me.",
+        "loss": "Inner calm! Outer SMUG!"
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Eeveelutions_ETB_1"
+    },
+    "Camp Cook Conrad": {
+      "at": [
+        "o6"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm doing a stew. It's crab. It was crab. He's sitting over there, he talked me out of it.",
+        "repeat": "It's a vegetable stew now. The crab's helping me with the seasoning.",
+        "first_win": "You've ruined my appetite. I've got nine portions here.",
+        "rematch_win": "Eight portions. I was sad.",
+        "loss": "Dinner is SERVED! It's served to you. You've been... It worked better in my head."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 3
+      },
+      "sleeve": "Energies_2"
+    },
+    "Captain Augustus": {
+      "at": [
+        "o7"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "That's my ship. I didn't crash it. I parked it. I ran out of sea.",
+        "repeat": "The insurance people came to look at it. They're over there, by the palm. They live here now.",
+        "first_win": "Women, children and captains first!",
+        "rematch_win": "Sunk. Again. I'm starting to see what the problem is.",
+        "loss": "Full speed ahead! We aren't moving. It's the thought."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 3
+      },
+      "sleeve": "Energy_Grass"
+    },
+    "Bog Guide Dougal": {
+      "at": [
+        "o8"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Welcome to the mangrove. Keep to the boards. If you step off them, tell me what it's like. I've always wondered.",
+        "repeat": "There used to be two of us. He's fine. He's a postman now.",
+        "first_win": "I've got that sinking feeling. No. That's my foot.",
+        "rematch_win": "It's up to the knee this time.",
+        "loss": "Slow and steady! And damp!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 3
+      },
+      "sleeve": "Espeon_Umbreon_Day_Night"
+    },
+    "Stargazer Zenobia": {
+      "at": [
+        "o9"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "If you stand in the middle of these stones at midnight, you get very cold. That's all that I've got so far.",
+        "repeat": "I've seen your future. It's got a sandwich in it. It isn't very detailed.",
+        "first_win": "I foresaw that! I foresaw it just AFTER it happened.",
+        "rematch_win": "The stars said \"maybe\". They always say \"maybe\".",
+        "loss": "It was written in the stars. I wrote it. It took ages."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 3
+      },
+      "sleeve": "Gyarados"
+    },
+    "Pilgrim Bede": {
+      "at": [
+        "o10"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've walked for 40 days to ask the hermit one question. I'm third in the queue. I've forgotten the question.",
+        "repeat": "I think that it was about bins.",
+        "first_win": "A humbling experience. I've had 40 days of those.",
+        "rematch_win": "I might ask him about THAT.",
+        "loss": "I've remembered it! It WAS about bins!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 3
+      },
+      "sleeve": "Koffing"
+    },
+    "Referee Honoria": {
+      "at": [
+        "o11"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "It's a friendly tournament. I've written the rules out. There are 61 pages. Page one says \"it's only a bit of fun\".",
+        "repeat": "I've found a mistake on page 40. I've had to lie down.",
+        "first_win": "That was perfectly legal. I've checked it. I've checked it four times.",
+        "rematch_win": "It's legal again. I'm furious.",
+        "loss": "And that's page 12. \"The referee may also win.\""
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 7
+      },
+      "sleeve": "Ludicolo"
+    },
+    "Rival Emil": {
+      "at": [
+        "o12"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm your rival! I've only just found out as well! There was a sign-up sheet.",
+        "repeat": "I've been your rival for ages now. How do you think it's going?",
+        "first_win": "I'll be back! I'll be stronger! I'll be about ten minutes, I need a wee.",
+        "rematch_win": "This is good! This is what rivals DO! I'm supposed to lose until the end!",
+        "loss": "I won? Rivals don't win! What do I do NOW?"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 7
+      },
+      "sleeve": "Meowth"
+    },
+    "Lighthouse Keeper Hedda": {
+      "at": [
+        "o13"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "There's no lighthouse here. I'm waiting for them to build one. I've brought the bulb.",
+        "repeat": "I could wave it about, I suppose. Mind the island!",
+        "first_win": "That's my light gone out.",
+        "rematch_win": "I'm all bulb and no house.",
+        "loss": "Look at me BEAM!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 7
+      },
+      "sleeve": "Mew_Mewtwo_ETB"
+    },
+    "Dragon Fan Tiberius": {
+      "at": [
+        "o14"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Thessaly's got a dragon bowl! And a dragon blanket! And no dragon. It's fine. I've got a leash, and a certain amount of hope.",
+        "repeat": "I went \"here, boy\" for an hour. A crab came. I've called him Dragon.",
+        "first_win": "Dragon! Dragon, did you see that? He didn't see it. He's under a rock.",
+        "rematch_win": "I'm going under there with him.",
+        "loss": "WE WON! He's waving! That might just be how he stands."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 7
+      },
+      "sleeve": "Muk"
+    },
+    "Sculptor Faustina": {
+      "at": [
+        "o15"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I carve crystals. I look at the crystal, and I ask it what it wants to be. This one said \"a crystal\". I'd already carved the ears.",
+        "repeat": "It's a crystal with ears. I'm calling it \"Listening\".",
+        "first_win": "You've chipped me.",
+        "rematch_win": "I'm more of a pebble now.",
+        "loss": "A masterpiece! And I didn't have to dust anything!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 11
+      },
+      "sleeve": "Opening_Scene"
+    },
+    "Twin Rufina": {
+      "at": [
+        "o16"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "There are two of us. I'm the red one, she's the blue one. We don't talk to each other during tournaments. Or on boats.",
+        "repeat": "Did she say anything? About me? Tell her I didn't ask.",
+        "first_win": "Don't tell my sister. She's standing right there. She's seen it. She's WAVING.",
+        "rematch_win": "She's bought an ice cream to celebrate. She's bought me one as well. I'm still cross.",
+        "loss": "Did you see that? No, not you. HER. Did she see it?"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 11
+      },
+      "sleeve": "Pikachu"
+    },
+    "Twin Rosalba": {
+      "at": [
+        "o17"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm the blue one. I'm the older one, by nine minutes. I've used every one of those minutes.",
+        "repeat": "If she says that she's the older one, she isn't. I've got a certificate.",
+        "first_win": "She's going to be unbearable. She's going to be unbearable for nine minutes longer than me.",
+        "rematch_win": "I can hear her humming.",
+        "loss": "That's for the bath, Rufina! You know which bath!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 11
+      },
+      "sleeve": "Pikachu_Kzzzap_White"
+    },
+    "Medium Damaris": {
+      "at": [
+        "o18"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I speak to the crystals. They say \"hum\". I've been doing it for 30 years, and I've got as far as \"hum\".",
+        "repeat": "They've got a message for you. It's \"hum\".",
+        "first_win": "The crystals didn't warn me. They hummed. In hindsight, it was quite a pointed hum.",
+        "rematch_win": "I'm not speaking to them.",
+        "loss": "They're humming the good one!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 11
+      },
+      "sleeve": "Plushies"
+    },
+    "Dragon Keeper Thessaly": {
+      "at": [
+        "Thessaly"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm the Dragon Keeper. I don't keep any dragons. I've got the bowl, I've got the blanket, I've got the certificate. I play the cards instead. They're cheaper to feed. Beat me, and I'll undo the knot.",
+        "repeat": "Admiring the knot? Everybody does. It's got a bit in the middle that even I don't understand.",
+        "first_win": "Well! That's as good a match as I've had since I bought the bowl. A deal's a deal. I'll untie it. Bring a chair.",
+        "rematch_win": "Beaten again! I'd tie another rope, but I've only got the one.",
+        "loss": "The knot stays! Isn't it lovely? Look at it. Go on, have another look before you go."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 15
+      },
+      "sleeve": "Pokeball_3",
+      "match_effects": [
+        {
+          "type": "attack_damage_bonus",
+          "amount": 10,
+          "pokemon_name": "Dragonite",
+          "applies_to": "opponent"
+        },
+        {
+          "type": "no_weakness",
+          "applies_to": "opponent",
+          "pokemon_name": "ex"
+        }
+      ]
+    },
+    "Insurance Agent Claudius": {
+      "at": [
+        "o20"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I came to look at the ship. That was four years ago. I've written \"it's a ship\". I don't want to rush it.",
+        "repeat": "I had an office. It had a carpet. I had a mug with my name on it. I haven't thought about it for ages. It was blue.",
+        "first_win": "I'm afraid that you aren't covered for that. Nor am I.",
+        "rematch_win": "I'm going to need another form. I burned the forms. It was a cold night.",
+        "loss": "Claim ACCEPTED!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 18
+      },
+      "sleeve": "Porygon"
+    },
+    "Gossip Eulalia": {
+      "at": [
+        "o21"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Have you heard? Have you HEARD? No? Oh, good. Neither have I. Let's stand near those two.",
+        "repeat": "The red twin's not speaking to the blue twin. The crab's not speaking to the cook. And I'M not speaking to anybody. It's exhausting.",
+        "first_win": "Well, don't tell anybody. I'll do it.",
+        "rematch_win": "I've told everybody already. It saves time.",
+        "loss": "Wait until they hear THIS!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 18
+      },
+      "sleeve": "Rayquaza"
+    },
+    "Night Fisher Gunnar": {
+      "at": [
+        "o22"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've been after the same fish for 11 years. We send each other cards.",
+        "repeat": "He's doing well. He's got a pond of his own now.",
+        "first_win": "Off the hook. The both of us.",
+        "rematch_win": "I'll tell the fish. He likes a laugh.",
+        "loss": "Got one! It's you! You're smaller than you look."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 21
+      },
+      "sleeve": "Small_Fellas"
+    },
+    "Kite Flyer Caleb": {
+      "at": [
+        "o24"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "It's up there somewhere. It went behind that cloud on Friday. I've still got the string. I like to think that he can feel me tugging.",
+        "repeat": "He sent a postcard! It wasn't from him. It was from the people whose roof he's on.",
+        "first_win": "I've come down with a bump.",
+        "rematch_win": "I'm all in knots. Don't tell Thessaly. I'd end up in a display case.",
+        "loss": "UP! Up, up and AWAY! That's what I said to the kite, and he took it literally."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 18
+      },
+      "sleeve": "Starter_Charizard"
+    },
+    "Poet Apollonia": {
+      "at": [
+        "o23"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "\"O crystal isle! Thy sands are pink!\"\nI'm stuck there. It's either \"drink\" or \"sink\", and there's a captain listening.",
+        "repeat": "\"O crystal isle! Thy sands are pink! I've lost my pen. I've got no ink.\" It's more of a diary, now.",
+        "first_win": "\"O dreadful day! O woe! O blast!\"\nIt's coming ever so quickly now.",
+        "rematch_win": "\"I lost again. It went quite fast.\"\nThat's the whole poem. That's the best one I've done.",
+        "loss": "\"I WON! I won, I won, I won!\"\nI'll fix the ending later."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "island",
+        "min": 21
+      },
+      "sleeve": "Totodile"
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+	"_help": "Written by Scripts/Utilities/Room_Builder/phone_holon.py",
+	"places": {
+		"Holon_Lake": {
+			"name": "Holon Lake",
+			"label": [
+				2436,
+				2106
+			],
+			"scale": 0.48,
+			"offset": [
+				1952,
+				1320
+			]
+		},
+		"Holon_Village": {
+			"name": "Holon",
+			"label": [
+				2217,
+				1052
+			],
+			"scale": 0.48,
+			"offset": [
+				1760,
+				220
+			]
+		},
+		"Holon_Mirage_Forest": {
+			"name": "Mirage Forest",
+			"label": [
+				1021,
+				952
+			],
+			"scale": 0.48,
+			"offset": [
+				560,
+				120
+			]
+		},
+		"Holon_Crystal_Island": {
+			"name": "Crystal Island",
+			"label": [
+				1465,
+				2256
+			],
+			"scale": 0.48,
+			"offset": [
+				1008,
+				1440
+			]
+		},
+		"Holon_Crystal_Cave": {
+			"name": "Crystal Cave",
+			"label": [
+				482,
+				2002
+			],
+			"scale": 0.48,
+			"offset": [
+				48,
+				1240
+			]
+		}
+	},
+	"rooms": {
+		"Holon_Lab": [
+			2192,
+			366
+		],
+		"Holon_Guest_House": [
+			2052,
+			868
+		],
+		"Holon_Card_Shop": [
+			2192,
+			870
+		]
+	}
+}

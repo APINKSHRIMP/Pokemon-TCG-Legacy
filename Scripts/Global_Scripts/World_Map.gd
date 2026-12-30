@@ -5,7 +5,7 @@ extends CanvasLayer
 ##
 ## One picture holds the whole world; World_Map.json says where every area and every building's icon is on it.
 ## Scripts/Utilities/Room_Builder/world_map.py draws the picture and writes that file. Areas the player has not
-## been to lie under a mist. The mine and the EX League have a picture of their own (_own_picture), shown while the player is there.
+## been to lie under a mist. The mine, the EX League and Holon have a picture of their own (_own_picture), shown while the player is there.
 ##
 ## Blips are a snapshot taken when the phone opens - nothing on the map moves while it is up:
 ##   - the current map uses its LIVE actors, where they are standing right now;
@@ -116,8 +116,7 @@ static var _story_regex: RegEx = null
 const WORLD_PX : float = 2.0
 ## Pictures of their own: "places" are the outdoor maps on them (as in _areas), "rooms" where each indoor map's icon is.
 const MINE_PICTURE := {"texture": "res://Image_Assets/Map_Maps/Goldridge_Mine.png", "places": {"Goldridge_Mine": {"scale": 0.8, "offset": [0, 0]}}, "rooms": {}}
-const LEAGUE_TEXTURE := "res://Image_Assets/Map_Maps/EX_League.png"
-const LEAGUE_PATH := "res://Map_Data/League_Map.json"
+const REGION_PICTURES := {"res://Map_Data/League_Map.json": "res://Image_Assets/Map_Maps/EX_League.png", "res://Map_Data/Holon_Map.json": "res://Image_Assets/Map_Maps/Holon.png"}
 
 # ─── TWEAKABLE: place names and mist ──────────────────────────────────────────
 const NAME_SIZE      : int   = 12
@@ -191,7 +190,7 @@ const PAD_TRIGGER_DEADZONE : float = 0.15
 const LAYER : int = 175
 
 static var _open: WorldMap = null
-static var _league: Dictionary = {}
+static var _regions: Array = []      # REGION_PICTURES, read
 static var _places: Dictionary = {}   # World_Map.json: see _place_data()
 
 # ─── Nodes ───────────────────────────────────────────────────────────────────
@@ -271,12 +270,16 @@ static func area_for(map_name: String) -> String:
 		return map_name
 	if _icons().has(map_name):
 		return _icons()[map_name][0]
-	return ExLeague.HUB if _own_picture(map_name).get("texture", "") == LEAGUE_TEXTURE else ""
+	if map_name in ExLeague.HOLON_MAPS:
+		return map_name
+	var places: Dictionary = _own_picture(map_name).get("places", {})
+	return ExLeague.HUB if places.has(ExLeague.HUB) else ExLeague.VILLAGE if places.has(ExLeague.VILLAGE) else ""
 
 
 ## What the place a map belongs to is called.
 static func place_name(map_name: String) -> String:
-	return String(_areas().get(area_for(map_name), {}).get("name", ""))
+	var area := area_for(map_name)
+	return String(_areas().get(area, _own_picture(area)["places"][area] if area in ExLeague.HOLON_MAPS else {}).get("name", ""))
 
 
 static func is_area_unlocked(area: String) -> bool:
@@ -307,13 +310,19 @@ func _icon_at(map_name: String) -> Vector2:
 
 ## The picture with this map on it that isn't the world, or {}.
 static func _own_picture(map_name: String) -> Dictionary:
-	if _league.is_empty():
-		_league = JSON.parse_string(FileAccess.get_file_as_string(LEAGUE_PATH))
-		_league["texture"] = LEAGUE_TEXTURE
-	for picture: Dictionary in [MINE_PICTURE, _league]:
+	for picture: Dictionary in [MINE_PICTURE] + _region_pictures():
 		if picture["places"].has(map_name) or picture["rooms"].has(map_name):
 			return picture
 	return {}
+
+
+static func _region_pictures() -> Array:
+	if _regions.is_empty():
+		for path: String in REGION_PICTURES:
+			var region: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+			region["texture"] = REGION_PICTURES[path]
+			_regions.append(region)
+	return _regions
 
 
 func _outdoor_maps() -> Array:
