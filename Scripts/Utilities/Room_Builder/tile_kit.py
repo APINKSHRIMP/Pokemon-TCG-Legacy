@@ -145,6 +145,15 @@ class Kit(City):
         self.take(x - 8, base - 12, x + 8, base + 4)
         self.light(x, base - im.height + 12, reach, energy)
 
+    def gather_lights(self, near=84):
+        """Lamps that stand close together share one light: a piece of the map can only take 15 of them."""
+        groups = []
+        for light in sorted(self.lights, key=lambda k: -k[2]):
+            home = next((g for g in groups if np.hypot(g[0][0] - light[0], g[0][1] - light[1]) < near), None)
+            home.append(light) if home else groups.append([light])
+        self.lights = [(sum(k[0] for k in g) / len(g), sum(k[1] for k in g) / len(g), max(g[0][2], min(2.5, g[0][2] + 0.1 * (len(g) - 1))),
+                        max(g[0][3], min(0.8, g[0][3] + 0.05 * (len(g) - 1)))) for g in groups]
+
     def bench(self, x, base, way="front"):
         self.stand(BENCHES, BENCH[way], x, base, depth=10)
 

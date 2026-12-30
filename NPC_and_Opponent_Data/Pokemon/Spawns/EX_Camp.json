@@ -55,8 +55,8 @@
 			"template": "static",
 			"group": "static_1",
 			"at": [
-				640,
-				350
+				200,
+				500
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -103,8 +103,8 @@
 			"template": "static",
 			"group": "static_2",
 			"at": [
-				1050,
-				370
+				866,
+				470
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -151,8 +151,8 @@
 			"template": "static",
 			"group": "static_3",
 			"at": [
-				1060,
-				560
+				870,
+				690
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -199,8 +199,8 @@
 			"template": "static",
 			"group": "static_4",
 			"at": [
-				1000,
-				900
+				560,
+				770
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -247,8 +247,8 @@
 			"template": "static",
 			"group": "static_5",
 			"at": [
-				980,
-				650
+				440,
+				776
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -295,8 +295,8 @@
 			"template": "skittish",
 			"group": "skittish_1",
 			"at": [
-				480,
-				1060
+				250,
+				782
 			],
 			"flee": [
 				"left",
@@ -348,8 +348,8 @@
 			"template": "skittish",
 			"group": "skittish_2",
 			"at": [
-				290,
-				560
+				420,
+				470
 			],
 			"flee": [
 				"left",
@@ -401,8 +401,8 @@
 			"template": "skittish",
 			"group": "skittish_3",
 			"at": [
-				380,
-				660
+				666,
+				640
 			],
 			"flee": [
 				"left",
@@ -454,7 +454,7 @@
 			"template": "burying",
 			"group": "burying_1",
 			"at": [
-				620,
+				390,
 				200
 			],
 			"up_time": 8,

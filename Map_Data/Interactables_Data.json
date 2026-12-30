@@ -186,21 +186,17 @@
 	},
 	"EX_Camp": {
 		"Black_Tent": "A black tent, exactly on the line. Both sides say it belongs to the other side. Somebody inside is doing sums.",
-		"Washing_Line": "A washing line. Red on the red side, blue on the blue side, and one red sock that's changed its mind.",
-		"Volcano": "Team Magma's volcano. It's asleep. Somebody's left it a blanket and a \"SHH\" sign.",
-		"Hot_Tub": "Team Magma's hot tub. It's 900 degrees. There's a rubber duck in it. There was.",
-		"Saucepan": "A saucepan of beans. \"PROPERTY OF MAXIE\", it says on the handle. Under that, in blue, \"IS IT?\"",
-		"Red_Cave": "Team Magma's secret hideout. It's a broom cupboard. There are two brooms, and a rota.",
+		"Saucepan": "A pot of beans. \"PROPERTY OF MAXIE\", it says on the handle. Under that, in blue, \"IS IT?\"",
+		"Volcano": "Team Magma's volcano. It's a heap of stones with a kettle in it. Inside is their secret hideout: two brooms, and a rota.",
 		"Loud_Tent": "Somebody in there is trying to get to sleep by counting Mareep. Out loud. They've lost one, and they've gone back for it.",
 		"Bath": "A bath, out in the open. \"ARCHIE'S\", it says on the side. Under that, in red, \"HALF ARCHIE'S\".",
-		"Blue_Cave": "Team Aqua's secret hideout. It leaks. They're thrilled.",
+		"Washing_Line": "A washing line. Half of it's Magma's and half of it's Aqua's, and all of it has run.",
 		"Submarine": "Team Aqua's submarine. It's a pedalo. There's a bell on the handlebars.",
-		"Boardroom": "A desk, in a wood. There's a bell on it, and a bowl of mints. This is what the nine percent pays for.",
 		"Lighthouse": "A lighthouse. Magma painted the top half and Aqua painted the bottom half. They both say that theirs is the half that works.",
+		"Knots": "A board of knots, with their names. The last one's called \"HELP\".",
 		"New_Sea": "A hole with water in it. It's Team Aqua's new sea. They've been carrying it over in a bucket since March.",
-		"Knots": "A table of knots, with their names. The last one's called \"HELP\".",
-		"New_Land": "A heap of earth in a pond, with a red flag on it. It's Team Magma's new land. So far, it's got room for one foot.",
-		"Big_Bush": "A bush. It's a really big one. You can see how it happened."
+		"Big_Bush": "A bush. Somebody turned left at it. It's not even that big.",
+		"Boardroom": "A desk, in a wood. There's a bell on it, and a bowl of mints. This is what the nine percent pays for."
 	},
 	"EX_Camp_Aqua_Tent": {
 		"Bath_Mat": "A bath mat, on its own, in the middle of nowhere. It's been hoovered.",

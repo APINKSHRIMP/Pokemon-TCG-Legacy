@@ -42,7 +42,6 @@ MAPS = {
     "Southern_Island": {"surf": True},
     "Holon_Crystal_Island": {"beach": True},
     "EX_Airfield": {"beach": True},
-    "EX_Camp": {"beach": True},
     "EX_Desert": {"beach": True},
     "EX_City": {"beach": True},
     "Goldridge_Harbour": {

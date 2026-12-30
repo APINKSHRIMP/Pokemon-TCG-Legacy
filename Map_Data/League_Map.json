@@ -1,6 +1,18 @@
 {
 	"_help": "Written by Scripts/Utilities/Room_Builder/phone_league.py",
 	"places": {
+		"EX_Camp": {
+			"name": "Camp",
+			"label": [
+				1905,
+				1032
+			],
+			"scale": 0.48,
+			"offset": [
+				1636,
+				600
+			]
+		},
 		"EX_Desert": {
 			"name": "Desert",
 			"label": [
@@ -25,16 +37,16 @@
 				48
 			]
 		},
-		"EX_Camp": {
-			"name": "Camp",
+		"EX_Airfield": {
+			"name": "Airfield",
 			"label": [
-				1974,
-				1056
+				596,
+				1946
 			],
-			"scale": 0.48,
+			"scale": 0.5,
 			"offset": [
-				1636,
-				486
+				220,
+				1424
 			]
 		},
 		"EX_Hub": {
@@ -47,18 +59,6 @@
 			"offset": [
 				860,
 				700
-			]
-		},
-		"EX_Airfield": {
-			"name": "Airfield",
-			"label": [
-				596,
-				1946
-			],
-			"scale": 0.5,
-			"offset": [
-				220,
-				1424
 			]
 		},
 		"EX_City": {
@@ -75,6 +75,14 @@
 		}
 	},
 	"rooms": {
+		"EX_Camp_Magma_Tent": [
+			1776,
+			692
+		],
+		"EX_Camp_Aqua_Tent": [
+			1976,
+			692
+		],
 		"EX_Tomb_Steel": [
 			300,
 			702
@@ -90,14 +98,6 @@
 		"EX_Space_Centre": [
 			1180,
 			202
-		],
-		"EX_Camp_Magma_Tent": [
-			1896,
-			588
-		],
-		"EX_Camp_Aqua_Tent": [
-			2236,
-			604
 		],
 		"EX_Elite_Hall": [
 			1180,

@@ -50,11 +50,11 @@ phone_maps.DRAWN.update({
 ...#####..."""),
 })
 ## map -> where its left top corner lies
-AT = {"EX_Space": (425, 24), "EX_Desert": (24, 300), "EX_Camp": (818, 243), "EX_Hub": (430, 350), "EX_Airfield": (110, 712), "EX_City": (690, 698)}
+AT = {"EX_Space": (425, 24), "EX_Desert": (24, 300), "EX_Camp": (818, 300), "EX_Hub": (430, 350), "EX_Airfield": (110, 712), "EX_City": (690, 698)}
 NAMES = {"EX_Space": "Space Centre", "EX_Desert": "Desert", "EX_Camp": "Camp", "EX_Hub": "EX League", "EX_Airfield": "Airfield", "EX_City": "Old City"}
 camp, city, desert = phone_camp.real, phone_city.real, phone_desert.real
 ## (map, its door in the world's px), and the same on the other side
-ROADS = [(("EX_Hub", 0, hub.GATES["EX_Desert"][1] - 68), ("EX_Desert", desert.W, desert.PLAZA_ROAD)), (("EX_Hub", hub.W, hub.GATES["EX_Camp"][1] - 68), ("EX_Camp", 0, camp.HUB_ROAD)), (("EX_Hub", hub.GATES["EX_Space"][0], 0), ("EX_Space", 752, 1120)),
+ROADS = [(("EX_Hub", 0, hub.GATES["EX_Desert"][1] - 68), ("EX_Desert", desert.W, desert.PLAZA_ROAD)), (("EX_Hub", hub.W, hub.GATES["EX_Camp"][1] - 68), ("EX_Camp", 0, camp.ROAD)), (("EX_Hub", hub.GATES["EX_Space"][0], 0), ("EX_Space", 752, 1120)),
          (("EX_Hub", hub.AIRFIELD[0], hub.H), ("EX_Airfield", air.HUB_X, 0)), (("EX_Hub", hub.GATES["EX_City"][0], hub.H), ("EX_City", 150, 0))]
 
 

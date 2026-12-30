@@ -166,7 +166,7 @@
    "at": "s5",
    "move": "idle_down",
    "says": {
-    "meet": "Is this Port Silver? I turned left at a bush. It was a big bush.",
+    "meet": "Is this Port Silver? I turned left at a bush. It wasn't even a big bush.",
     "repeat": "I've got a map. It's a very good map. It's of somewhere else."
    },
    "times": "M,A,E"
@@ -378,7 +378,7 @@
    "says": {
     "meet": "Halt! You're blue! That's against the rules! I've got the rules here. It just says \"RED\".",
     "repeat": "Still blue? You should see somebody about that.",
-    "first_win": "I'm not crying. I've got lava in my eye.",
+    "first_win": "I'm not crying. I've got volcano in my eye.",
     "rematch_win": "It's both eyes now.",
     "loss": "Red wins! I'll put it on the chart. There's a chart. I made a chart."
    },
@@ -449,7 +449,7 @@
    "deck": "Slow Cooker",
    "cards": "4 ex4-12, 4 ex4-64, 3 ex4-19, 3 ex4-63, 2 ex4-10, 2 ex4-23, 4 ex4-82, 3 ex4-70, 3 ex4-80, 2 ex1-92, 2 ex1-90, 2 ex1-91, 2 ex1-86, 22 ex1-108, 2 ex1-89",
    "side": "magma",
-   "mates": "Alright? It's lovely and warm in these, isn't it? It's the lava. And the wool. It's mostly the wool.",
+   "mates": "Alright? It's lovely and warm in these, isn't it? It's the beans. And the wool. It's mostly the wool.",
    "asks": "You look cold. Everybody who isn't in red looks cold to me. I'm boiling, and I love it.",
    "restrictions": {
     "allowed_pokemon_name_prefixes": [
@@ -954,11 +954,11 @@
    "deck": "Gone Fishing",
    "core": "3 ex7-12+, 2 ex7-36+, 2 ex7-27",
    "says": {
-    "meet": "I've been fishing in that pond for a week. There's a swan in it, and it's made of wood. We've got quite close.",
-    "repeat": "The swan says hello. It doesn't. I know it doesn't.",
-    "first_win": "Beaten! And the swan saw it all.",
-    "rematch_win": "The swan's not speaking to me. Well. You know.",
-    "loss": "Did you see that, swan? Did you SEE that?"
+    "meet": "I've been fishing in that hole for a week. They say it's a sea. There's a sock in it. We've got quite close.",
+    "repeat": "The sock says hello. It doesn't. I know it doesn't.",
+    "first_win": "Beaten! And the sock saw it all.",
+    "rematch_win": "The sock's not speaking to me. Well. You know.",
+    "loss": "Did you see that, sock? Did you SEE that?"
    }
   },
   {
@@ -1214,7 +1214,7 @@
     "repeat": "Nobody's drowned in it yet. I've put that on my card.",
     "first_win": "I should've blown the whistle.",
     "rematch_win": "I blew it that time! You didn't even look round!",
-    "loss": "OUT of the water, please! And off my beach!"
+    "loss": "OUT of the water, please! And off my hole!"
    },
    "requires": "flag: ex_minis"
   },
