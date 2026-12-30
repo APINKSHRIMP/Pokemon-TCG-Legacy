@@ -19,9 +19,12 @@ const CAMP := "EX_Camp"
 const DESERT := "EX_Desert"
 const SPACE := "EX_Space"
 const CITY := "EX_City"
+const AIRFIELD := "EX_Airfield"
 const FOREST := "Holon_Mirage_Forest"
 const VILLAGE := "Holon_Village"
+const LAKE := "Holon_Lake"
 const ISLAND := "Holon_Crystal_Island"
+const CAVE := "Holon_Crystal_Cave"
 
 const MINI_FLAG := "ex_mini_%s"
 const BOSS_FLAG := "ex_boss_%s"
@@ -47,7 +50,20 @@ const AREAS := {
 	"village": {"map": VILLAGE, "boss": {"who": ["Holon Head Researcher"], "need": 1}, "sets_after_boss": ["ex14", "ex15"]},
 	"island": {"map": ISLAND, "boss": {"who": ["Crystal Champion"], "need": 1}},
 }
+## Every map with players in it -> whose wins they count for.
+const AREA_OF_MAP := {
+	HUB: "hub", SHOP: "hub", HOTEL: "hub", AIRFIELD: "hub",
+	CAMP: "camp", "EX_Camp_Aqua_Tent": "camp", "EX_Camp_Magma_Tent": "camp",
+	DESERT: "desert", "EX_Tomb_Rock": "desert", "EX_Tomb_Ice": "desert", "EX_Tomb_Steel": "desert",
+	SPACE: "space", "EX_Space_Centre": "space",
+	CITY: "city", "EX_City_Theatre": "city", "EX_City_Restaurant": "city",
+	FOREST: "forest",
+	VILLAGE: "village", "Holon_Lab": "village", "Holon_Guest_House": "village", "Holon_Card_Shop": "village",
+	LAKE: "lake", ISLAND: "island", CAVE: "cave",
+}
+const PEOPLE := "res://NPC_and_Opponent_Data/Characters/%s.json"
 const LEAGUE_AREAS := ["camp", "desert", "space", "city"]
+const HOLON_AREAS := ["forest", "village", "lake", "island", "cave"]
 const ELITE := ["Elite Four Sidney", "Elite Four Phoebe", "Elite Four Glacia", "Elite Four Drake"]
 const FINALISTS := ["Ellie In The Final", "Olly In The Final", "Alexander In The Final", "The First Player"]
 const STARTING_SETS := ["ex1", "ex2"]
@@ -148,6 +164,9 @@ static func note_result(who: String, won: bool) -> void:
 					_tell((MINI_NOTICE if kind == "mini" else BOSS_NOTICE).get(area, ""))
 	_all_of(MINI_FLAG, MINIS_FLAG, MINIS_NOTICE)
 	_all_of(BOSS_FLAG, BOSSES_FLAG, BOSSES_NOTICE)
+	for map_area: String in LEAGUE_AREAS + HOLON_AREAS + ["hub"]:
+		if who in _players(map_area):
+			_tell_of_newcomers(map_area)
 	if ELITE.all(has_beaten):
 		GameState.set_flag(ELITE_FLAG)
 	if FINALISTS.all(has_beaten):
@@ -162,6 +181,12 @@ static func _all_of(each: String, all: String, words: String) -> void:
 
 
 const NOTICES := "ex_notices"
+## area -> how many players the player has been told about.
+const PLAYERS_SEEN := "ex_players_out"
+const NEW_PLAYERS := "Word gets round! %d new players have turned up."
+const NEW_PLAYER := "Word gets round! A new player has turned up."
+
+static var _players_of := {}
 
 static func _tell(words: String) -> void:
 	if words != "":
@@ -232,6 +257,51 @@ static func blocked_text(from_map: String, to_map: String) -> String:
 
 
 ## Nobody battles until the player has a deck.
+static func area_of(map_name: String) -> String:
+	return AREA_OF_MAP.get(map_name, "")
+
+
+## Everybody who plays in an area.
+static func _players(area: String) -> Dictionary:
+	if not _players_of.has(area):
+		var players := {}
+		for map_name: String in AREA_OF_MAP:
+			if AREA_OF_MAP[map_name] == area and FileAccess.file_exists(PEOPLE % map_name):
+				var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PEOPLE % map_name))
+				players.merge(people["opponents"])
+		_players_of[area] = players
+	return _players_of[area]
+
+
+## Different people beaten in an area.
+static func area_wins(area: String) -> int:
+	return _players(area).keys().filter(has_beaten).size()
+
+
+static func all_wins() -> int:
+	var wins := 0
+	for area: String in ["hub"] + LEAGUE_AREAS + HOLON_AREAS:
+		wins += area_wins(area)
+	return wins
+
+
+## How many players of an area have come out so far.
+static func players_out(area: String) -> int:
+	return _players(area).values().filter(func(who: Dictionary) -> bool:
+		return MapManager.evaluate_condition(CharacterSchedule.to_condition(who.get("requires")))).size()
+
+
+## After a win: says so if it has brought new players out.
+static func _tell_of_newcomers(area: String) -> void:
+	var known: Dictionary = GameState.progress.get(PLAYERS_SEEN, {})
+	var before: int = known.get(area, _players(area).values().filter(func(who: Dictionary) -> bool: return not who.has("requires")).size())
+	var fresh := players_out(area) - before
+	if fresh > 0:
+		_tell(NEW_PLAYERS % fresh if fresh > 1 else NEW_PLAYER)
+	known[area] = before + maxi(fresh, 0)
+	GameState.progress[PLAYERS_SEEN] = known
+
+
 static func no_opponents() -> bool:
 	return Travel.region() == Travel.EX and not ExDays.seen("arrive")
 

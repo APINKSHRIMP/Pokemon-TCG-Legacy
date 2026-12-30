@@ -2,10 +2,10 @@
   "map": "EX_Hub",
   "calendar": {
     "opens": 1,
-    "authored_through": 6,
+    "authored_through": 1,
     "loop": {
       "from": 1,
-      "period": 6
+      "period": 1
     }
   },
   "npcs": {
@@ -27,8 +27,7 @@
       "says": {
         "meet": "(ExLeague.scott_says)",
         "repeat": "(ExLeague.scott_says)"
-      },
-      "loop": false
+      }
     },
     "Pilot Wilma": {
       "at": "Pilot",
@@ -36,8 +35,7 @@
       "says": {
         "meet": "(ExLeague.FLIGHTS)",
         "repeat": "(ExLeague.FLIGHTS)"
-      },
-      "loop": false
+      }
     },
     "Pilot Orville": {
       "at": "Pilot_2",
@@ -45,8 +43,7 @@
       "says": {
         "meet": "(ExLeague.FLIGHTS)",
         "repeat": "(ExLeague.FLIGHTS)"
-      },
-      "loop": false
+      }
     },
     "Scorekeeper Phineas": {
       "at": [
@@ -303,20 +300,7 @@
         "loss": "I WON? Hang on. Stay there. I'm telling my mum."
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,2,4,5",
-          "times": "M"
-        },
-        {
-          "days": "1,2,4,5",
-          "times": "E"
-        },
-        {
-          "days": "3,6",
-          "times": "A"
-        }
-      ],
+      "times": "M,A,E,N",
       "sleeve": "PikaPika"
     },
     "Courier Marnie": {
@@ -331,24 +315,7 @@
         "loss": "Delivered! With a smile and everything."
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,2,4,5",
-          "times": "M"
-        },
-        {
-          "days": "1,4",
-          "times": "E"
-        },
-        {
-          "days": "2,5",
-          "times": "N"
-        },
-        {
-          "days": "3,6",
-          "times": "A"
-        }
-      ],
+      "times": "M,A,E,N",
       "sleeve": "Pikachu_Drawing"
     },
     "Busker Thelonious": {
@@ -363,24 +330,7 @@
         "loss": "Thank you! I'm here every day! I missed my plane!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,4",
-          "times": "M"
-        },
-        {
-          "days": "1,4",
-          "times": "E"
-        },
-        {
-          "days": "2,3,5,6",
-          "times": "A"
-        },
-        {
-          "days": "2,5",
-          "times": "N"
-        }
-      ],
+      "times": "M,A,E,N",
       "sleeve": "Pikachu_Tail"
     },
     "Gardener Lavender": {
@@ -395,24 +345,7 @@
         "loss": "Look at that! Full bloom!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,4",
-          "times": "M"
-        },
-        {
-          "days": "1,4",
-          "times": "E"
-        },
-        {
-          "days": "2,3,5,6",
-          "times": "A"
-        },
-        {
-          "days": "2,5",
-          "times": "N"
-        }
-      ],
+      "times": "M,A,E,N",
       "sleeve": "Pokeball_1_3_Ultra"
     },
     "Student Crispian": {
@@ -427,24 +360,7 @@
         "loss": "Full marks! Out of ten! I got eleven!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,4",
-          "times": "M"
-        },
-        {
-          "days": "1,4",
-          "times": "E"
-        },
-        {
-          "days": "2,3,5,6",
-          "times": "A"
-        },
-        {
-          "days": "2,5",
-          "times": "N"
-        }
-      ],
+      "times": "M,A,E,N",
       "sleeve": "Pokemon_Blocks_2"
     },
     "Bus Driver Sigmund": {
@@ -459,20 +375,12 @@
         "loss": "Mind the doors!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,4",
-          "times": "M"
-        },
-        {
-          "days": "1,3,4,6",
-          "times": "E"
-        },
-        {
-          "days": "2,5",
-          "times": "A"
-        }
-      ],
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 3
+      },
       "sleeve": "Raichu"
     },
     "Red Scarf Augusta": {
@@ -487,20 +395,12 @@
         "loss": "RED! That's for all of us!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,3,4,6",
-          "times": "M"
-        },
-        {
-          "days": "1,3,4,6",
-          "times": "E"
-        },
-        {
-          "days": "2,5",
-          "times": "A"
-        }
-      ],
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 3
+      },
       "sleeve": "Sandygast"
     },
     "Blue Scarf Meredith": {
@@ -515,24 +415,12 @@
         "loss": "Splashdown!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,3,4,6",
-          "times": "M"
-        },
-        {
-          "days": "1,4",
-          "times": "N"
-        },
-        {
-          "days": "2,5",
-          "times": "A"
-        },
-        {
-          "days": "3,6",
-          "times": "E"
-        }
-      ],
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 3
+      },
       "sleeve": "Squirtle"
     },
     "Umbrella Seller Fitzgerald": {
@@ -547,24 +435,12 @@
         "loss": "It's POURING! In a good way!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,2,4,5",
-          "times": "A"
-        },
-        {
-          "days": "1,4",
-          "times": "N"
-        },
-        {
-          "days": "3,6",
-          "times": "M"
-        },
-        {
-          "days": "3,6",
-          "times": "E"
-        }
-      ],
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 3
+      },
       "sleeve": "Sylveon_Chib"
     },
     "Builder Ronaldo": {
@@ -579,24 +455,12 @@
         "loss": "Solid as a rock! Usually!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,2,4,5",
-          "times": "A"
-        },
-        {
-          "days": "1,4",
-          "times": "N"
-        },
-        {
-          "days": "3,6",
-          "times": "M"
-        },
-        {
-          "days": "3,6",
-          "times": "E"
-        }
-      ],
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 3
+      },
       "sleeve": "Tyranitar_2"
     },
     "Office Worker Petronella": {
@@ -611,24 +475,12 @@
         "loss": "And with ten minutes left for the crisps!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,2,4,5",
-          "times": "A"
-        },
-        {
-          "days": "1,4",
-          "times": "N"
-        },
-        {
-          "days": "3,6",
-          "times": "M"
-        },
-        {
-          "days": "3,6",
-          "times": "E"
-        }
-      ],
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 7
+      },
       "sleeve": "Van_Gogh_Smeargle"
     },
     "Film Extra Roderick": {
@@ -643,20 +495,12 @@
         "loss": "And that's a wrap!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,4",
-          "times": "A"
-        },
-        {
-          "days": "2,3,5,6",
-          "times": "E"
-        },
-        {
-          "days": "3,6",
-          "times": "M"
-        }
-      ],
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 7
+      },
       "sleeve": "Wobuffet"
     },
     "Wind Machine Operator Bettina": {
@@ -671,20 +515,12 @@
         "loss": "Hold on to something!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,4",
-          "times": "A"
-        },
-        {
-          "days": "2,3,5,6",
-          "times": "M"
-        },
-        {
-          "days": "2,3,5,6",
-          "times": "E"
-        }
-      ],
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 7
+      },
       "sleeve": "24_Slowpoke"
     },
     "Archaeologist Erasmus": {
@@ -699,24 +535,12 @@
         "loss": "A remarkable find!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,4",
-          "times": "A"
-        },
-        {
-          "days": "2,3,5,6",
-          "times": "M"
-        },
-        {
-          "days": "2,5",
-          "times": "E"
-        },
-        {
-          "days": "3,6",
-          "times": "N"
-        }
-      ],
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 7
+      },
       "sleeve": "Celestial_Espeon"
     },
     "Cactus Collector Dolores": {
@@ -731,24 +555,12 @@
         "loss": "I did say not to touch!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,3,4,6",
-          "times": "A"
-        },
-        {
-          "days": "2,5",
-          "times": "M"
-        },
-        {
-          "days": "2,5",
-          "times": "E"
-        },
-        {
-          "days": "3,6",
-          "times": "N"
-        }
-      ],
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 7
+      },
       "sleeve": "Charizard_Sugi"
     },
     "Sound Engineer Clementina": {
@@ -763,24 +575,12 @@
         "loss": "Turn it UP!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,3,4,6",
-          "times": "A"
-        },
-        {
-          "days": "2,5",
-          "times": "M"
-        },
-        {
-          "days": "2,5",
-          "times": "E"
-        },
-        {
-          "days": "3,6",
-          "times": "N"
-        }
-      ],
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 11
+      },
       "sleeve": "Dragonite_4"
     },
     "Lifeguard Octavian": {
@@ -795,24 +595,12 @@
         "loss": "Everybody out of the water!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,3,4,6",
-          "times": "A"
-        },
-        {
-          "days": "2,5",
-          "times": "M"
-        },
-        {
-          "days": "2,5",
-          "times": "E"
-        },
-        {
-          "days": "3,6",
-          "times": "N"
-        }
-      ],
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 11
+      },
       "sleeve": "Eeveelutions_ETB_1"
     },
     "Snow Globe Maker Isidore": {
@@ -827,20 +615,12 @@
         "loss": "Shaken! Not stirred, that's somebody else!"
       },
       "move": "idle_down",
-      "when": [
-        {
-          "days": "1,2,4,5",
-          "times": "E"
-        },
-        {
-          "days": "2,5",
-          "times": "M"
-        },
-        {
-          "days": "3,6",
-          "times": "A"
-        }
-      ],
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 11
+      },
       "sleeve": "Energies_2"
     }
   }

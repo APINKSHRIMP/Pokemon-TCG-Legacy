@@ -2,10 +2,10 @@
   "map": "EX_Elite_Sidney",
   "calendar": {
     "opens": 1,
-    "authored_through": 6,
+    "authored_through": 1,
     "loop": {
       "from": 1,
-      "period": 6
+      "period": 1
     }
   },
   "npcs": {},
@@ -22,6 +22,7 @@
         "rematch_win": "Again! And my hair moved! That's never happened.",
         "loss": "That's one for me. Have a crisp. There's one by your foot."
       },
+      "times": "M,A,E,N",
       "sleeve": "Blissey",
       "match_effects": [
         {

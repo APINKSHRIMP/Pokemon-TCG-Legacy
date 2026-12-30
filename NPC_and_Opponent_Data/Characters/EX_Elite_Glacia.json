@@ -2,10 +2,10 @@
   "map": "EX_Elite_Glacia",
   "calendar": {
     "opens": 1,
-    "authored_through": 6,
+    "authored_through": 1,
     "loop": {
       "from": 1,
-      "period": 6
+      "period": 1
     }
   },
   "npcs": {},
@@ -22,6 +22,7 @@
         "rematch_win": "Twice! I shall have to sit nearer the window.",
         "loss": "You've gone a little blue. There's a blanket by the door. It's Drake's, so it's got a hole in it."
       },
+      "times": "M,A,E,N",
       "sleeve": "Small_Fellas",
       "match_effects": [
         {

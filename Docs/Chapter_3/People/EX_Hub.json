@@ -1,5 +1,6 @@
 {
  "map": "EX_Hub",
+ "area": "hub",
  "code": "Hub",
  "coin": "EX Hub",
  "emblems": [
@@ -8,12 +9,15 @@
   "card",
   "fan"
  ],
- "days": 6,
- "crowd": [
-  8,
-  9,
-  8,
-  4
+ "waves": [
+  0,
+  3,
+  7,
+  11,
+  0,
+  3,
+  26,
+  30
  ],
  "npcs": [
   {
@@ -446,7 +450,8 @@
     "first_win": "All change, please.",
     "rematch_win": "This bus terminates here.",
     "loss": "Mind the doors!"
-   }
+   },
+   "wave": 2
   },
   {
    "name": "Red Scarf Augusta",
@@ -463,7 +468,8 @@
     "first_win": "I've gone the colour of my scarf, haven't I?",
     "rematch_win": "I'll go and stand next to something redder.",
     "loss": "RED! That's for all of us!"
-   }
+   },
+   "wave": 2
   },
   {
    "name": "Blue Scarf Meredith",
@@ -480,7 +486,8 @@
     "first_win": "That's washed me out.",
     "rematch_win": "I'll come back on the tide. About ten past four.",
     "loss": "Splashdown!"
-   }
+   },
+   "wave": 2
   },
   {
    "name": "Umbrella Seller Fitzgerald",
@@ -497,7 +504,8 @@
     "first_win": "That's my rainy day gone.",
     "rematch_win": "I might try sun cream.",
     "loss": "It's POURING! In a good way!"
-   }
+   },
+   "wave": 2
   },
   {
    "name": "Builder Ronaldo",
@@ -514,7 +522,8 @@
     "first_win": "Knocked right down.",
     "rematch_win": "I'll send you the bill. It'll be more than I said.",
     "loss": "Solid as a rock! Usually!"
-   }
+   },
+   "wave": 2
   },
   {
    "name": "Office Worker Petronella",
@@ -531,7 +540,8 @@
     "first_win": "I've spilt mayonnaise on my Slaking.",
     "rematch_win": "I'm going back to work. I like it there. It's quiet.",
     "loss": "And with ten minutes left for the crisps!"
-   }
+   },
+   "wave": 3
   },
   {
    "name": "Film Extra Roderick",
@@ -548,7 +558,8 @@
     "first_win": "Cut!",
     "rematch_win": "My agent said this would happen.",
     "loss": "And that's a wrap!"
-   }
+   },
+   "wave": 3
   },
   {
    "name": "Wind Machine Operator Bettina",
@@ -565,7 +576,8 @@
     "first_win": "That's blown over.",
     "rematch_win": "I'll find the switch one day.",
     "loss": "Hold on to something!"
-   }
+   },
+   "wave": 3
   },
   {
    "name": "Archaeologist Erasmus",
@@ -582,7 +594,8 @@
     "first_win": "Back in the ground with me.",
     "rematch_win": "It belongs in a museum. So do I, my knees say.",
     "loss": "A remarkable find!"
-   }
+   },
+   "wave": 3
   },
   {
    "name": "Cactus Collector Dolores",
@@ -599,7 +612,8 @@
     "first_win": "That smarts.",
     "rematch_win": "I'll go and hug something. Not here.",
     "loss": "I did say not to touch!"
-   }
+   },
+   "wave": 3
   },
   {
    "name": "Sound Engineer Clementina",
@@ -616,7 +630,8 @@
     "first_win": "Silence. Lovely, actually.",
     "rematch_win": "I'll listen back to that and cry.",
     "loss": "Turn it UP!"
-   }
+   },
+   "wave": 4
   },
   {
    "name": "Lifeguard Octavian",
@@ -633,7 +648,8 @@
     "first_win": "I'm out of my depth.",
     "rematch_win": "I'll blow my whistle. I'm allowed one a day.",
     "loss": "Everybody out of the water!"
-   }
+   },
+   "wave": 4
   },
   {
    "name": "Snow Globe Maker Isidore",
@@ -650,7 +666,8 @@
     "first_win": "Oh, that's cracked it.",
     "rematch_win": "I need to settle. Give me a minute.",
     "loss": "Shaken! Not stirred, that's somebody else!"
-   }
+   },
+   "wave": 4
   }
  ]
 }

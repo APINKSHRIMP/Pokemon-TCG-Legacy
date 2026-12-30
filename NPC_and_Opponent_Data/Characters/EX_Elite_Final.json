@@ -2,10 +2,10 @@
   "map": "EX_Elite_Final",
   "calendar": {
     "opens": 1,
-    "authored_through": 6,
+    "authored_through": 1,
     "loop": {
       "from": 1,
-      "period": 6
+      "period": 1
     }
   },
   "npcs": {
@@ -15,8 +15,7 @@
       "says": {
         "meet": "It's quiet now. I still do it, though. \"They're walking in. They've stopped. They're looking at me.\"",
         "repeat": "\"They're BACK, ladies and gentlemen!\" There's nobody here. I do it for the echo."
-      },
-      "loop": false
+      }
     }
   },
   "opponents": {
@@ -33,6 +32,7 @@
         "loss": "I WON? I'm so sorry! I'm not sorry! I'm a bit sorry!"
       },
       "requires": "flag: ex_champion",
+      "times": "M,A,E,N",
       "sleeve": "Jirachi",
       "match_effects": [
         {
@@ -57,6 +57,7 @@
         "loss": "Get IN! Sorry. That was loud. GET IN!"
       },
       "requires": "flag: ex_champion",
+      "times": "M,A,E,N",
       "sleeve": "Leafeon",
       "match_effects": [
         {
@@ -79,6 +80,7 @@
         "loss": "It worked. It WORKED! I need to sit down and write down what I did."
       },
       "requires": "flag: ex_champion",
+      "times": "M,A,E,N",
       "sleeve": "Magikarp",
       "match_effects": [
         {
@@ -101,6 +103,7 @@
         "loss": "..."
       },
       "requires": "flag: ex_champion",
+      "times": "M,A,E,N",
       "sleeve": "Mew_4",
       "match_effects": [
         {

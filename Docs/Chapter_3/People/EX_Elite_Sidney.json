@@ -1,16 +1,10 @@
 {
  "map": "EX_Elite_Sidney",
+ "area": "hub",
  "code": "EliteSidney",
  "coin": "Elite Sidney",
  "emblems": [
   "ball"
- ],
- "days": 6,
- "crowd": [
-  0,
-  0,
-  0,
-  0
  ],
  "npcs": [],
  "opponents": [
@@ -23,7 +17,6 @@
    "stars": 5,
    "prizes": 6,
    "cash": 350,
-   "always": true,
    "deck": "Crumbs Don't Show",
    "cards": "4 ex16-58, 4 ex16-18, 4 ex16-60, 2 ex16-36, 3 ex16-97, 3 ex16-92, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-74, 4 ex16-87, 4 ex7-94, 4 ex16-89, 3 ex14-88, 2 ex16-91",
    "music": "Dark_battle (PTCG2 Duel Vs Team GR)",

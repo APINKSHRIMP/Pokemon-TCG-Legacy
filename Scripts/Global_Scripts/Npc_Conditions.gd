@@ -45,7 +45,7 @@ const EDITOR_TYPES := {
 
 ## Types evaluate_extra() owns (the rest live in MapManager._evaluate_condition).
 const EXTRA_TYPES := ["medal", "wearing_costume", "following", "owns_card", "owns_costume",
-	"owns_coin", "owns_sleeve", "league_rank", "cash", "beaten_count", "has_item",
+	"owns_coin", "owns_sleeve", "league_rank", "cash", "beaten_count", "area_wins", "has_item",
 	"tournament_beaten", "set_unlocked", "following_shiny", "medals_earned", "sets_finished", "set_complete", "story", "scene", "day"]
 
 ## The negated spellings the older data uses, folded into {type, not: true} for the editor.
@@ -108,6 +108,8 @@ static func evaluate_extra(cond: Dictionary) -> bool:
 				if tally["total"] > 0 and tally["owned"] >= tally["total"]:
 					finished += 1
 			return finished >= int(cond.get("min", 1))
+		"area_wins":   # different people beaten in one area of the EX League or Holon
+			return ExLeague.area_wins(str(cond["area"])) >= int(cond.get("min", 1))
 		"beaten_count":
 			return (GameState.progress.get("opponents_beaten", []) as Array).size() >= int(cond.get("min", 0))
 	return true

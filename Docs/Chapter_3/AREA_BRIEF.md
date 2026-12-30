@@ -31,7 +31,22 @@ Sea lies all round the outside: together it is one round island.
 
 - Three exits per map, each a real road that visibly goes on, with a `t.door("<MAP>", ...)` right at the edge, wide enough to find. Close to an exit the ground, trees and rocks slowly turn into those of the map on the other side (sand creeping into the grass, the first cherry trees, moon dust on the path), so that crossing over feels like walking on. A big gate stands at the way in from the plaza, a small landmark at the others.
 - What isn't a road is closed by something natural: cliffs, thick woods, rocks, sea. The curve towards the plaza too.
-- **Bigger, not emptier:** each area has several quarters of its own (at least five different places worth walking to), long ways round, side paths with a find or a joke at the end, and something large that can be seen from far away. People are spread over the whole map; 18 to 24 opponents is fine.
+
+## COMPACT AND PACKED (Olly, 2026-12-30, after seeing the first camp, desert and space maps; wins over the ring table's sizes)
+"Everything in the new mini hub levels is great. Keep the general vibe and the amount of points of interest, but condense the maps so there's less dead space and random junk, and all the points of interest are closer together."
+- **The areas' first maps (about 2240 x 2000) were the right idea: now about 1700 to 2000 px wide and 1500 to 1800 tall**, with everything that was on them, closer together. Ring shape and three exits stay (a gentle curve is enough). No empty stretches between places, no single props strewn about; every screenful (640 x 360 px) shows something worth walking to and two to five people.
+- **Videogamey is fine:** a load of opponents in a small space, in rows, circles, at tables, on steps, along a path like a gauntlet. Leave the paths free.
+
+## WINS, NOT DAYS (Olly, 2026-12-30)
+Chapters 1 to 2.5 keep their day system. From chapter 3 on:
+- **Opponents don't go by the day or the hour.** Whoever is out stays out from morning to midnight, every day; at midnight everybody goes home. A match still moves the clock on. Other opponents come out because the player has **beaten** enough of the ones there: `"waves": [0, 4, 8, 12, 0, 26, 30, 35]` on the map (area-wide wins that bring out wave 1, 2, 3 ...) and `"wave": 3` on the person (no wave = there from the start). The second half has `"requires": "flag: ex_minis"` as well. The game says "Word gets round! 4 new players have turned up." by itself. Waves of 3 to 6 people, so that something new comes all the time.
+- The miniboss comes out after about 10 to 14 wins in the area, the bosses after about 34 to 40.
+- **NPCs** may keep to times of day (`"times": "M,A"`), so that there's somebody else with a joke or a small present in the morning, evening and at night. Never by days.
+- **Scenes** wait for wins too: `"area_wins": 6` (people beaten in this area) or `"wins": 3` (more people beaten since the scene in `after`). `apart` is gone. The player is in the EX League for about 20 days and wanders freely: never "come back tomorrow".
+- **Opponents really count. Every set gets about 24 decks built round it, so about 48 opponents in an area with two sets**, rooms included. Four or five Prize cards in the first half, six in the second, difficulty rising with every wave.
+- **Decks with `core`:** you only write the Pokemon and special cards, the tool does the rest: `"core": "3 ex5-11+, 2 ex5-20+, 2 ex5-91"` ("+" brings the evolution line along; Trainers and Energy are filled up to 60 to suit). Every Pokemon of the two sets that can carry a deck should be somebody's star; no two decks the same; at least 8 Basics. Holon: `"sets": ["ex11","ex12","ex13","ex14","ex15"]` on the map. Bosses and minibosses by hand with `cards` if they need it.
+- **Short voices:** meet, repeat, first_win, rematch_win and loss of one line each, with a joke or a person in it. Not every opponent needs a story.
+- **Who they are:** themed to the place (diggers, grunts, astronauts, kimono fans ...). Up to a third may share a uniform.
 
 ## Hard rules
 - **Never git commit, push, stash, checkout, reset or rebase.** Leave your files; the main chat checks and commits. Other agents work in this folder at the same time: touch only your own files.
@@ -58,9 +73,9 @@ Sea lies all round the outside: together it is one round island.
 - Only ONE Mr.Debug, on your outdoor map (copy the row from EX_Hub.json; put him in a corner).
 
 ## The people and their decks
-- About 14 to 18 opponents and 6 to 10 others outdoors, a few in each room. Read the top of `ex_people.py`, and `People/EX_Hub.json` for the shape. Use the looks of the kit (see the hub's), official sprites where the area section names them (`"sprite": "TeamAqua_M"`; both a battle and an overworld picture must exist under that name in `Image_Assets/Character_Sprites`).
-- Opponents of the first half: 2 to 3 stars, 4 Prize cards. Miniboss: 3 stars, 3 or 4 Prizes, short and easy, with a small rule. Second half (`"requires": "flag: ex_minis"`, or the Holon flag named below): 4 stars, 6 Prizes, some with a rule. Final boss: 5 stars, 6 Prizes, as strong as the sets allow, with a bonus rule such as `ignore_resistance` with `pokemon_type`, or `weakness_multiplier`; final bosses may be a leader, a pair, a trio.
-- First half people stay when the second half opens. Everybody turns up again on some day; `crowd` says how many are out at once (about 7 to 10 by day, 4 at night).
+- About 48 opponents for two sets (WINS, NOT DAYS), 8 to 12 others. Read the top of `ex_people.py`, and `People/EX_Hub.json` for the shape. Use the looks of the kit (see the hub's), official sprites where the area section names them (`"sprite": "TeamAqua_M"`; both a battle and an overworld picture must exist under that name in `Image_Assets/Character_Sprites`).
+- Opponents of the first half: 2 to 3 stars, 4 or 5 Prize cards. Miniboss: 3 stars, 4 Prizes, short and easy, with a small rule. Second half (`"requires": "flag: ex_minis"`, or the Holon flag named below): 4 stars, 6 Prizes, some with a rule. Final boss: 5 stars, 6 Prizes, as strong as the sets allow, with a bonus rule such as `ignore_resistance` with `pokemon_type`, or `weakness_multiplier`; final bosses may be a leader, a pair, a trio.
+- First half people stay when the second half opens.
 - **Decks:** 60 cards, at most 4 of a name (basic Energy excepted), Pokemon only from the area's two sets unless the deck really needs another EX set, Trainers and Energy from any EX set (`ex1` to `ex16`, `np`, `pop1` to `pop5`). A plan in every deck: 2 or 3 evolution lines, 10 or more Basics, 16 to 22 Trainers with draw and search (Professor-type Supporters, Poké Ball types, Rare Candy with Stage 2s), 15 to 19 Energy. Each deck its own idea and its own funny name. Read the card texts through the set files (python, read only), don't guess ids. The official theme decks in `NPC_and_Opponent_Data/Theme_Decks` are a good start for weak ones.
 - The Stadium of a place that is always on: `{"type": "starting_stadium", "card_id": "...", "locked": true}` in the map's `"effects"`. The other rules: header of `Match_Effects.gd`.
 - Every opponent has meet, repeat, first_win, rematch_win and loss lines in their own voice, and something of their own going on. `reactions` make people talk about what has happened (see the hub's).
@@ -69,7 +84,7 @@ Sea lies all round the outside: together it is one round island.
 
 ## The story
 - Read `Scripts/Global_Scripts/Ex_Days.gd` (top), `Ex_Cutscene.gd`, `Party_Cutscene.gd`, `Ex_Hub_Cutscene.gd` (the model), `Cutscene.gd`.
-- 5 to 8 short scenes over several days, most on the way to something, with people walking about and doing things rather than standing and talking. A clear beginning, a turn, and an ending with a small present, a match or a good joke. Give each scene `"title"` (for the debug menu), `map`, `mark` or `from`, `after`, `times`, `apart` where a day should pass, `flag` where a win must come first. The `after` of your first scene is `"hotel"` (Holon: see below). Scenes that need the second half take `"flag": "ex_minis"`; one closes the story after the final boss (`"flag": "ex_boss_<area>"`).
+- 5 to 8 short scenes spread over the wins, most on the way to something, with people walking about and doing things rather than standing and talking. A clear beginning, a turn, and an ending with a small present, a match or a good joke. Give each scene `"title"` (for the debug menu), `map`, `mark` or `from`, `after`, `times`, `wins` or `area_wins` where something should pass, `flag` where a win must come first. The `after` of your first scene is `"hotel"` (Holon: see below). Scenes that need the second half take `"flag": "ex_minis"`; one closes the story after the final boss (`"flag": "ex_boss_<area>"`).
 - Nobody acts who isn't in the People lists of that map; anyone who only comes for the story can have `"requires": "scene: <id>"`.
 - Presents: cards of the area's sets, a coin (picture must exist), a theme deck. `give_cards`, `give_deck`.
 

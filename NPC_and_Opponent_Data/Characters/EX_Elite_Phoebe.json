@@ -2,10 +2,10 @@
   "map": "EX_Elite_Phoebe",
   "calendar": {
     "opens": 1,
-    "authored_through": 6,
+    "authored_through": 1,
     "loop": {
       "from": 1,
-      "period": 6
+      "period": 1
     }
   },
   "npcs": {},
@@ -22,6 +22,7 @@
         "rematch_win": "You weren't even a bit scared. I'll have to buy another sheet.",
         "loss": "We won! I say we. I'm the only one here. Probably."
       },
+      "times": "M,A,E,N",
       "sleeve": "Tyranitar_2",
       "match_effects": [
         {

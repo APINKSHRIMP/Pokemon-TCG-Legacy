@@ -1,15 +1,9 @@
 {
  "map": "EX_Elite_Hall",
+ "area": "hub",
  "code": "Hall",
  "coin": "",
  "emblems": [],
- "days": 6,
- "crowd": [
-  0,
-  0,
-  0,
-  0
- ],
  "npcs": [
   {
    "name": "Hall Steward Rosamond",

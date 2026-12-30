@@ -70,3 +70,18 @@ Everything in the "Goes" lists and among the vetoes: always-visible displays in 
 - One fresh agent per large, separate piece, two or three at once at most, each with its own files and its own test slots; check their result yourself, with pictures.
 - Show Olly pictures of each finished area, before and after where there is one, and one short film per chapter. The final message is all Olly reads.
 - Keep this file up to date: mark what is done, with the commit.
+
+## Olly's wishes of 2026-12-29, evening (they win over everything above)
+Night work: go on for as long as possible, don't stop to ask.
+1. **EX League huge, all separate maps connected**, one circle round the plaza; Mirage Forest, Holon, Holon Lake, Crystal Island, Crystal Cave each its own map with its own mood. See THE RING in `Chapter_3/AREA_BRIEF.md`.
+2. **The plane is the red one with Latias on the tail** (`Image_Assets/Map_Objects/Plane`, made by `Room_Builder/planes.py`), door shut to fly; the wing seen out of the window is red too.
+3. Verdant Forest: the giant mushrooms go; the others smaller, off the paths, behind trees; duller, more saturated glows in each mushroom's colour. The old windmill is a ruin, it must not turn.
+4. Celeste Harbour: a scene of the SS Anne slowly pulling in; a better lighthouse light. The train to Port Silver takes 30 minutes, not 4 hours.
+5. Gym Challenge: the commentator announces the new challenger on the first visit; after every win a round of applause and a line or two about how it went and who's next.
+6. Many more small scenes and polish wherever they build the world: quick, easy to skip, calm, about friends and playing the game, never a crazy story.
+
+## Olly, 2026-12-30 (wins over everything above)
+- The first camp, desert and space maps are "great": keep feel and number of places, but **condense them**: less dead space and junk, places closer together.
+- **The complex day system ends with chapter 2.5.** From chapter 3 a match still moves the clock on, but which OPPONENTS are out never changes with time; everybody goes home at midnight. **Beating people brings out new ones** (1 to 5, then more). NPCs may still differ by time of day, never by day. The player may be here for about 20 days.
+- Each set needs a couple of dozen decks. Chapter 3's eleven sets should take about as long as chapters 2 and 2.5, so opponents must really count. Many opponents in a small space is fine ("videogamey").
+- How it's built: `waves` in the People lists, `area_wins`, `core` decks: see AREA_BRIEF.md, WINS, NOT DAYS.

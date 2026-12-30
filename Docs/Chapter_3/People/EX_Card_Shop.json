@@ -1,17 +1,21 @@
 {
  "map": "EX_Card_Shop",
+ "area": "hub",
  "code": "Shop",
  "coin": "EX Shop",
  "emblems": [
   "card",
   "fan"
  ],
- "days": 6,
- "crowd": [
-  2,
-  2,
-  2,
-  1
+ "waves": [
+  0,
+  3,
+  7,
+  11,
+  0,
+  3,
+  26,
+  30
  ],
  "npcs": [
   {

@@ -2,10 +2,10 @@
   "map": "EX_Elite_Drake",
   "calendar": {
     "opens": 1,
-    "authored_through": 6,
+    "authored_through": 1,
     "loop": {
       "from": 1,
-      "period": 6
+      "period": 1
     }
   },
   "npcs": {},
@@ -22,6 +22,7 @@
         "rematch_win": "Sunk again! I'll be telling people that you were a whale.",
         "loss": "Never turn your back on the sea. Or on me. I'm mostly on dry land these days, but it still counts."
       },
+      "times": "M,A,E,N",
       "sleeve": "Heatran",
       "match_effects": [
         {

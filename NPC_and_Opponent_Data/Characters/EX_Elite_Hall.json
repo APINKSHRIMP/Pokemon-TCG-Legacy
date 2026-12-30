@@ -2,10 +2,10 @@
   "map": "EX_Elite_Hall",
   "calendar": {
     "opens": 1,
-    "authored_through": 6,
+    "authored_through": 1,
     "loop": {
       "from": 1,
-      "period": 6
+      "period": 1
     }
   },
   "npcs": {
@@ -15,8 +15,7 @@
       "says": {
         "meet": "Welcome to the Elite Hall. One room after another: Sidney, Phoebe, Glacia, Drake. You can come out whenever you like. You can't come out through Drake.",
         "repeat": "They've each picked their own floor. Nobody's asked me about the floors."
-      },
-      "loop": false
+      }
     },
     "Hall Cleaner Merryn": {
       "at": "Spot_6",

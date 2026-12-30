@@ -7,14 +7,14 @@ const SCENES := {
 	"arrive": {"title": "Off the plane — Scott, choose a deck", "map": "EX_Hub"},
 	"hotel": {"title": "The hotel — room 9", "map": "EX_Hotel", "from": "EX_Hub", "after": "arrive", "chain": true},
 	"queue_1": {"title": "The queue — nobody knows what it's for", "map": "EX_Hub", "mark": "Queue_End", "times": ["Morning", "Afternoon", "Evening"], "after": "arrive"},
-	"queue_2": {"title": "The queue — it moved", "map": "EX_Hub", "mark": "Queue_End", "times": ["Morning", "Afternoon", "Evening"], "after": "queue_1", "apart": 2},
-	"queue_3": {"title": "The queue — the chair", "map": "EX_Hub", "mark": "Queue_End", "times": ["Morning", "Afternoon", "Evening"], "after": "queue_2", "apart": 2},
-	"scoreboard_1": {"title": "The scoreboard — your name, nearly", "map": "EX_Hub", "mark": "Scoreboard_Mark", "times": ["Morning", "Afternoon", "Evening"], "after": "arrive", "apart": 1},
+	"queue_2": {"title": "The queue — it moved", "map": "EX_Hub", "mark": "Queue_End", "times": ["Morning", "Afternoon", "Evening"], "after": "queue_1", "wins": 4},
+	"queue_3": {"title": "The queue — the chair", "map": "EX_Hub", "mark": "Queue_End", "times": ["Morning", "Afternoon", "Evening"], "after": "queue_2", "wins": 4},
+	"scoreboard_1": {"title": "The scoreboard — your name, nearly", "map": "EX_Hub", "mark": "Scoreboard_Mark", "times": ["Morning", "Afternoon", "Evening"], "after": "arrive", "wins": 2},
 	"scoreboard_2": {"title": "The scoreboard — up a row", "map": "EX_Hub", "mark": "Scoreboard_Mark", "times": ["Morning", "Afternoon", "Evening"], "after": "scoreboard_1", "flag": "ex_first_mini"},
 	"scoreboard_3": {"title": "The scoreboard — the telephone", "map": "EX_Hub", "mark": "Scoreboard_Mark", "times": ["Morning", "Afternoon", "Evening"], "after": "scoreboard_2", "flag": "ex_minis"},
-	"runway": {"title": "Evening — you're the end of the runway", "map": "EX_Hub", "mark": "Plane_Arrival", "times": ["Evening"], "after": "arrive", "apart": 2},
+	"runway": {"title": "Evening — you're the end of the runway", "map": "EX_Hub", "mark": "Plane_Arrival", "times": ["Evening"], "after": "arrive", "wins": 4},
 	"chairs_1": {"title": "400 chairs", "map": "EX_Hub", "mark": "Welcome", "times": ["Morning", "Afternoon"], "after": "arrive", "flag": "ex_first_mini"},
-	"chairs_2": {"title": "400 more chairs", "map": "EX_Hub", "mark": "Welcome", "times": ["Morning", "Afternoon"], "after": "chairs_1", "apart": 2, "flag": "ex_minis"},
+	"chairs_2": {"title": "400 more chairs", "map": "EX_Hub", "mark": "Welcome", "times": ["Morning", "Afternoon"], "after": "chairs_1", "wins": 4, "flag": "ex_minis"},
 }
 
 const SCOTT := "League Founder Scott"

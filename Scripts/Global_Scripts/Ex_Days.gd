@@ -1,14 +1,15 @@
 class_name ExDays
 extends RefCounted
 ## THE SECOND PLAYER'S DAYS, in the EX League and in Holon. The scenes live with the words, in one cutscene class for each
-## area (_casts), each with its own SCENES table and a run_<id>() for every entry. Every scene waits in its place from its
-## day on until the player walks in, at most one per time of day.
+## area (_casts), each with its own SCENES table and a run_<id>() for every entry. Every scene waits in its place
+## until the player walks in, at most one per time of day.
 ##
 ##   map      where it plays. With `mark` it waits at that Marker2D; without, it starts on the way in
 ##   times    the times of day it can              after    a scene that must have been seen
 ##   chain    may come in the same time of day as the one before it
 ##   flag     a story flag (or a list of them) that must be up
-##   apart    how many days after the scene in `after` at the earliest
+##   wins     how many more people must have been beaten since the scene in `after`
+##   area_wins  how many people of its area must have been beaten
 ##   region   where, if not in the EX League
 ##
 ## `"requires": "scene: arrive"` in a Characters file puts somebody there while a scene is waiting, and
@@ -18,8 +19,8 @@ static var _casts: Array = [ExHubCutscene, ExCampCutscene, ExDesertCutscene, ExS
 		HolonForestCutscene, HolonVillageCutscene, HolonIslandCutscene]
 const SEEN := "ex_day_%s"
 const SLOT_KEY := "ex_scene_slot"
-## scene -> the day it was seen.
-const WHEN_KEY := "ex_scene_days"
+## scene -> how many people had been beaten when it was seen.
+const WHEN_KEY := "ex_scene_wins"
 const NEAR := 90.0
 
 static var _scenes: Dictionary = {}
@@ -40,9 +41,9 @@ static func seen(id: String) -> bool:
 
 static func done(id: String) -> void:
 	GameState.progress[SLOT_KEY] = _slot()
-	var days: Dictionary = GameState.progress.get(WHEN_KEY, {})
-	days[id] = GameState.get_date()
-	GameState.progress[WHEN_KEY] = days
+	var wins: Dictionary = GameState.progress.get(WHEN_KEY, {})
+	wins[id] = ExLeague.all_wins()
+	GameState.progress[WHEN_KEY] = wins
 	GameState.set_flag(SEEN % id)
 
 
@@ -55,9 +56,11 @@ static func is_due(id: String) -> bool:
 	var flags: Variant = scene.get("flag", [])
 	if not (flags if flags is Array else [flags]).all(GameState.has_flag):
 		return false
+	if scene.has("area_wins") and ExLeague.area_wins(ExLeague.area_of(scene["map"])) < int(scene["area_wins"]):
+		return false
 	if scene.has("after"):
 		var before: int = (GameState.progress.get(WHEN_KEY, {}) as Dictionary).get(scene["after"], 0)
-		if not seen(scene["after"]) or GameState.get_date() < before + int(scene.get("apart", 0)):
+		if not seen(scene["after"]) or ExLeague.all_wins() < before + int(scene.get("wins", 0)):
 			return false
 	return scene.has("chain") or GameState.progress.get(SLOT_KEY, "") != _slot()
 

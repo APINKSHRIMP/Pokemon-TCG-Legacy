@@ -1,14 +1,18 @@
 {
  "map": "EX_Hotel_Room",
+ "area": "hub",
  "code": "Room",
  "coin": "",
  "emblems": [],
- "days": 6,
- "crowd": [
+ "waves": [
   0,
+  3,
+  7,
+  11,
   0,
-  0,
-  0
+  3,
+  26,
+  30
  ],
  "npcs": [],
  "opponents": []

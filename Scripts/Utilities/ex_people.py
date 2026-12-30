@@ -8,21 +8,25 @@ the entries in All_NPC_Constant_Data.json (nobody else's are touched) and, where
 
     {"map", "code": "Hub",                     sprites are Ex<code>_NN, coins "<coin> NN"
      "coin": "EX Hub", "emblems": ["ball"],    kinds from numbered_coins_build.emblem
-     "days": 6, "crowd": [8, 10, 9, 5],        how many of `opponents` are out in the morning, afternoon, evening and at night
+     "area": "desert", "waves": [0, 4, 8],     whose wins count here (ExLeague.AREA_OF_MAP), and how many bring out wave 1, 2, 3 ...
      "effects": [...],                         match_effects of everybody here (an opponent's own come on top)
      "npcs": [...], "opponents": [...]}
 
 Every person: name, look (a gold_guest_builder line) or sprite, colour, friendly, at (a marker, [x, y] or a list of markers), move,
-says, and any key a Characters file knows (requires, times, days, when, reactions, lead_in, sitting, loop ...).
+says, and any key a Characters file knows (requires, times, reactions, lead_in, sitting ...). Nothing here goes by days: opponents are out from
+morning to midnight, every day; npcs may keep to some `times` ("M,A").
 A look's colours must exist in the kit (the check says so); "dots": "#ffe27a" puts a pattern on the shirt.
-Npc: type, shop_id. Opponent: deck (its name), cards "4 ex1-44, 2 ex1-29 ...", stars, prizes, music, sleeve, effects, always (true = out
-at all times instead of taking turns), group (each group takes turns by itself; those with `requires` are a group for each flag).
+Npc: type, shop_id. Opponent: deck (its name), stars, prizes, music, sleeve, effects, wave (1 = there from the start), and one of
+  cards  "4 ex1-44, 2 ex1-29 ..."  all 60
+  core   "3 ex5-11+, 2 ex5-20, 2 ex2-88"  the Pokemon and whatever makes the deck special; "+" brings the card's own evolution line along,
+         and deck_filler.py adds Trainers and Energy up to 60 ("sets" on the plan: the only sets those may come from)
 """
 import json
 import re
 import sys
 from pathlib import Path
 
+import deck_filler
 from shared_file import alone
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,9 +35,9 @@ DATA = ROOT / "NPC_and_Opponent_Data"
 CONSTANTS = DATA / "All_NPC_Constant_Data.json"
 SPRITES = ROOT / "Image_Assets/Character_Sprites"
 LISTS = ROOT / "Docs/Chapter_3/People"
-TIMES = "MAEN"
-OURS = {"name", "look", "sprite", "colour", "friendly", "type", "shop_id", "deck", "cards", "stars", "prizes", "music", "coin", "effects", "always", "group", "extra", "cash", "dots"}
-STAFF_ORDER = ("at", "move", "says", "when", "times", "days", "requires")
+OUT = "M,A,E,N"
+OURS = {"name", "look", "sprite", "colour", "friendly", "type", "shop_id", "deck", "cards", "stars", "prizes", "music", "coin", "effects", "wave", "core", "extra", "cash", "dots"}
+STAFF_ORDER = ("at", "move", "says", "times", "requires")
 MUSIC = {1: ["Easy_battle (PMDTD Beach Cave)", "Easy Battle 2 (PMDTD Foggy Forest)", "Laid Back Battle (Pinball Blue Field)"],
          2: ["Fun_battle (Pinball Red Field)", "Jolly_battle (Pinball Hi Score Screen)", "Calm Battle 2 (PMDTD Crystal Cave)", "Medium Battle 6 (PMDTD Cave and Side Path)"],
          3: ["Medium_battle 2 (PMDTD Amp Plains)", "Medium_Battle 3 (PMDX Thunderwave Cave)", "jazzy_battle (PTCG Grass Lightning Club)", "Medium Battle 5 (PMDX Mt Steel)"],
@@ -120,16 +124,17 @@ def put_in(text, section, name, entry):
     return text[:end] + "," + new + text[end:]
 
 
-def take_turns(people, days, crowd):
-    """name -> its `when`: at every time of day the next few of the list are out, so that everybody comes round."""
-    out, at = {p["name"]: {} for p in people}, 0
-    for day in range(1, days + 1):
-        for slot, many in zip(TIMES, crowd):
-            for i in range(min(many, len(people))):
-                out[people[(at + i) % len(people)]["name"]].setdefault(slot, []).append(day)
-            at += many if many < len(people) else 1
-        at += 1
-    return {name: [{"days": ",".join(map(str, d)), "times": slot} for slot, d in slots.items()] for name, slots in out.items()}
+def come_out(row, wave, plan):
+    """Later waves wait until enough people of the area have been beaten."""
+    wins = plan.get("waves", [0])[wave - 1]
+    if not wins:
+        return
+    wait = {"type": "area_wins", "area": plan["area"], "min": wins}
+    also = row.get("requires")
+    if isinstance(also, str):
+        kind, what = also.split(": ")
+        also = {"flag": {"type": "flag_set", "flag": what}, "beaten": {"type": "opponent_defeated", "target": what}, "scene": {"type": "scene", "scene": what}}[kind]
+    row["requires"] = {"type": "all", "conditions": [also, wait]} if also else wait
 
 
 def build(name, check, art):
@@ -146,14 +151,7 @@ def build(name, check, art):
     faults += ["%s twice" % n for n in set(names) if names.count(n) > 1]
     firsts = {n.split()[-1]: n for n in list(known["npcs"]) + list(known["opponents"]) if n not in names and n not in others}
     code, looks, sleeves = plan["code"], 0, 0
-    out = {"map": name, "calendar": {"opens": 1, "authored_through": plan["days"], "loop": {"from": 1, "period": plan["days"]}}, "npcs": {}, "opponents": {}}
-    groups = {}
-    for p in plan.get("opponents", []):
-        if not (p.get("always") or "when" in p or "days" in p or "times" in p):
-            groups.setdefault(p.get("group", p.get("requires", "")), []).append(p)
-    turns = {}
-    for members in groups.values():
-        turns.update(take_turns(members, plan["days"], plan["crowd"]))
+    out = {"map": name, "calendar": {"opens": 1, "authored_through": 1, "loop": {"from": 1, "period": 1}}, "npcs": {}, "opponents": {}}
     all_sleeves = sorted(q.stem for q in (ROOT / "Image_Assets/Sleeves").glob("*.webp"))
     number = 0
     for kind in ("npcs", "opponents"):
@@ -186,7 +184,7 @@ def build(name, check, art):
                              "cash_reward": str(p.get("cash", 100 + 25 * stars + 10 * prizes)), "message_colour": p.get("colour", "grey"), "music": music}
                     if "friendly" in p:
                         entry["friendly_name"] = p["friendly"]
-                    deck = cards_of(p["cards"])
+                    deck = cards_of(p["cards"]) if "cards" in p else deck_filler.fill(library.cards, p["deck"], p["core"], plan.get("sets"))
                     faults += ["%s: %s" % (who, f) for f in library.faults(deck)]
                     owner = next((n for n, o in known["opponents"].items() if o.get("deck") == p["deck"] and n not in names), None)
                     if owner:
@@ -206,8 +204,8 @@ def build(name, check, art):
             if kind == "opponents":
                 if isinstance(row["at"], str):
                     row["at"] = [row["at"]]
-                if who in turns:
-                    row["when"] = turns[who]
+                row.setdefault("times", OUT)
+                come_out(row, p.get("wave", 1), plan)
                 sleeves += 1
                 row["sleeve"] = p.get("sleeve", all_sleeves[(sleeves * 7 + sum(map(ord, code))) % len(all_sleeves)])
                 effects = plan.get("effects", []) + p.get("effects", [])
@@ -216,8 +214,6 @@ def build(name, check, art):
                 for word in ("meet", "repeat", "first_win", "rematch_win", "loss"):
                     if not p["says"].get(word):
                         faults.append("%s says nothing for %s" % (who, word))
-            elif not {"times", "days", "when", "requires"} & set(p):
-                row["loop"] = False
             row.update({k: v for k, v in p.items() if k not in row and k not in OURS and k != "again"})
             out[kind][who] = row
     for f in faults:

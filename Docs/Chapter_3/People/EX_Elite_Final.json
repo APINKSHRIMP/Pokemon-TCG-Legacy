@@ -1,16 +1,10 @@
 {
  "map": "EX_Elite_Final",
+ "area": "hub",
  "code": "EliteFinal",
  "coin": "EX Final",
  "emblems": [
   "cup"
- ],
- "days": 6,
- "crowd": [
-  0,
-  0,
-  0,
-  0
  ],
  "npcs": [
   {
@@ -35,7 +29,6 @@
    "stars": 5,
    "prizes": 6,
    "cash": 300,
-   "always": true,
    "deck": "Everybody Gets A Bow",
    "cards": "4 ex16-59, 2 ex16-31, 3 ex16-9, 2 ex2-96, 3 ex2-79, 3 ex16-8, 1 ex8-9, 1 ex16-24, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 2 ex6-87, 14 ex16-107, 2 ex16-89",
    "music": "Ellie Battle (PMDX Makuhita Dojo)",
@@ -67,7 +60,6 @@
    "stars": 5,
    "prizes": 6,
    "cash": 300,
-   "always": true,
    "deck": "Bring A Towel",
    "cards": "4 ex6-82, 2 ex6-50, 3 ex6-104, 3 ex14-57, 1 ex9-36, 2 ex14-98, 2 ex4-94, 1 ex14-95, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 1 ex16-73, 1 ex16-74, 17 ex16-105",
    "music": "Olly Battle (PTCG Ronalds Theme)",
@@ -97,7 +89,6 @@
    "stars": 5,
    "prizes": 6,
    "cash": 300,
-   "always": true,
    "deck": "Working As Intended",
    "cards": "4 ex5-29, 3 ex5-21, 2 ex8-11, 2 ex5-95, 1 ex16-95, 3 ex6-47, 2 ex11-25, 1 ex8-9, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 1 ex6-87, 4 ex16-88, 4 ex7-94, 8 ex16-107, 2 ex16-89",
    "music": "Alexander Battle (PTCG2 Duel Vs Fortress Leader)",
@@ -127,7 +118,6 @@
    "stars": 5,
    "prizes": 6,
    "cash": 500,
-   "always": true,
    "deck": "Where It All Began",
    "cards": "4 ex6-57, 2 ex6-31, 3 ex6-105, 3 ex13-78, 3 ex9-97, 3 ex6-73, 1 ex6-45, 2 ex6-10, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 9 ex16-104, 7 ex16-106",
    "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",

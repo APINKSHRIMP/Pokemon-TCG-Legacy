@@ -1,16 +1,10 @@
 {
  "map": "EX_Elite_Drake",
+ "area": "hub",
  "code": "EliteDrake",
  "coin": "Elite Drake",
  "emblems": [
   "fish"
- ],
- "days": 6,
- "crowd": [
-  0,
-  0,
-  0,
-  0
  ],
  "npcs": [],
  "opponents": [
@@ -23,7 +17,6 @@
    "stars": 5,
    "prizes": 6,
    "cash": 450,
-   "always": true,
    "deck": "This Big",
    "cards": "4 ex16-66, 4 ex16-2, 4 ex16-68, 2 ex16-40, 4 ex16-94, 1 ex16-25, 1 ex8-9, 4 ex16-80, 3 ex16-83, 2 ex15-79, 2 ex14-73, 3 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 1 ex6-87, 14 ex16-105, 2 ex16-91",
    "music": "Serious Battle (PTCG2 GR Rises to Power)",
