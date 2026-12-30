@@ -68,9 +68,11 @@ def corners_of(tile, a, b):
 
 class Ground:
     """One row of sixteen tiles: the first ground, the second, and every way they meet. Two grounds of nearly one colour can't be
-    told apart by looking, so such a row takes its order from another one (`like`)."""
-    def __init__(self, sheet, row, change=None, like=None):
+    told apart by looking, so such a row takes its order from another one (`like`). `swap`: the first one is laid on the second."""
+    def __init__(self, sheet, row, change=None, like=None, swap=False):
         tiles = [quarter(sheet, (row - 1) * 16 + n) for n in range(1, 17)]
+        if swap:
+            tiles[:2] = tiles[1], tiles[0]
         self.tiles = [recolour(im, change) if change else im for im in tiles]
         a, b = (np.asarray(im.convert("RGB")).reshape(-1, 3).mean(axis=0) for im in self.tiles[:2])
         self.order = like.order if like else [corners_of(im, a, b) for im in self.tiles[2:]]

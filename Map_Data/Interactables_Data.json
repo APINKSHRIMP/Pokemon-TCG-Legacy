@@ -254,12 +254,12 @@
 	"EX_Airfield": {
 		"Hangar_1": "Hangar one. It's full of deckchairs.",
 		"Hangar_2": "Hangar two. There's a plane in there under a very big blanket. It's snoring. That's probably a person.",
+		"Hangar_3": "Hangar three. \"LOST LUGGAGE\". It's stacked to the roof, and most of it is umbrellas.",
 		"Terminal": "The terminal. There's one gate, one desk and one chair, and somebody's asleep in the chair.",
 		"Tower": "The control tower. A voice is coming out of it. \"I can SEE you, Orville. I'm waving. Look up.\"",
-		"Hangar_3": "Hangar three. \"LOST LUGGAGE\". It's stacked to the roof, and most of it is umbrellas.",
-		"Luggage": "A pile of suitcases. The one at the bottom has a label. \"FRAGILE. SORRY.\"",
-		"Fuel": "A big round tank. \"FUEL OR SOUP\". One of the words will have to be crossed out one day.",
-		"Spotters": "Plane spotters' benches. Somebody's scratched the score into one. \"PLANES 2. BIRDS 611.\""
+		"Luggage": "A trolley full of suitcases. The one at the bottom has a label. \"FRAGILE. SORRY.\"",
+		"Fuel": "A tanker. \"FUEL OR SOUP\". One of the words will have to be crossed out one day.",
+		"Spotters": "A plane spotters' bench. Somebody's scratched the score into it. \"PLANES 2. BIRDS 611.\""
 	},
 	"Holon_Mirage_Forest": {
 		"Timetable": "A bench, with a timetable nailed to it. The next train's at 4.15. There's no railway. There's never been a railway.",

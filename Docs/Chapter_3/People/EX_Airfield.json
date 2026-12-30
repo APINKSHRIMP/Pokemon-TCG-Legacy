@@ -60,7 +60,7 @@
    "name": "Toffee Apple Seller Ramona",
    "look": "f 4 red|v-neck green|long skirt blue|light|bonnet|basket 26",
    "colour": "light_red",
-   "at": [600, 586],
+   "at": [620, 720],
    "move": "idle_down",
    "says": {
     "meet": "Toffee apples! They're good for you. The middle is, anyway.",
@@ -265,7 +265,7 @@
    "deck": "Heavy Lifting",
    "core": "4 ex1-49, 3 ex1-37, 2 ex1-1, 4 ex1-58, 2 ex1-8",
    "says": {
-    "meet": "I can lift three tonnes with this. I still can't open a jar of beetroot.",
+    "meet": "I can lift three tonnes with the forklift. I still can't open a jar of beetroot.",
     "repeat": "Have you got strong hands? I've got a jar.",
     "first_win": "You lifted that one right off me.",
     "rematch_win": "I should've used the forklift.",

@@ -96,7 +96,7 @@ def airfield():
     s.shore(shape("land"))
     s.grass(shape("land"))
     s.sand(shape("sand"))
-    belts(s, (240, 0, air.HUB_X - 60, 120), (air.HUB_X + 60, 0, air.W, 860), (76, 240, 140, 690))
+    belts(s, (100, 0, air.HUB_X - 60, 130), (air.HUB_X + 60, 0, air.W, air.COAST - 50), (76, 180, 160, 620))
     s.im.paste(ROAD_EDGE, (0, 0), grown(shape("path"), 1))
     s.im.paste(ROAD, (0, 0), shape("path"))
     s.tarmac(shape("slab"))
@@ -106,7 +106,7 @@ def airfield():
         s.d.line((x, y, x + 6, y), fill=WHITE)
     for (x, y), paint in ((air.RED, RED), (air.BLUE, None)):
         s.icon("plane", x + 83, y + 50, paint=paint)
-    s.icon("home", 694, 220)
+    s.icon("home", 682, 230)
     return s
 
 

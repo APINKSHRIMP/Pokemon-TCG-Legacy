@@ -56,7 +56,7 @@
 			"group": "static_1",
 			"at": [
 				860,
-				676
+				662
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -104,7 +104,7 @@
 			"group": "static_2",
 			"at": [
 				290,
-				566
+				668
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -200,7 +200,7 @@
 			"group": "skittish_1",
 			"at": [
 				1210,
-				680
+				672
 			],
 			"flee": [
 				"left",
@@ -252,8 +252,8 @@
 			"template": "skittish",
 			"group": "skittish_2",
 			"at": [
-				330,
-				790
+				400,
+				670
 			],
 			"flee": [
 				"left",
@@ -306,7 +306,7 @@
 			"group": "bird_flock_1",
 			"at": [
 				620,
-				790
+				668
 			],
 			"tables": {
 				"Morning": {

@@ -6,10 +6,10 @@ const RUNWAY_TO := -260.0
 const LANDS_AT := 440.0
 const ROLLS_FROM := 1040.0
 ## The plane's corner that puts its wheels on the middle of the runway.
-const RUNWAY_Y := 662.0
+const RUNWAY_Y := 532.0
 const OVERHEAD_GAP := Vector2(50.0, 130.0)
 const OVERHEAD_TIME := 7.0
-const OVERHEAD_Y := Vector2(300.0, 860.0)
+const OVERHEAD_Y := Vector2(300.0, 740.0)
 
 var planes := {}
 

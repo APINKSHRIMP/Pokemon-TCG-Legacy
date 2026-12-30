@@ -3,7 +3,7 @@ extends Cutscene
 ## The player gets on one of the League's planes and it takes off. Then `next` happens.
 
 ## The middle of the runway, and how much smaller than usual to get all of it in.
-const VIEW := Vector2(752.0, 690.0)
+const VIEW := Vector2(752.0, 560.0)
 const VIEW_ZOOM := 0.66
 
 
