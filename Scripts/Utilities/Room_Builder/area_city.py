@@ -98,22 +98,9 @@ def lay_ground(t):
     t.busy |= way | t.sand
     t.grass = ~way & ~t.water & ~t.sand & ~shift(t.water, 0, -8)
     for y, n in ((NORTH, 33), (MIDDLE, 34), (SOUTH, 33)):
-        bridge(t, n, (CANAL[0] + CANAL[2]) // 2, y)
+        t.bridge("744_city_canal", n, (CANAL[0] + CANAL[2]) // 2, y)
     t.jetty((JETTY, JETTY_END), [(x, y) for x, y in ((880, 796), (928, 796), (856, 820), (952, 820), (856, 868), (952, 868))])
     t.phone = {"way": way, "water": t.water, "sand": t.sand, "decks": t.decks}
-
-
-def bridge(t, n, x, y):
-    """People go over it from left to right, behind its near railing."""
-    im = quarter("744_city_canal", n)
-    wide, tall = im.size
-    x0, y0, rail = x - wide // 2, y - tall // 2, tall - 17
-    t.ground.alpha_composite(im, (x0, y0))
-    t.over.alpha_composite(im.crop((0, rail, wide, tall)), (x0, y0 + rail))
-    t.solid(x0, y0, wide, 13)
-    t.solid(x0, y0 + tall - 8, wide, 8)
-    t.open.append((x0 - 6, y0 + 13, x0 + wide + 6, y0 + tall - 8))
-    t.take(x0 - 4, y0 - 4, x0 + wide + 4, y0 + tall + 4)
 
 
 # -- what stands -----------------------------------------------------------------------------------------

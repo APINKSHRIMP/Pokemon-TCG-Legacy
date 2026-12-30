@@ -3,13 +3,13 @@ extends BaseMapScene
 func get_scene_path() -> String: return "res://Scenes/Map_Scenes/Holon_Village.tscn"
 func get_map_data_name() -> String: return "Holon_Village"
 func get_bgm_path() -> String: return SoundManagerScript.BGM_HOLON_VILLAGE
-func get_default_spawn() -> Vector2: return Vector2(204, 70)
+func get_default_spawn() -> Vector2: return Vector2(208, 70)
 func uses_time_of_day() -> bool: return true
 func camera_stays_on_map() -> bool: return true
 
 
 ## The tower's hum: rings that go out from its top and fade.
-const HUM_AT := Vector2(696, 430)
+const HUM_AT := Vector2(688, 436)
 const HUM_COLOUR := Color(1.0, 0.92, 0.5)
 const HUM_RINGS := 3
 const HUM_TIME := 4.8

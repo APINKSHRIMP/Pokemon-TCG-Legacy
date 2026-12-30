@@ -31,12 +31,12 @@ def clay(im):
     return recolour(im, lambda c: (206, 108, 84) if c[0] > c[1] + 80 and c[0] > c[2] + 60 else (min(255, c[0] * 1.02), c[1] * 0.97, c[2] * 0.89) if min(c) > 120 else c)
 
 
-def pink_window(w=46, h=30):
-    """What's outside: a pink meadow, a turquoise tree, and a sky doing its best."""
+def meadow_window(w=46, h=30):
+    """What's outside: a meadow, a tree, and a sky doing its best."""
     im = Image.new("RGBA", (w, h), (188, 226, 244, 255))
     d = ImageDraw.Draw(im)
-    d.rectangle((0, h * 0.6, w, h), fill=(240, 184, 204, 255))
-    d.ellipse((w * 0.56, h * 0.26, w * 0.88, h * 0.74), fill=(92, 192, 188, 255), outline=(36, 116, 130, 255))
+    d.rectangle((0, h * 0.6, w, h), fill=(150, 200, 110, 255))
+    d.ellipse((w * 0.56, h * 0.26, w * 0.88, h * 0.74), fill=(110, 156, 70, 255), outline=(54, 84, 48, 255))
     d.ellipse((w * 0.14, h * 0.4, w * 0.36, h * 0.7), fill=(248, 214, 116, 255), outline=(190, 138, 50, 255))
     d.rectangle((0, 0, w - 1, h - 1), outline=INK)
     d.rectangle((1, 1, w - 2, h - 2), outline=(255, 248, 232, 255))
@@ -123,8 +123,8 @@ def guest_house():
     r.stand(drawn(HOME, 3, 24), 68, 84, depth=14)
     r.stand(drawn(BEDS, 6, 54), r.w - 40, r.wall + 34, depth=22)
     r.stand(drawn(BEDS, 5, 38), r.w - 96, r.wall + 20, depth=15)
-    r.hang(pink_window(), 160, 24)
-    r.hang(pink_window(), 262, 24)
+    r.hang(meadow_window(), 160, 24)
+    r.hang(meadow_window(), 262, 24)
     r.stand(drawn(STOVE, 4, 36), mid + 6, r.wall + 26, depth=16)
     r.light(mid + 6, r.wall + 10, 1.8, 0.55)
     r.stand(drawn(CARDS, 12, 66), r.w - 64, 196, depth=28)
@@ -159,8 +159,8 @@ def card_shop():
     r.stand(drawn(CARDS, 5, 30), mid - 17, 84, depth=14)
     r.stand(drawn(CARDS, 5, 30), mid + 17, 84, depth=14)
     r.hang(metal_sign(28), mid, 16)
-    r.hang(pink_window(40, 28), 24, 26)
-    r.hang(pink_window(40, 28), r.w - 24, 26)
+    r.hang(meadow_window(40, 28), 24, 26)
+    r.hang(meadow_window(40, 28), r.w - 24, 26)
     r.stand(drawn(CARDS, 11, 56), 62, 214, depth=28, tall=False)
     r.stand(drawn(CARDS, 11, 56), r.w - 62, 214, depth=28, tall=False)
     for x in (22, 102, r.w - 102, r.w - 22):

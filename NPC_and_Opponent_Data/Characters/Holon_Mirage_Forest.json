@@ -10,7 +10,10 @@
   },
   "npcs": {
     "MR.DEBUG": {
-      "at": [60, 1756],
+      "at": [
+        0,
+        0
+      ],
       "move": "idle_down",
       "says": {
         "meet": "I AM MR.DEBUG",
@@ -151,7 +154,7 @@
       "at": "g3",
       "move": "idle_down",
       "says": {
-        "meet": "I know the way out. It's by the pink grass. Nobody's asked me.",
+        "meet": "I know the way out. It's by the grass that hums. Nobody's asked me.",
         "repeat": "They still haven't asked me. I'm having a biscuit."
       },
       "times": "M,A,E"
@@ -505,8 +508,8 @@
       "says": {
         "meet": "You've caught me at a good moment. I'm nearly there! I've been nearly there since Tuesday.\nA quick game? You can walk with me afterwards. It's ten minutes. It's always ten minutes.",
         "repeat": "Ten minutes, I should think. Shall we have a game first?",
-        "first_win": "Well, that's that. I'd better get on. It's...\nIs that grass PINK?\nIt's been behind the tent. It's been behind the tent since TUESDAY.",
-        "rematch_win": "I could've gone home. I went as far as the pink, and I came back for my mug.",
+        "first_win": "Well, that's that. I'd better get on. It's...\nIs that grass HUMMING?\nIt's been behind the tent. It's been behind the tent since TUESDAY.",
+        "rematch_win": "I could've gone home. I went as far as the hum, and I came back for my mug.",
         "loss": "There! And I'm nearly there, as well! It's my day!"
       },
       "times": "M,A,E,N",

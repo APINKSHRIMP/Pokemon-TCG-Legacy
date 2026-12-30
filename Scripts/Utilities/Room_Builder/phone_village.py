@@ -11,7 +11,7 @@ import phone_space  # noqa: F401  (adds the dish and the eye to the icons)
 from phone_maps import BLUE, DRAWN, FOLDER, GOLD, GREEN, NAVY, ORANGE, PURPLE, RED, SLATE, Image, Sheet, grown
 
 SCALE = 0.24                    # of the sheet; it is saved at twice its size
-PINK, HILL, CLIFF = (222, 186, 198), (232, 204, 214), (126, 96, 168)
+CLIFF, COURT, ROOF = (150, 110, 84), (150, 196, 214), (92, 140, 170)
 CANAL, STONE, STONE_RIM = (112, 200, 240), (250, 238, 214), (180, 120, 132)
 AQUA, AQUA_DARK = (92, 188, 184), (36, 116, 128)
 SAGE, SILVER, SPIKES, SPIKE_LIGHT, WOOD = (184, 206, 148), (174, 204, 214), (150, 116, 206), (206, 182, 240), (206, 154, 100)
@@ -115,24 +115,25 @@ def village():
     t = real.village()
     p = t.phone
     s = Sheet("Holon_Village", round(real.W * SCALE), round(real.H * SCALE), SCALE)
-    s.im.paste(PINK, (0, 0, s.w, s.h))
-    s.im.paste(HILL, (0, 0), flat(s, p["high"]))
+    s.grass(Image.new("L", (s.w, s.h), 255))
     s.im.paste(CLIFF, (0, 0), flat(s, p["face"]))
-    trees(s, t, AQUA, AQUA_DARK)
+    s.forest(flat(s, t.forest))
     outlined(s, flat(s, p["way"]), STONE, STONE_RIM)
     outlined(s, flat(s, p["water"]), CANAL, NAVY)
     for x0, y0, x1, y1 in t.open[1:]:
-        s.d.rectangle(s.at(x0, y0) + s.at(x1, y1), fill=STONE)
-    x, y, a, b = real.CIRCLE
-    s.d.ellipse(s.at(x - a, y - b) + s.at(x + a, y + b), fill=STONE, outline=RED, width=2)
+        s.d.rectangle(s.at(x0, y0) + s.at(x1, y1), fill=WOOD, outline=NAVY)
+    s.d.rectangle(s.at(*real.COURT[:2]) + s.at(*real.COURT[2:]), fill=COURT, outline=STONE_RIM)
+    for row in (real.NORTH_ROW, real.FARM_ROW, real.EAST_ROW, real.SOUTH_ROW):
+        for x, _ in row:
+            s.house(x, real.BASES[row][0], ROOF)
     s.icon("transmitter", real.CX, real.CY - 20)
-    s.icon("flask", real.LAB_AT[0], real.LAB_AT[1] - 60, "Holon_Lab")
+    s.icon("flask", real.LAB_AT[0], real.LAB_AT[1] - 40, "Holon_Lab")
     s.icon("eye", real.OBSERVATORY[0], real.OBSERVATORY[1] - 60)
-    s.icon("bed", real.GUEST[0], real.GUEST[1] - 50, "Holon_Guest_House")
-    s.icon("cards", real.SHOP[0], real.SHOP[1] - 50, "Holon_Card_Shop")
-    s.icon("delta", x, y)
+    s.icon("bed", real.GUEST[0], real.GUEST[1] - 40, "Holon_Guest_House")
+    s.icon("cards", real.SHOP[0], real.SHOP[1] - 40, "Holon_Card_Shop")
+    s.icon("delta", *real.CIRCLE)
     s.icon("apple", 1140, 710)
-    s.icon("dish", 1272, 1000, paint=SLATE)
+    s.icon("dish", 1272, 990, paint=SLATE)
     return s
 
 

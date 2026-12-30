@@ -4,7 +4,6 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import town_kit
-from area_village import glass, keep_clear, marks, run_on
 from city_kit import City, picture_of, shift
 from drawn import quarter
 from room_kit import T
@@ -18,6 +17,35 @@ LAMP = {"city": 1, "harbour": 2, "camp": 3, "paper": 4, "modern": 5}
 BENCH = {"front": 1, "back": 2, "right": 3, "left": 4, "stone": 5, "stone_back": 6, "stone_right": 7, "stone_left": 8}
 
 
+def glass(im, colour=(255, 236, 168, 255)):
+    """The warm panes of a drawn lamp."""
+    px = np.asarray(im).astype(int)
+    out = np.zeros(px.shape, dtype=np.uint8)
+    out[(px[:, :, 3] > 200) & (px[:, :, 0] > 220) & (px[:, :, 1] > 180) & (px[:, :, 0] > px[:, :, 2] + 18)] = colour
+    return Image.fromarray(out)
+
+
+def run_on(t, way):
+    """A street that leaves the map has no kerb across its end."""
+    px = np.array(t.ground)
+    for edge, inside in (((slice(0, 3)), slice(32, 35)), (slice(t.h - 3, t.h), slice(t.h - 35, t.h - 32))):
+        part = way[edge]
+        px[edge][part] = px[inside][part]
+    t.ground = Image.fromarray(px)
+
+
+def keep_clear(t, spots):
+    """No tree in front of anybody."""
+    for x, y in spots:
+        t.take(x - 16, y - 20, x + 16, y + 70)
+
+
+def marks(t, *places):
+    for group in places:
+        for name, at in group.items():
+            t.marker(name, *at)
+
+
 def corners_of(tile, a, b):
     """Which corners of a tile (top left, top right, bottom left, bottom right) are of the second ground."""
     px = np.asarray(tile.convert("RGB")).astype(int)
@@ -29,12 +57,14 @@ def corners_of(tile, a, b):
 
 
 class Ground:
-    """One row of sixteen tiles: the first ground, the second, and every way they meet."""
-    def __init__(self, sheet, row, change=None):
+    """One row of sixteen tiles: the first ground, the second, and every way they meet. Two grounds of nearly one colour can't be
+    told apart by looking, so such a row takes its order from another one (`like`)."""
+    def __init__(self, sheet, row, change=None, like=None):
         tiles = [quarter(sheet, (row - 1) * 16 + n) for n in range(1, 17)]
         self.tiles = [recolour(im, change) if change else im for im in tiles]
         a, b = (np.asarray(im.convert("RGB")).reshape(-1, 3).mean(axis=0) for im in self.tiles[:2])
-        self.by_corner = {corners_of(im, a, b): im for im in self.tiles[2:]}
+        self.order = like.order if like else [corners_of(im, a, b) for im in self.tiles[2:]]
+        self.by_corner = dict(zip(self.order, self.tiles[2:]))
         self.colours = a, b
 
     def second(self, tile):
@@ -180,6 +210,34 @@ class Kit(City):
                 self.ground.paste(tile, (c * T, r * T))
                 lies[r * T:r * T + T, c * T:c * T + T] = part
         return lies
+
+    def lay_shore(self, by_grass, by_stone, water, stone):
+        """Water that has grass on some sides and paving on others: each edge gets the row that belongs to it."""
+        big, hard = np.pad(water, T, mode="edge"), np.pad(stone, T, mode="edge")
+        lies = np.zeros((self.h, self.w), dtype=bool)
+        for y in range(0, self.h, T):
+            for x in range(0, self.w, T):
+                at = [(y + v + T, x + u + T) for v in (0, T) for u in (0, T)]
+                key = tuple(bool(big[k]) for k in at)
+                if not any(key):
+                    continue
+                row = by_stone if any(hard[k] and not big[k] for k in at) else by_grass
+                tile = row.tiles[1] if all(key) else row.by_corner[key]
+                self.ground.paste(tile, (x, y))
+                lies[y:y + T, x:x + T] = True if all(key) else row.second(tile)
+        return lies
+
+    def bridge(self, sheet, n, x, y):
+        """People go over it from left to right, behind its near railing."""
+        im = quarter(sheet, n)
+        wide, tall = im.size
+        x0, y0, rail = x - wide // 2, y - tall // 2, tall - 17
+        self.ground.alpha_composite(im, (x0, y0))
+        self.over.alpha_composite(im.crop((0, rail, wide, tall)), (x0, y0 + rail))
+        self.solid(x0, y0, wide, 13)
+        self.solid(x0, y0 + tall - 8, wide, 8)
+        self.open.append((x0 - 6, y0 + 13, x0 + wide + 6, y0 + tall - 8))
+        self.take(x0 - 4, y0 - 4, x0 + wide + 4, y0 + tall + 4)
 
     def jetty(self, boxes, posts=()):
         """Planks on legs over the water: across the way you walk, posts along both sides."""

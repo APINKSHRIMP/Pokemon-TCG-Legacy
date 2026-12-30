@@ -136,18 +136,18 @@ const NEARLY_ONE := [
 	[ALGERNON, "Then it was dark, so I put the tent up. Then it was Wednesday. It's been ten minutes the whole time."],
 ]
 const NEARLY_TWO := [
-	["", "Just down the path, the grass is pink. There's a road. Somebody's got a radio on."],
+	["", "Just down the path, the grass is humming. There's a road. Somebody's got a radio on."],
 	[ALGERNON, "What are you looking at? Is there something behind me? Don't say. I've got a stiff neck. I'll see it when I see it."],
 	[ALGERNON, "It's the best bit, you know, being nearly there. When you ARE there, somebody asks you to carry something upstairs."],
 	[ALGERNON, "Have a game with me when you're ready. If you win, you can go on ahead and tell them to put the kettle on."],
 ]
 
 const EDGE_ONE := [
-	["", "The trees stop. The grass is pink. There's a road, and it goes to Holon."],
+	["", "The trees stop. The grass is humming. There's a road, and it goes to Holon."],
 	[ALGERNON, "Well, there it is. It was forty steps. I went back and counted them."],
 	[BLANCHE, "And here's the way out, EXACTLY where I said it was!"],
 	[PERRY, "You said that it was behind the curtains."],
-	[BIRDIE, "I said that it was by the pink grass."],
+	[BIRDIE, "I said that it was by the grass that hums."],
 	[BLANCHE, "Did you? You've got to speak UP, Birdie."],
 	["", "Birdie has a biscuit."],
 ]

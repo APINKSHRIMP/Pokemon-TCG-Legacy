@@ -55,8 +55,8 @@
 			"template": "static",
 			"group": "static_1",
 			"at": [
-				1250,
-				300
+				1280,
+				340
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -159,8 +159,8 @@
 			"template": "static",
 			"group": "static_3",
 			"at": [
-				250,
-				430
+				200,
+				440
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -211,7 +211,7 @@
 			"template": "static",
 			"group": "static_4",
 			"at": [
-				400,
+				420,
 				1104
 			],
 			"pattern": "idle_random",
@@ -263,8 +263,8 @@
 			"template": "static",
 			"group": "static_5",
 			"at": [
-				60,
-				424
+				280,
+				750
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -367,8 +367,8 @@
 			"template": "static",
 			"group": "static_7",
 			"at": [
-				1190,
-				430
+				1140,
+				420
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -473,7 +473,7 @@
 			"group": "skittish_2",
 			"at": [
 				330,
-				430
+				790
 			],
 			"flee": [
 				"left",
@@ -526,7 +526,7 @@
 			"group": "skittish_3",
 			"at": [
 				60,
-				1100
+				1130
 			],
 			"flee": [
 				"left",

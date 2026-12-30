@@ -40,7 +40,7 @@ const STROLL := 95.0
 const HURRY := 150.0
 
 const HELLO_ONE := [
-	[TANSY, "Welcome to Holon! The grass is pink, the trees are blue, and the milk's a bit... Water."],
+	[TANSY, "Welcome to Holon! The grass hums, the apples are blue, and the milk's a bit... Water."],
 	[TANSY, "Did you bring any cards of your own? You didn't? Oh, good. The last one's still a metal Squirtle. He's opening tins."],
 ]
 const HELLO_TWO := [
