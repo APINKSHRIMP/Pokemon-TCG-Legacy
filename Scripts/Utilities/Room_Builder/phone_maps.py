@@ -426,6 +426,7 @@ def city():
     s = Sheet("Port_Silver", 512, 349, 512 / real.W)
     town = real.Port("Port_Silver", real.W // 16, real.H // 16)
     real.shapes(town)
+    real.buildings(town)
     town.where["land"][real.PROMENADE:real.LOWER[1], real.LOWER[0]:real.LOWER[2]] = True
 
     def shape(*names):
@@ -433,7 +434,6 @@ def city():
         return Image.fromarray(whole.astype("uint8") * 255).resize((s.w, s.h), Image.BOX).point(lambda v: 255 * (v > 100))
     s.shore(shape("land"))
     s.im.paste((150, 156, 168), (0, 0), shape("land"))
-    s.im.paste((128, 134, 148), (0, 0), Image.fromarray(town.yards.astype("uint8") * 255).resize((s.w, s.h), Image.BOX))
     s.im.paste((112, 118, 132), (0, 0), shape("stone"))
     s.grass(shape("green"))
     s.paving(shape("slab"))
@@ -457,15 +457,11 @@ def city():
             s.d.ellipse((u - 4, v - 4, u + 4, v + 4), fill=pink, outline=NAVY)
     s.icon("jets", *real.FOUNTAIN)
     greys = (SLATE, (120, 132, 156), (96, 104, 124))
-    for n, (first, last, base, tall) in enumerate(((70, 1620, 280, 210), (1930, 3480, 280, 210), (240, 560, 530, 170), (740, 1130, 530, 170), (1230, 1620, 700, 130),
-                                                   (1930, 2420, 690, 150), (2560, 3480, 545, 170), (70, 440, 1350, 190), (70, 440, 1610, 190), (3110, 3460, 1350, 190))):
-        for k, x in enumerate(range(first, last, 116)):
-            s.block(x, base, 84, tall - 34 * ((k + n) % 3), greys[(k * 2 + n) % 3])
-    s.block(real.TOWER[0], real.TOWER[1], 130, 330)
-    for x in (2412, 2782):
-        s.block(x, 1446, 84, 250, greys[1])
-    for x, base in ((378, 880), (626, 880), (2366, 880), (704, 1250), (928, 1250), (1164, 1250), (1428, 1250), (1536, 1250), (948, 1478), (1192, 1478), (1438, 1478), (1544, 1478)):
-        s.block(x, base, 84, 110, greys[(x // 10) % 3])
+    size = {(cx, base): im.size for im, cx, base, _, _ in town.fronts}
+    for n, (_, x, base) in enumerate(sorted(town.placed, key=lambda k: k[2])):
+        wide, tall = size[x, base]
+        if (x, base) != real.FLATS:
+            s.block(x, base - 6, wide - 22, tall * 0.8, NAVY if (x, base) == real.TOWER else greys[n % 3])
     # the small shops, each with the colour of its own roof
     for x, base, roof in ((254, 880, (136, 132, 164)), (750, 880, RED), (1222, 880, (120, 88, 184)), (2234, 880, RED), (1040, 1250, (96, 108, 156)), (1304, 1250, (96, 108, 156)),
                           (1070, 1478, ORANGE), (1312, 1478, ORANGE), (2782, 1470, ORANGE), (788, 526, (96, 108, 156)), (1240, 1790, (96, 128, 172))):
@@ -474,7 +470,7 @@ def city():
     s.d.rectangle(s.at(*real.SITE), fill=(140, 122, 108), outline=NAVY)
     for x in (212, 420):
         s.d.rectangle(s.at(x - 52, 1710, x + 52, 1786), fill=(88, 131, 176), outline=NAVY)
-    for x in (48, 130, 664, 780):
+    for x in (48, 130, 780):
         s.d.ellipse(s.at(x - 40, 1700, x + 40, 1786), fill=(228, 226, 224), outline=NAVY)
     for x in (1080, 1330):
         for i, c in enumerate((TEAL, RED, ORANGE)):
@@ -492,7 +488,6 @@ def city():
     s.icon("note", 2010, 1180)
     s.icon("leaf", 2212, 1180)
     s.icon("crane", 230, 1960)
-    s.icon("crane", 560, 1960)
     s.icon("crane", 880, 1960)
     s.icon("crane", 3300, 1510)
     s.icon("anchor", real.HARBOUR_OFFICE, 1760)
