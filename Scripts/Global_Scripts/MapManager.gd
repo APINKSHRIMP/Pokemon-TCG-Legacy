@@ -2967,7 +2967,7 @@ func _ask_to_sleep(do_sleep: Callable) -> void:
 	var names := PokemonHome.names_text(homeless)
 	var has := "has" if homeless.size() == 1 else "have"
 	var they := "it" if homeless.size() == 1 else "they"
-	show_interactable_confirm(("%s %s no bed in my room, so %s'll leave while I sleep.
+	show_interactable_confirm(("%s %s no bed in your room, so %s'll leave while you sleep.
 %s")
 			% [names, has, they, prompt], func():
 		var follower_left := GameState.get_follower() in homeless
