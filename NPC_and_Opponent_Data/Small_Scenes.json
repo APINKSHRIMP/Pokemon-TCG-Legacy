@@ -5263,5 +5263,1002 @@
     "You received a Ponyta!"
    ]
   ]
+ },
+ {
+  "id": "the_lift",
+  "title": "The hotel — waiting for the lift",
+  "map": "Port_Silver_Hotel",
+  "at": [
+   96,
+   142
+  ],
+  "days": "10-60",
+  "times": "M,A",
+  "region": "silver",
+  "cast": {
+   "Lift Guest": [
+    "NPC237",
+    52,
+    108,
+    "up",
+    "lilac"
+   ],
+   "Lift Guest's Husband": [
+    "NPC111",
+    92,
+    120,
+    "left",
+    "lime"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Lift Guest",
+    "It isn't coming."
+   ],
+   [
+    "say",
+    "Lift Guest's Husband",
+    "Did you press the button?"
+   ],
+   [
+    "say",
+    "Lift Guest",
+    "I pressed all of them."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Lift Guest's Husband",
+    "Where are we trying to go?"
+   ],
+   [
+    "say",
+    "Lift Guest",
+    "The lobby."
+   ],
+   [
+    "wait",
+    0.9
+   ],
+   [
+    "face",
+    "Lift Guest",
+    "down"
+   ],
+   [
+    "face",
+    "Lift Guest's Husband",
+    "player"
+   ],
+   [
+    "say",
+    "Lift Guest's Husband",
+    "We're very pleased with how quick it was."
+   ]
+  ]
+ },
+ {
+  "id": "melon",
+  "title": "The food hall — how to choose a melon",
+  "map": "Port_Silver_Food_Hall",
+  "at": [
+   215,
+   208
+  ],
+  "days": "2-60",
+  "times": "M,A",
+  "player": 1,
+  "region": "silver",
+  "cast": {
+   "Olly": [
+    196,
+    204,
+    "up"
+   ],
+   "Ellie": [
+    236,
+    206,
+    "left"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Olly",
+    "You have to knock on it. That's how you know if it's a good one."
+   ],
+   [
+    "hop",
+    "Olly"
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "say",
+    "Ellie",
+    "What are you listening for?"
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "face",
+    "Olly",
+    "Ellie"
+   ],
+   [
+    "say",
+    "Olly",
+    "I don't know. Nobody's ever answered."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Ellie",
+    "player"
+   ],
+   [
+    "say",
+    "Ellie",
+    "It's a cabbage, by the way. I'm going to let him have it."
+   ]
+  ]
+ },
+ {
+  "id": "umbrella",
+  "title": "The town hall — lost and found",
+  "map": "Port_Silver_Town_Hall",
+  "at": [
+   215,
+   160
+  ],
+  "days": "2-60",
+  "times": "M,A",
+  "region": "silver",
+  "cast": {
+   "Wet Gentleman": [
+    "NPC161",
+    248,
+    150,
+    "right",
+    "lilac"
+   ],
+   "Lost Property Helper": [
+    "NPCReceptionist",
+    290,
+    150,
+    "left",
+    "yellow"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Wet Gentleman",
+    "I've lost an umbrella. Black. Curly handle. Answers to nothing."
+   ],
+   [
+    "say",
+    "Lost Property Helper",
+    "We've got forty-one of those."
+   ],
+   [
+    "say",
+    "Wet Gentleman",
+    "It'll be the wet one."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Lost Property Helper",
+    "It hasn't rained since Sunday."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Wet Gentleman",
+    "Then how did I get like this?"
+   ],
+   [
+    "face",
+    "Lost Property Helper",
+    "player"
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Lost Property Helper",
+    "The fountain's lost him twice this week."
+   ]
+  ]
+ },
+ {
+  "id": "room_six",
+  "title": "The hotel — the key to room six",
+  "map": "EX_Hotel",
+  "at": [
+   240,
+   196
+  ],
+  "times": "M,A",
+  "region": "ex",
+  "cast": {
+   "Guest With A Key": [
+    "NPC292",
+    212,
+    184,
+    "right",
+    "light_blue"
+   ],
+   "Night Porter": [
+    "NPC38",
+    268,
+    184,
+    "left",
+    "grey"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Guest With A Key",
+    "My key doesn't fit. Room six. I've been trying it all morning."
+   ],
+   [
+    "say",
+    "Night Porter",
+    "May I?"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Night Porter",
+    "You're holding it upside down, sir."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "emote",
+    "Guest With A Key",
+    "!"
+   ],
+   [
+    "say",
+    "Guest With A Key",
+    "It's a NINE!"
+   ],
+   [
+    "say",
+    "",
+    "Room nine's mine."
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "face",
+    "Guest With A Key",
+    "player"
+   ],
+   [
+    "say",
+    "Guest With A Key",
+    "Then thank you for the biscuits."
+   ]
+  ]
+ },
+ {
+  "id": "waving_arm",
+  "title": "The space centre — it can lift a car",
+  "map": "EX_Space_Centre",
+  "at": [
+   272,
+   338
+  ],
+  "times": "M,A",
+  "region": "ex",
+  "cast": {
+   "Arm Engineer": [
+    "NPC152",
+    222,
+    318,
+    "left",
+    "lime"
+   ],
+   "Arm Admirer": [
+    "NPC95",
+    252,
+    322,
+    "left",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Arm Engineer",
+    "That arm can lift a car. It can thread a needle. Four years, that took us."
+   ],
+   [
+    "say",
+    "Arm Admirer",
+    "What's it doing now?"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Arm Engineer",
+    "Waving."
+   ],
+   [
+    "say",
+    "Arm Admirer",
+    "At who?"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Arm Engineer",
+    "player"
+   ],
+   [
+    "say",
+    "Arm Engineer",
+    "It started when you came in. Would you mind waving back? It gets like this."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "hop",
+    "player"
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Arm Engineer",
+    "There. Now it'll work till five."
+   ]
+  ]
+ },
+ {
+  "id": "mild",
+  "title": "The restaurant — the mild one",
+  "map": "EX_City_Restaurant",
+  "at": [
+   224,
+   232
+  ],
+  "times": "A,E",
+  "region": "ex",
+  "cast": {
+   "Hungry Guest": [
+    "NPC259",
+    204,
+    216,
+    "right",
+    "orange"
+   ],
+   "Sauce Waiter": [
+    "NPC296",
+    246,
+    216,
+    "left",
+    "grey"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Hungry Guest",
+    "Is it hot?"
+   ],
+   [
+    "say",
+    "Sauce Waiter",
+    "This is the mild one."
+   ],
+   [
+    "say",
+    "Hungry Guest",
+    "I'll have it, then."
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "hop",
+    "Hungry Guest"
+   ],
+   [
+    "hop",
+    "Hungry Guest"
+   ],
+   [
+    "hop",
+    "Hungry Guest"
+   ],
+   [
+    "say",
+    "Hungry Guest",
+    "WATER! WATER!"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Sauce Waiter",
+    "That was the water, sir."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Sauce Waiter",
+    "player"
+   ],
+   [
+    "say",
+    "Sauce Waiter",
+    "We put a slice of something in it. People seem to notice."
+   ]
+  ]
+ },
+ {
+  "id": "in_sleeves",
+  "title": "The card shop — everything's in sleeves",
+  "map": "EX_Card_Shop",
+  "at": [
+   208,
+   190
+  ],
+  "times": "M,A,E",
+  "region": "ex",
+  "cast": {
+   "Careful Collector": [
+    "NPC187",
+    178,
+    192,
+    "right",
+    "dark_green"
+   ],
+   "Careful Collector's Sister": [
+    "NPC214",
+    218,
+    192,
+    "left",
+    "light_red"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Careful Collector",
+    "Eighty sleeves, please. No. A hundred."
+   ],
+   [
+    "say",
+    "Careful Collector's Sister",
+    "You've only got sixty cards."
+   ],
+   [
+    "say",
+    "Careful Collector",
+    "There's my ticket. And my other ticket. And my sandwich."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Careful Collector's Sister",
+    "You put your sandwich in a sleeve."
+   ],
+   [
+    "say",
+    "Careful Collector",
+    "It was a very good sandwich."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Careful Collector's Sister",
+    "player"
+   ],
+   [
+    "say",
+    "Careful Collector's Sister",
+    "It was. It's in the binder now. Page one."
+   ]
+  ]
+ },
+ {
+  "id": "sitting_clap",
+  "title": "The theatre — practising the clapping",
+  "map": "EX_City_Theatre",
+  "at": [
+   256,
+   306
+  ],
+  "times": "M,A",
+  "region": "ex",
+  "cast": {
+   "Clapping Man": [
+    "NPC265",
+    300,
+    338,
+    "up",
+    "yellow"
+   ],
+   "Clapping Man's Wife": [
+    "NPC121",
+    330,
+    338,
+    "left",
+    "light_pink"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Clapping Man",
+    "I'm practising. For tonight. Listen."
+   ],
+   [
+    "sfx",
+    "Applause_Short"
+   ],
+   [
+    "wait",
+    1.2
+   ],
+   [
+    "say",
+    "Clapping Man's Wife",
+    "That was a standing one."
+   ],
+   [
+    "say",
+    "Clapping Man",
+    "I AM standing."
+   ],
+   [
+    "say",
+    "Clapping Man's Wife",
+    "You've got to do the sitting one first. Or there's nowhere to go."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "face",
+    "Clapping Man",
+    "player"
+   ],
+   [
+    "say",
+    "Clapping Man",
+    "Eleven years we've been coming. I've never once known when it's finished."
+   ]
+  ]
+ },
+ {
+  "id": "paid_for_dark",
+  "title": "The mine — it's very dark",
+  "map": "Goldridge_Mine",
+  "at": [
+   284,
+   606
+  ],
+  "days": "2-60",
+  "times": "M,A",
+  "region": "gold",
+  "cast": {
+   "Mine Visitor": [
+    "NPC78",
+    256,
+    556,
+    "right",
+    "orange"
+   ],
+   "Mine Guide": [
+    "NPC38",
+    296,
+    556,
+    "left",
+    "yellow"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Mine Visitor",
+    "It's DARK! It's so dark! I can't see a thing!"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Mine Guide",
+    "You can open your eyes, sir."
+   ],
+   [
+    "say",
+    "Mine Visitor",
+    "Is it less dark then?"
+   ],
+   [
+    "say",
+    "Mine Guide",
+    "There's lamps. There's quite a lot of lamps."
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "say",
+    "Mine Visitor",
+    "I'll keep them shut, thank you. I paid for dark."
+   ],
+   [
+    "face",
+    "Mine Guide",
+    "player"
+   ],
+   [
+    "say",
+    "Mine Guide",
+    "Best customer we've had. Tips every time I say \"mind the hole\". There's no hole."
+   ]
+  ]
+ },
+ {
+  "id": "who_watches",
+  "title": "The aquarium — who's watching who",
+  "map": "Goldridge_Aquarium_Tunnel",
+  "at": [
+   400,
+   222
+  ],
+  "days": "8-60",
+  "times": "M,A",
+  "region": "gold",
+  "cast": {
+   "Small Fish Fan": [
+    "Preschooler_M",
+    384,
+    200,
+    "up",
+    "yellow"
+   ],
+   "Small Fish Fan's Gran": [
+    "NPC158",
+    416,
+    202,
+    "up",
+    "lilac"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Small Fish Fan",
+    "Gran. They're all looking at us."
+   ],
+   [
+    "say",
+    "Small Fish Fan's Gran",
+    "They are, aren't they."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Small Fish Fan",
+    "What do they think we are?"
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "say",
+    "Small Fish Fan's Gran",
+    "Well, there's a window. And there's a bench. And somebody comes round at four with sandwiches."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "emote",
+    "Small Fish Fan",
+    "!"
+   ],
+   [
+    "say",
+    "Small Fish Fan",
+    "WE'RE in the tank!"
+   ],
+   [
+    "hop",
+    "Small Fish Fan"
+   ],
+   [
+    "face",
+    "Small Fish Fan's Gran",
+    "player"
+   ],
+   [
+    "say",
+    "Small Fish Fan's Gran",
+    "He'll sleep well tonight. The fish will, too."
+   ]
+  ]
+ },
+ {
+  "id": "sixty_five_million",
+  "title": "The town hall — is it asleep?",
+  "map": "TownHall",
+  "at": [
+   128,
+   214
+  ],
+  "days": "4-60",
+  "times": "M,A",
+  "cast": {
+   "Fossil Boy": [
+    "Preschooler_M2",
+    68,
+    200,
+    "up",
+    "lime"
+   ],
+   "Fossil Boy's Sister": [
+    "Preschooler_F",
+    108,
+    200,
+    "left",
+    "light_pink"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Fossil Boy",
+    "Is it asleep?"
+   ],
+   [
+    "say",
+    "Fossil Boy's Sister",
+    "It's a fossil. It's been like that for sixty-five million years."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Fossil Boy",
+    "Dad does that on Sundays."
+   ],
+   [
+    "say",
+    "Fossil Boy's Sister",
+    "It's a bit longer than Sunday."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Fossil Boy",
+    "player"
+   ],
+   [
+    "say",
+    "Fossil Boy",
+    "If you say \"pudding\" he gets up. ...PUDDING!"
+   ],
+   [
+    "wait",
+    0.9
+   ],
+   [
+    "face",
+    "Fossil Boy",
+    "up"
+   ],
+   [
+    "say",
+    "Fossil Boy",
+    "It's REALLY asleep."
+   ]
+  ]
+ },
+ {
+  "id": "sea_view",
+  "title": "The beach — a castle with a sea view",
+  "map": "Southern_Island",
+  "at": [
+   1262,
+   1062
+  ],
+  "days": "2-60",
+  "times": "M,A",
+  "region": "harbour",
+  "cast": {
+   "Castle Seller": [
+    "Preschooler_F2",
+    1236,
+    1088,
+    "right",
+    "yellow"
+   ],
+   "Castle Buyer": [
+    "NPC292",
+    1294,
+    1092,
+    "left",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Castle Seller",
+    "It's got four towers and a moat. And a sea view."
+   ],
+   [
+    "say",
+    "Castle Buyer",
+    "How much is it?"
+   ],
+   [
+    "say",
+    "Castle Seller",
+    "One ice cream."
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Castle Buyer",
+    "And if the tide comes in?"
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "say",
+    "Castle Seller",
+    "Then it's got a sea INSIDE. That's two ice creams."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Castle Buyer",
+    "player"
+   ],
+   [
+    "say",
+    "Castle Buyer",
+    "I came down here for a towel."
+   ]
+  ]
+ },
+ {
+  "id": "never_sailed",
+  "title": "The old boat — nearly finished",
+  "map": "Southern_Island",
+  "at": [
+   716,
+   1052
+  ],
+  "days": "2-60",
+  "times": "M,A,E",
+  "region": "harbour",
+  "cast": {
+   "Boat Mender": [
+    "NPCMrBriney",
+    690,
+    1036,
+    "up",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Boat Mender",
+    "She's nearly finished, this one. Twenty years I've been at her."
+   ],
+   [
+    "say",
+    "",
+    "What's still missing?"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Boat Mender",
+    "A bit of paint. A rope. And the bottom."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "face",
+    "Boat Mender",
+    "player"
+   ],
+   [
+    "say",
+    "Boat Mender",
+    "My wife says if I ever finish her I'll have to go somewhere. So there's no hurry."
+   ]
+  ]
  }
 ]

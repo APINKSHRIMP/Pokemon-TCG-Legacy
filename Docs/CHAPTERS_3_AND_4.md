@@ -20,18 +20,17 @@ Written 29 December 2026 for a fresh Claude. The first part is what Olly asked f
 - Legend Maker opens in Mirage Forest, Delta Species and Holon Phantoms in the village, Crystal Guardians and Dragon Frontiers on the crystal island.
 - Order in game: ex16 Power Keepers closes chapter 3; ex12, ex11, ex13, ex14, ex15 are chapter 4.
 
-## 2. Where things stand (29 December)
-- **Chapter 1:** built and playable. **Chapter 2 and 2.5:** built and playable; all maps redrawn, see `MAP_CHANGES_2026-12-29.md`. Olly's new notes on them come first, always.
-- **Chapter 3:** only the groundwork: second player, passport, swapping, handover, 24 tested Ruby & Sapphire/Sandstorm decks in `Chapter_3/Inbox`. No map, no opponent placed, no story. The EX League island is already drawn on the phone's world map (`world_map.py`, under mist).
-- **Chapter 4:** nothing but the decisions, and `Map_Pictures/HOLON_CANVAS.md` (read that text, never the canvas pictures).
-- **Art:** `D:\PKM TCG LEGACY\From ChatGPT`. For chapter 3: 62 to 83, 100, 103 to 107, 117 to 119, 134, 135, 145 to 149, 157 to 161, 168 to 170, 176, 206, 216, 217, 277 to 281, 297, 298, 305. For chapter 4: 20s, 84 to 91, 108, 120, 150 to 152, 162 to 164, 172, 173, 175, 218. New ones follow from `LIST_4.md` and `LIST_5.md` there.
-- **Missing sprites:** Scott, Glacia, Drake (official art first). Look for the Holon researchers too.
+## 2. Where things stand (30 December)
+- **Chapters 1 to 2.5:** built and playable from start to finish; Olly's notes of 29 December are done (forest lights, SS Anne, lighthouse, half-hour train, Gym announcer, windmill).
+- **Chapter 3:** built. Hub, airfield, camp, desert, space and old city are separate maps in a ring, 200 opponents that come out by wins, minibosses and bosses, the Elite Four, the last final, handing over and swapping. Phone picture: `phone_league.py`.
+- **Chapter 4:** Mirage Forest, Holon Village, Holon Lake, Crystal Island, Crystal Cave are maps of their own in a row; each opens when whoever is in charge of the one before is beaten.
+- **Everyday scenes:** small skippable ones are data, `NPC_and_Opponent_Data/Small_Scenes.json`, played by `Small_Scene.gd`; all are in the debug menu. Add more whenever there is time.
+- **Artists unknown:** the Latias plane, and the walking sprites of Glacia and Drake. Credit them once they are found.
 
 ## 3. The work, in order
 Commit after each step; each step must be playable on its own.
 
 **A. Make chapters 1 to 2.5 airtight.** Play through on the test tools from a new game to the end of the Championship: every day, every scene (many have never been followed to their end, `DEBUG` cutscene menu, `--film`), every opponent winnable, every card obtainable, no dead ends, every reward given. Write a short list of what is missing, then fix it. Then the small stories (section 4).
-Seen while filming the tour on 29 December, still open: Gym Plaza has no lamps lit at night and is very dark; the board in Port Silver's station lists Goldenrod but never Goldridge, although Platform 2 goes there once the tickets have come; behind the crane legs in the port the player can't be seen; the captain on Southern Island's pier (afternoon) and the guest by the fire in Goldridge's inn (evening) block a narrow way.
 Not moving yet: lanterns, clocks, screens, station boards, vending machines, port cranes, buoys (frames are ordered in `LIST_4.md`). The phone's world map hasn't been tried with mouse wheel, dragging or a controller.
 
 **B. EX League, the frame:** travel by plane (first time a scene, afterwards quick), the hub, shops with ex1 and ex2, Scott, always-on Stadiums that can't be replaced, boss bonus rules, miniboss and final boss gates, medals, the Elite Four building. A few hub opponents, playable from start to finish with placeholders in the four areas.

@@ -734,6 +734,7 @@ static func _small(fam: String, id: String) -> void:
 		_second_player(fam)
 		_ex_deck()
 		GameState.set_flag(ExDays.SEEN % "arrive")
+		GameState.set_flag(ExDays.SEEN % "hotel")
 		if region == Travel.HOLON:
 			Travel.pass_hours(ExLeague.PLANE_HOURS, Travel.HOLON)
 	else:

@@ -23,6 +23,7 @@ extends Node
 ##       --region=x,y,w,h           only this part of the map
 ##     --walk [--step=4]            no picture: finds everywhere the player can walk to from the doors, saves it as MAP_walk.png
 ##                                  (white = reachable, red = off the map) and lists ways off the map, and people, signs and doors nobody can get to
+##       --crowd                      people are in the way, as in the game
 ##     --people                     no picture of the map: a close-up of everybody on it in one sheet, MAP_people.png, and lists who is
 ##                                  covered by something (COVERED, with how much of them) and who has their feet in something solid (STANDS IN)
 ##   --play=new|rules|played|expert  starts the real game with that answer at the taxi ride (--play=continue: carries on from the last save) and presses --keys in it
@@ -935,7 +936,7 @@ func _walk(map_name: String) -> void:
 	var step := float(_args.get("step", "4"))
 	var bounds := _map_bounds(scene)
 	for body in scene.find_children("*", "CharacterBody2D", true, false):
-		if body != player:
+		if body != player and not _args.has("crowd"):
 			player.add_collision_exception_with(body)
 	player.set_physics_process(false)
 	await get_tree().physics_frame
