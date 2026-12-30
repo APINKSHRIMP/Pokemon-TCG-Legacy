@@ -744,7 +744,17 @@ static func _small(fam: String, id: String) -> void:
 	for other: Dictionary in SmallScene.scenes():
 		GameState.set_flag(SmallScene.SEEN % other["id"], other["id"] != id)
 	var at: Array = scene["at"]
-	_go_at(Travel.MAPS % scene["map"], Vector2(at[0], at[1]) + Vector2(0.0, 40.0), "up")
+	var map_path: String = Travel.MAPS % scene["map"]
+	_go_at(map_path, _place_of(map_path).affine_inverse() * (Vector2(at[0], at[1]) + Vector2(0.0, 40.0)), "up")
+
+
+## Where a map lies in the world: the old rooms aren't at its (0, 0), and the café is drawn at half its size.
+static func _place_of(map_path: String) -> Transform2D:
+	var state := (load(map_path) as PackedScene).get_state()
+	var about := {"position": Vector2.ZERO, "scale": Vector2.ONE}
+	for i in state.get_node_property_count(0):
+		about[str(state.get_node_property_name(0, i))] = state.get_node_property_value(0, i)
+	return Transform2D(0.0, about["scale"], 0.0, about["position"])
 
 
 ## The first deck of the League, so that there is one to play with.

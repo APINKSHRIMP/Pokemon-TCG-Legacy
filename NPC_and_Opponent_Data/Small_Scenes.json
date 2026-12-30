@@ -3995,7 +3995,7 @@
   "map": "Cafe",
   "at": [
    200,
-   165
+   122
   ],
   "days": "4-60",
   "times": "M,A",
@@ -4364,6 +4364,903 @@
     "say",
     "Referee",
     "AND THE FISH WINS!"
+   ]
+  ]
+ },
+ {
+  "id": "swan_boat",
+  "title": "The lake — the captain of the swan",
+  "map": "Port_Silver_Lake",
+  "at": [
+   530,
+   815
+  ],
+  "days": "2-60",
+  "times": "M,A",
+  "region": "silver",
+  "cast": {
+   "Swan Captain": [
+    "NPC205",
+    556,
+    806,
+    "left",
+    "light_blue"
+   ],
+   "First Passenger": [
+    "NPC216",
+    500,
+    812,
+    "right",
+    "orange"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "First Passenger",
+    "Permission to come aboard?"
+   ],
+   [
+    "say",
+    "Swan Captain",
+    "Granted. Mind the neck."
+   ],
+   [
+    "say",
+    "First Passenger",
+    "Where does she sail to?"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Swan Captain",
+    "Round the fountain. And if the weather holds... round it again."
+   ],
+   [
+    "face",
+    "Swan Captain",
+    "player"
+   ],
+   [
+    "say",
+    "Swan Captain",
+    "Nineteen years at sea. Well, at lake. And she's never once gone where I pointed her."
+   ]
+  ]
+ },
+ {
+  "id": "cheese",
+  "title": "The lake — what's in the sandwiches",
+  "map": "Port_Silver_Lake",
+  "at": [
+   1710,
+   1340
+  ],
+  "days": "2-60",
+  "times": "A",
+  "player": 1,
+  "region": "silver",
+  "cast": {
+   "Olly": [
+    1690,
+    1350,
+    "right"
+   ],
+   "Ellie": [
+    1732,
+    1350,
+    "left"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Olly",
+    "I did the picnic! Forty sandwiches. That one's cheese. That one's cheese. These ones are cheese."
+   ],
+   [
+    "say",
+    "Ellie",
+    "And this one says NOT CHEESE."
+   ],
+   [
+    "say",
+    "Olly",
+    "Open it."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "Ellie",
+    "Olly. This is cheese."
+   ],
+   [
+    "hop",
+    "Olly"
+   ],
+   [
+    "say",
+    "Olly",
+    "It's a trap card! I've been waiting for that since Tuesday!"
+   ],
+   [
+    "face",
+    "Ellie",
+    "player"
+   ],
+   [
+    "say",
+    "Ellie",
+    "You'd better have some. There's forty. I've only got the one face for being pleased."
+   ]
+  ]
+ },
+ {
+  "id": "nobody_asks",
+  "title": "The jetty — nobody asks anything",
+  "map": "Port_Silver_Lake",
+  "at": [
+   1282,
+   440
+  ],
+  "days": "2-60",
+  "times": "E",
+  "player": 1,
+  "region": "silver",
+  "cast": {
+   "Alexander": [
+    1282,
+    496,
+    "down"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Alexander",
+    "I like it out here. Nobody asks me anything."
+   ],
+   [
+    "wait",
+    1.0
+   ],
+   [
+    "say",
+    "Alexander",
+    "..."
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "face",
+    "Alexander",
+    "player"
+   ],
+   [
+    "say",
+    "Alexander",
+    "You can ask me something. You're allowed."
+   ],
+   [
+    "say",
+    "",
+    "Are you all right?"
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "face",
+    "Alexander",
+    "down"
+   ],
+   [
+    "say",
+    "Alexander",
+    "Yes. Actually, yes. That's a nice one. Most people want to know if I'll sell them something."
+   ]
+  ]
+ },
+ {
+  "id": "buy_the_shop",
+  "title": "The gift shop — I'd like all of it",
+  "map": "Port_Silver_Gift_Shop",
+  "at": [
+   176,
+   165
+  ],
+  "days": "2-60",
+  "times": "M,A",
+  "region": "silver",
+  "cast": {
+   "Small Shopper": [
+    "Preschooler_M2",
+    176,
+    128,
+    "up",
+    "yellow"
+   ],
+   "Small Shopper's Dad": [
+    "NPC292",
+    140,
+    130,
+    "right",
+    "aqua"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Small Shopper",
+    "How much is it, please?"
+   ],
+   [
+    "say",
+    "Small Shopper's Dad",
+    "How much is which one?"
+   ],
+   [
+    "say",
+    "Small Shopper",
+    "The shop."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Small Shopper's Dad",
+    "How much have you got?"
+   ],
+   [
+    "say",
+    "Small Shopper",
+    "Four. And a button."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Small Shopper's Dad",
+    "player"
+   ],
+   [
+    "say",
+    "Small Shopper's Dad",
+    "It's a good button. I'd think about it, if it were my shop."
+   ]
+  ]
+ },
+ {
+  "id": "in_my_soup",
+  "title": "The restaurant — there's a Magikarp in my soup",
+  "map": "Port_Silver_Restaurant",
+  "at": [
+   215,
+   190
+  ],
+  "days": "2-60",
+  "times": "M,A,E",
+  "region": "silver",
+  "cast": {
+   "Soup Guest": [
+    "NPC239",
+    196,
+    158,
+    "right",
+    "orange"
+   ],
+   "Head Waiter": [
+    "NPC290",
+    240,
+    158,
+    "left",
+    "grey"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Soup Guest",
+    "Waiter! There's a Magikarp in my soup!"
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Head Waiter",
+    "Is it in the way?"
+   ],
+   [
+    "say",
+    "Soup Guest",
+    "It's a CARD! It's come out of my sleeve! It's all wet!"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Head Waiter",
+    "Then it's never been happier."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Soup Guest",
+    "...What was it doing up my sleeve?"
+   ],
+   [
+    "face",
+    "Head Waiter",
+    "player"
+   ],
+   [
+    "say",
+    "Head Waiter",
+    "That, I'm afraid, is a question for the referee."
+   ]
+  ]
+ },
+ {
+  "id": "good_ears",
+  "title": "The Card Mart — listening to packs",
+  "map": "Card_Mart",
+  "at": [
+   212,
+   172
+  ],
+  "days": "4-60",
+  "times": "M,A",
+  "cast": {
+   "Pack Listener": [
+    "NPC54",
+    190,
+    152,
+    "up",
+    "lime"
+   ],
+   "Pack Listener's Friend": [
+    "NPC210",
+    236,
+    154,
+    "left",
+    "orange"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Pack Listener",
+    "Shh. This one. I can hear it. It's got a shiny one in it."
+   ],
+   [
+    "say",
+    "Pack Listener's Friend",
+    "You can't hear shiny."
+   ],
+   [
+    "say",
+    "Pack Listener",
+    "It sort of... twinkles. There. Hear that?"
+   ],
+   [
+    "sfx",
+    "pack_tear_sfx"
+   ],
+   [
+    "wait",
+    0.9
+   ],
+   [
+    "say",
+    "Pack Listener's Friend",
+    "Well?"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Pack Listener",
+    "Rattata."
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Pack Listener's Friend",
+    "He does twinkle a bit. In the right light."
+   ]
+  ]
+ },
+ {
+  "id": "long_goodbye",
+  "title": "The station — a long goodbye",
+  "map": "TrainStation",
+  "at": [
+   234,
+   142
+  ],
+  "days": "4-60",
+  "times": "M",
+  "cast": {
+   "Leaving Friend": [
+    "NPC237",
+    212,
+    126,
+    "right",
+    "light_pink"
+   ],
+   "Staying Friend": [
+    "NPC227",
+    258,
+    126,
+    "left",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Leaving Friend",
+    "So this is it, then."
+   ],
+   [
+    "say",
+    "Staying Friend",
+    "This is it. Write to me."
+   ],
+   [
+    "say",
+    "Leaving Friend",
+    "Every day!"
+   ],
+   [
+    "hop",
+    "Staying Friend"
+   ],
+   [
+    "say",
+    "Staying Friend",
+    "Don't forget me!"
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "",
+    "When does the train go?"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Leaving Friend",
+    "player"
+   ],
+   [
+    "say",
+    "Leaving Friend",
+    "Half past four."
+   ],
+   [
+    "say",
+    "",
+    "It's only next door. It takes half an hour."
+   ],
+   [
+    "face",
+    "Staying Friend",
+    "player"
+   ],
+   [
+    "say",
+    "Staying Friend",
+    "We're not very good at goodbyes. So we start early."
+   ]
+  ]
+ },
+ {
+  "id": "the_climb",
+  "title": "The inn — how I climbed the mountain",
+  "map": "Goldridge_Inn",
+  "at": [
+   238,
+   235
+  ],
+  "days": "2-60",
+  "times": "A,E,N",
+  "region": "gold",
+  "cast": {
+   "Old Climber": [
+    "NPC139",
+    218,
+    216,
+    "right",
+    "yellow"
+   ],
+   "Young Climber": [
+    "NPC203",
+    262,
+    216,
+    "left",
+    "lime"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Old Climber",
+    "I went up that mountain in ninety-one. Wind like knives. Snow up to here."
+   ],
+   [
+    "say",
+    "Young Climber",
+    "On foot?"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Old Climber",
+    "In the cable car."
+   ],
+   [
+    "say",
+    "Young Climber",
+    "Oh."
+   ],
+   [
+    "say",
+    "Old Climber",
+    "But I stood up. The WHOLE way."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "emote",
+    "Young Climber",
+    "!"
+   ],
+   [
+    "say",
+    "Young Climber",
+    "Without holding on?"
+   ],
+   [
+    "face",
+    "Old Climber",
+    "player"
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Old Climber",
+    "This one understands mountains."
+   ]
+  ]
+ },
+ {
+  "id": "sixty_energy",
+  "title": "The town square in the evening — it can't go wrong",
+  "map": "Celeste_Harbour",
+  "at": [
+   1390,
+   1050
+  ],
+  "days": "6-60",
+  "times": "E",
+  "player": 1,
+  "requires": {
+   "type": "flag_not_set",
+   "flag": "port_silver_reached"
+  },
+  "cast": {
+   "Olly": [
+    1366,
+    1060,
+    "right"
+   ],
+   "Ellie": [
+    1414,
+    1060,
+    "left"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Olly",
+    "I'm sick of not drawing any Energy. So I've fixed it. New deck. Look."
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Ellie",
+    "It's all Energy."
+   ],
+   [
+    "say",
+    "Olly",
+    "Sixty! I'll never miss one again!"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Ellie",
+    "What do you put it on?"
+   ],
+   [
+    "wait",
+    1.0
+   ],
+   [
+    "face",
+    "Olly",
+    "down"
+   ],
+   [
+    "say",
+    "Olly",
+    "..."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Olly",
+    "Fifty-nine. Fifty-nine Energy."
+   ]
+  ]
+ },
+ {
+  "id": "poker_face",
+  "title": "The promenade — a face that gives nothing away",
+  "map": "Celeste_Harbour",
+  "at": [
+   1400,
+   2020
+  ],
+  "days": "8-60",
+  "times": "E",
+  "player": 1,
+  "requires": {
+   "type": "flag_not_set",
+   "flag": "port_silver_reached"
+  },
+  "cast": {
+   "Olly": [
+    1376,
+    2030,
+    "right"
+   ],
+   "Alexander": [
+    1424,
+    2030,
+    "left"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Alexander",
+    "The secret is to give nothing away. You've just drawn the best card in your deck. Show me your face."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "Alexander",
+    "You're smiling."
+   ],
+   [
+    "say",
+    "Olly",
+    "That's my nothing face."
+   ],
+   [
+    "say",
+    "Alexander",
+    "And that's a dance."
+   ],
+   [
+    "hop",
+    "Olly"
+   ],
+   [
+    "hop",
+    "Olly"
+   ],
+   [
+    "say",
+    "Olly",
+    "It's a very small one."
+   ],
+   [
+    "face",
+    "Alexander",
+    "player"
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Alexander",
+    "I've played him for nine years. I've always known. I thought he did it to be polite."
+   ]
+  ]
+ },
+ {
+  "id": "boat_names",
+  "title": "The pier — what the boats are called",
+  "map": "Celeste_Harbour",
+  "at": [
+   820,
+   3110
+  ],
+  "days": "7-60",
+  "times": "M",
+  "player": 1,
+  "requires": {
+   "type": "flag_not_set",
+   "flag": "port_silver_reached"
+  },
+  "cast": {
+   "Ellie": [
+    800,
+    3130,
+    "down"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Ellie",
+    "I'm giving the boats names. They haven't got any, and it seemed rude."
+   ],
+   [
+    "say",
+    "Ellie",
+    "That's Gerald. That's Mrs Pemberton. The little one's called Thunder."
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "",
+    "And that one?"
+   ],
+   [
+    "face",
+    "Ellie",
+    "right"
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "Ellie",
+    "I asked. She'd rather not say."
+   ],
+   [
+    "face",
+    "Ellie",
+    "player"
+   ],
+   [
+    "say",
+    "Ellie",
+    "Do you want one? You can have the next one that comes in. Think about it. It's for life."
+   ]
+  ]
+ },
+ {
+  "id": "trainspotter",
+  "title": "The station square — right on time",
+  "map": "Celeste_Harbour",
+  "at": [
+   3050,
+   740
+  ],
+  "days": "5-60",
+  "times": "M",
+  "cast": {
+   "Trainspotter": [
+    "NPC156",
+    3030,
+    752,
+    "up",
+    "aqua"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Trainspotter",
+    "The half past nine. Right on time. Lovely. LOVELY."
+   ],
+   [
+    "say",
+    "",
+    "Do you go on them a lot?"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Trainspotter",
+    "player"
+   ],
+   [
+    "say",
+    "Trainspotter",
+    "On a TRAIN? No, no. They make me feel sick."
+   ],
+   [
+    "face",
+    "Trainspotter",
+    "up"
+   ],
+   [
+    "say",
+    "Trainspotter",
+    "I had this down as a rare one, by the way. It isn't. You have it."
+   ],
+   [
+    "give",
+    "base1-60",
+    "You received a Ponyta!"
    ]
   ]
  }

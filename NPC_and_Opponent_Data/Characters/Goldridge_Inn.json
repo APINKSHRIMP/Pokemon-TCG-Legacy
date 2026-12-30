@@ -11,7 +11,7 @@
   "npcs": {
     "Kitchen Porter Ignatius": {
       "at": [
-        196,
+        300,
         146
       ],
       "move": "idle_left",
