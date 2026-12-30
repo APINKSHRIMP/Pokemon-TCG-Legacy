@@ -15,7 +15,7 @@ const FIREFLY_SIDE := 72.0
 const FIREFLIES := 90
 ## How far from a glow a firefly lives.
 const FIREFLY_ROAM := 130.0
-const MIST := 0.36
+const MIST := 0.3
 const MIST_BY_DAY := Color(0.86, 0.90, 0.66)
 const MIST_AT_NIGHT := Color(0.36, 0.52, 0.58)
 const DUSK := 16.0

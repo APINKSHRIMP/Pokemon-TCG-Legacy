@@ -1,0 +1,718 @@
+{
+ "map": "Holon_Village",
+ "code": "HolonVillage",
+ "coin": "Holon Village",
+ "emblems": [
+  "dome",
+  "crystal",
+  "fan",
+  "peak"
+ ],
+ "area": "village",
+ "sets": [
+  "ex11",
+  "ex12",
+  "ex13",
+  "ex14",
+  "ex15"
+ ],
+ "waves": [
+  0,
+  3,
+  6,
+  10,
+  15,
+  0,
+  22
+ ],
+ "npcs": [
+  {
+   "name": "MR.DEBUG",
+   "at": [
+    1590,
+    1440
+   ],
+   "move": "idle_down",
+   "times": "M,A,E,N",
+   "says": {
+    "meet": "I AM MR.DEBUG",
+    "repeat": "I AM MR.DEBUG"
+   }
+  },
+  {
+   "name": "Holon Greeter Tansy",
+   "look": "f 3 pink|v-neck purple|ribbon skirt red|pale|flower red|flowers 48",
+   "colour": "light_pink",
+   "at": "Spot_1",
+   "move": "idle_down",
+   "says": {
+    "meet": "Welcome to Holon! The grass is pink. We know. Please don't tell us, it's all anybody ever says.",
+    "repeat": "You said it, didn't you? In your head. I saw your face."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "report",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_village"
+      }
+     ],
+     "first": "Welcome to Holon! It was a transmitter! We're all very proud. The grass is staying.",
+     "after": "People are asking if it'll go green again. I've had these curtains made to MATCH."
+    }
+   ]
+  },
+  {
+   "name": "Holon Farmer Godric",
+   "look": "m 3 brown|vest beige|shorts green|light|straw hat|spade 7",
+   "colour": "green",
+   "at": "Spot_17",
+   "move": "idle_down",
+   "says": {
+    "meet": "It's blue wheat. You get blue flour, and you get blue bread. It tastes of bread. Everybody's disappointed.",
+    "repeat": "I've planted some yellow. It's come up tartan."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "t",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_village"
+      }
+     ],
+     "first": "So it was a transmitter the whole time? I've been apologising to that field for eleven years.",
+     "after": "I've gone back to being rude to the wheat. We're both happier."
+    }
+   ]
+  },
+  {
+   "name": "Milk Monitor Clover",
+   "look": "f 1 blond|t-shirt blue|shorts blue|light|youngster blue|bucket 22",
+   "colour": "dark_blue",
+   "at": "Spot_34",
+   "move": "idle_down",
+   "says": {
+    "meet": "The Miltank's Water type now. You don't milk her. You turn her on.",
+    "repeat": "Left for cold. Don't ask about right."
+   },
+   "times": "M,A"
+  },
+  {
+   "name": "Apple Labeller Quillon",
+   "look": "m 4 ginger|collared blue|formal brown|pale|glasses blue|clipboard 11",
+   "colour": "lime",
+   "at": "Spot_20",
+   "move": "idle_down",
+   "says": {
+    "meet": "I do the labels. \"Red Apples, 100% Red.\" Look at them. LOOK at them.",
+    "repeat": "I've run out of red ink. It came out blue."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "t",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_village"
+      }
+     ],
+     "first": "If they switch it off, the apples go red, and I've just printed four thousand labels that say blue.",
+     "after": "I've asked for a day's warning. That's all I want."
+    }
+   ]
+  },
+  {
+   "name": "Dome Inspector Eglantine",
+   "look": "f 2 white|scarf red|long skirt black|light|bonnet|lantern 6",
+   "colour": "orange",
+   "at": "Spot_8",
+   "move": "idle_down",
+   "says": {
+    "meet": "I inspect the domes. There are three. I've got a key for one of them. It's got the other two keys in it.",
+    "repeat": "It's locked. Yes. From the inside. I've been told that's \"interesting\"."
+   },
+   "times": "M,A,E"
+  },
+  {
+   "name": "Telescope Keeper Crispian",
+   "look": "m 3 purple|trench beige|formal brown|light|feather hat|telescope 5",
+   "colour": "purple",
+   "at": "Spot_5",
+   "move": "idle_down",
+   "says": {
+    "meet": "We can see right across the lake with this. There's a lady with a stick. She's looking at us.",
+    "repeat": "She's waved. She's written it down."
+   },
+   "times": "E,N"
+  },
+  {
+   "name": "Hum Tuner Melisande",
+   "look": "f 1 pink|classy black|evening wine|light|flower red|microphone 34",
+   "colour": "dark_red",
+   "at": "Spot_9",
+   "move": "idle_down",
+   "says": {
+    "meet": "The tower's humming in B flat. The kettle's in B. I've had to move out of my own kitchen.",
+    "repeat": "The choir's lovely. There are nine of us, and it's ten."
+   },
+   "times": "A,E",
+   "reactions": [
+    {
+     "id": "t",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_village"
+      }
+     ],
+     "first": "He wrote B flat in his notebook! Underlined! Nobody's ever underlined me before.",
+     "after": "I've joined the report. I'm page six. I'm \"see also\"."
+    }
+   ]
+  },
+  {
+   "name": "Postman Hezekiah",
+   "look": "m 3 red|turtleneck black|jeans navy|light||newspaper 11",
+   "colour": "dark_blue",
+   "at": "Spot_3",
+   "move": "idle_down",
+   "says": {
+    "meet": "Half the post is for the institute. The other half's FROM the institute, to the institute, about who took whose mug.",
+    "repeat": "It's always the brown mug."
+   },
+   "times": "M,A"
+  },
+  {
+   "name": "Lawn Painter Ethelred",
+   "look": "m 1 white|tank navy|jumpsuit alt blue|light|headband|broom 19",
+   "colour": "aqua",
+   "at": "Spot_37",
+   "move": "idle_down",
+   "says": {
+    "meet": "I'm painting the grass green. For the visitors. I've done this bit.\nNo, that bit. No. It's gone back.",
+    "repeat": "It waits till I turn round. I've started walking backwards."
+   },
+   "times": "M,A",
+   "reactions": [
+    {
+     "id": "t",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_village"
+      }
+     ],
+     "first": "They've told me why it's pink. It doesn't help. I've got nine tins of green.",
+     "after": "I'm doing my front door. It's started to go pink. I haven't told my wife."
+    }
+   ]
+  },
+  {
+   "name": "Gate Keeper Leofric",
+   "look": "m 3 white|turtleneck green|pants and boots navy|medium|beanie black|rope 19",
+   "colour": "dark_blue",
+   "at": "Spot_31",
+   "move": "idle_down",
+   "says": {
+    "meet": "The gate to the lake opens when the report's done. The Head Researcher does the report when somebody beats her. It's a very simple system. It's been shut since spring.",
+    "repeat": "She plays in the circle. You've got to beat a good few of the others first. She says it's \"peer review\"."
+   },
+   "times": "M,A,E,N",
+   "reactions": [
+    {
+     "id": "t",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_village"
+      }
+     ],
+     "first": "It's open! I've oiled it and everything. Mind the lake. It's quiet. They'll tell you.",
+     "after": "I'm still the gate keeper. It's just open. I stand here and it's open."
+    }
+   ]
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Holon Lass Mirabel",
+   "look": "f 3 green|v-neck purple|capri aqua|light|flower blue|cards 30",
+   "colour": "light_pink",
+   "at": "Spot_2",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Lovely Pink Afternoon",
+   "core": "4 ex11-6, 4 ex15-33, 4 ex15-61, 3 ex11-37, 2 ex11-92, 2 ex11-105, 2 ex13-44, 4 ex13-98",
+   "says": {
+    "meet": "My Gardevoir's half Metal. I found out when I went to hug her.\nDo you want a game? My arms still hurt.",
+    "repeat": "She's magnetic too. I've lost all of my hair grips.",
+    "first_win": "You won! I'd clap, but she's holding my bracelet.",
+    "rematch_win": "She's got the other bracelet.",
+    "loss": "We won! Group hug! Ow."
+   },
+   "wave": 1
+  },
+  {
+   "name": "Bee Keeper Dunstan",
+   "look": "m 2 brown|scarf brown|jeans blue|medium|sun hat|bucket 5",
+   "colour": "yellow",
+   "at": "Spot_33",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Bees But Heavier",
+   "core": "4 ex11-1, 4 ex11-46, 4 ex11-87, 3 ex11-29, 2 ex11-105, 2 ex13-44, 4 ex13-98",
+   "says": {
+    "meet": "My bees went Metal in March. They're very loud, and they can't get off the ground. They walk to the flowers.",
+    "repeat": "There's a queue at the lavender. They take it in turns. It's like a very small car park.",
+    "first_win": "Beaten! They'd be angry, but they're all in the shed. It's raining. They rust.",
+    "rematch_win": "I'm getting them little umbrellas.",
+    "loss": "The queen says well done. It sounds like a fork in a drawer."
+   },
+   "wave": 1
+  },
+  {
+   "name": "Cat Sitter Petronella",
+   "look": "f 2 cyan|tank navy|shorts black|pale|cat|net 32",
+   "colour": "purple",
+   "at": "Spot_35",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "The Cat's On The Tower",
+   "core": "4 ex11-50, 4 ex11-77, 3 ex11-32, 4 ex11-86, 2 ex11-101, 1 ex13-44",
+   "says": {
+    "meet": "I'm looking after eleven Persian. I started with ten. I haven't said anything.",
+    "repeat": "Twelve. One of them's got a briefcase.",
+    "first_win": "Well played! They're all looking at you. They do that. It isn't about you.",
+    "rematch_win": "It might be about you.",
+    "loss": "They're purring! All thirteen of them!"
+   },
+   "wave": 1
+  },
+  {
+   "name": "Kite Flyer Corwin",
+   "look": "m 4 pink|hoodie green|shorts black|medium|youngster yellow|flag 5",
+   "colour": "yellow",
+   "at": "Spot_4",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Bats In A Tin",
+   "core": "4 ex11-2, 4 ex11-43, 4 ex11-88, 3 ex11-40, 2 ex11-105, 2 ex13-44, 4 ex13-98",
+   "says": {
+    "meet": "I had a kite. It went over the tower and it came back a Crobat. It's still on the string.",
+    "repeat": "He takes ME out now. It's good exercise.",
+    "first_win": "He's sulking on the roof. I'll put the kettle on. He likes the whistle.",
+    "rematch_win": "Still on the roof. He's got the string.",
+    "loss": "Good boy! Down! DOWN! He's never been good at down."
+   },
+   "wave": 1
+  },
+  {
+   "name": "Potholer Gudrun",
+   "look": "f 2 red|scarf yellow|pants and boots black|medium|mining|rope 6",
+   "colour": "orange",
+   "at": "Spot_16",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Sand In My Sandwich",
+   "core": "4 ex11-27, 4 ex11-82, 3 ex11-62, 2 ex11-104, 2 ex13-44, 4 ex13-98",
+   "says": {
+    "meet": "I'm digging a hole to see how far down the pink goes. It's pink all the way so far.",
+    "repeat": "I've come out in somebody's kitchen. It's very nice. It's pink.",
+    "first_win": "You dug deeper than I did! That's a saying. I dug the furthest. It's nine metres.",
+    "rematch_win": "Ten metres. I've met somebody coming up.",
+    "loss": "Down you go! Mind the ladder. There isn't one."
+   },
+   "wave": 1
+  },
+  {
+   "name": "Ice Cream Seller Fidelma",
+   "look": "f 3 blond|v-neck purple|capri aqua|light|sun hat|ice cream 36",
+   "colour": "aqua",
+   "at": "Spot_10",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Four Seasons By Lunchtime",
+   "core": "3 ex11-26, 3 ex11-29, 3 ex11-31, 3 ex11-34, 2 ex11-35",
+   "says": {
+    "meet": "I've got a Castform for every kind of weather. It's sunny now. No. Now. No.\nWould you like a hot ice cream?",
+    "repeat": "It's snowing on my left arm. Only the left.",
+    "first_win": "You won, and it stopped raining! Was that you?",
+    "rematch_win": "It's raining again. That WAS you.",
+    "loss": "Clear skies! For about a minute. Quick, eat that."
+   },
+   "wave": 1
+  },
+  {
+   "name": "Bell Ringer Aldwin",
+   "look": "m 2 white|classy navy|formal blue|pale|fedora|stick 9",
+   "colour": "dark_blue",
+   "at": "Spot_38",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Both Ends Of The Battery",
+   "core": "4 ex11-21, 4 ex11-71, 4 ex11-22, 4 ex11-70, 2 ex11-90, 1 ex13-44",
+   "says": {
+    "meet": "I used to ring the bell at nine. The tower's humming so loudly that I hold a card up now. It says \"DONG\".",
+    "repeat": "It's ten. I've got another card. It's the same card twice.",
+    "first_win": "Good game! I'd ring for you. Hang on.\nDong.",
+    "rematch_win": "Dong.",
+    "loss": "Victory! DONG! Sorry. I get carried away with the big one."
+   },
+   "wave": 1
+  },
+  {
+   "name": "Window Cleaner Blodwen",
+   "look": "f 1 ginger|jumpsuit yellow|jumpsuit yellow|light|headband|bucket 22",
+   "colour": "yellow",
+   "at": "Spot_39",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Smells Of Lemon",
+   "core": "4 ex11-33, 4 ex11-72, 3 ex11-36, 2 ex11-45, 2 ex11-56",
+   "says": {
+    "meet": "The institute's got sixty-two windows. They all look in at people pointing at a board. It's been the same board since I started.",
+    "repeat": "They've turned the board over! There's another board on the back.",
+    "first_win": "You've wiped the floor with me. I do floors as well. It's extra.",
+    "rematch_win": "Streaky, but it's a win.",
+    "loss": "Spotless! You can see your face in that. It's a losing one, sorry."
+   },
+   "wave": 1
+  },
+  {
+   "name": "Holon Mentor Augustin",
+   "look": "m 4 white|classy wine|classy black|light|glasses red|map 39",
+   "colour": "dark_red",
+   "at": "Spot_7",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Read The Question",
+   "core": "4 ex11-3, 4 ex11-41, 4 ex11-65, 2 ex11-93, 2 ex11-103, 4 ex13-44, 4 ex13-98",
+   "says": {
+    "meet": "My theory is that it's the ALTITUDE. We're four metres up. It makes everybody light on their feet.\nLet me show you. Nobody pays to retreat.",
+    "repeat": "Four metres. I measured it with a ladder. I was on the ladder, so it may be five.",
+    "first_win": "So the altitude's working for you as well. I'll write that down as a win.",
+    "rematch_win": "Another data point! I'm running out of my kind.",
+    "loss": "There! Altitude! I'd dance, but I get dizzy up here."
+   },
+   "wave": 2,
+   "effects": [
+    {
+     "type": "free_retreat"
+    }
+   ]
+  },
+  {
+   "name": "Crossword Setter Sophronia",
+   "look": "f 4 cyan|collared blue|pencil skirt grey|light|glasses red|notebook 10",
+   "colour": "lime",
+   "at": "Spot_11",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Six Letters Down",
+   "core": "4 ex11-23, 4 ex11-67, 3 ex11-38, 3 ex11-25, 4 ex11-80",
+   "says": {
+    "meet": "Nine letters. \"It hums and nobody knows why.\"\nI've got \"TOWERTOWE\".",
+    "repeat": "Four letters. \"Loser.\" It's got an L in it. No, no reason.",
+    "first_win": "Six down. \"BEATEN\". Fits perfectly. I hate that.",
+    "rematch_win": "Seven letters this time. \"BEATENN\".",
+    "loss": "\"VICTORY\"! It's one letter too long. I've drawn another box."
+   },
+   "wave": 2
+  },
+  {
+   "name": "Trampolinist Ludo",
+   "look": "m 1 cyan|jumpsuit blue|jumpsuit blue|light|headband|dumbbell 19",
+   "colour": "dark_blue",
+   "at": "Spot_12",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Mind The Ceiling",
+   "core": "4 ex11-19, 4 ex11-76, 3 ex11-40, 2 ex11-114, 2 ex11-20, 4 ex13-98",
+   "says": {
+    "meet": "My Azumarill's Metal on the inside. She bounces once, and then you've got a hole.",
+    "repeat": "Two holes. We're calling it golf.",
+    "first_win": "We've come down with a bump! Mind the bump. It's quite deep.",
+    "rematch_win": "Another bump. That one's mine.",
+    "loss": "BOING! ...She's still up there. Give her a minute."
+   },
+   "wave": 2
+  },
+  {
+   "name": "Dog Groomer Hildegard",
+   "look": "f 4 pink|hoodie red|jeans blue|pale|ribbon|flask 24",
+   "colour": "dark_red",
+   "at": "Spot_14",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Good Boys Don't Rust",
+   "core": "4 ex11-24, 4 ex11-79, 3 ex11-55, 3 ex11-103, 2 ex11-107, 2 ex13-44, 4 ex13-98",
+   "says": {
+    "meet": "It says \"wash, trim and polish\". He's half Metal. I do the front with shampoo and the back with a chamois.",
+    "repeat": "He's shiny! He's seen himself in his own tail. He's barking at it.",
+    "first_win": "You win. He'd fetch your prize, but he's stuck to the gate.",
+    "rematch_win": "Still stuck to the gate. We've put a letterbox in him.",
+    "loss": "WALKIES! That's how he wins. I just hold the lead."
+   },
+   "wave": 2
+  },
+  {
+   "name": "Fire Marshal Ragnar",
+   "look": "m 3 white|jumpsuit red|jumpsuit red|medium||shell 3",
+   "colour": "dark_red",
+   "at": "Spot_19",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "In Case Of Emergency",
+   "core": "3 ex11-52, 4 ex11-78, 3 ex11-37, 3 ex11-31, 2 ex11-108, 1 ex11-69",
+   "says": {
+    "meet": "I'm in charge of fires. Nobody's told me if I'm for or against.",
+    "repeat": "I've found the leaflet. I'm against. I've got a lot of apologising to do.",
+    "first_win": "Out! You've put me right out. That's how you do it. Take notes, me.",
+    "rematch_win": "Out again. I'm getting quite damp.",
+    "loss": "It's under control! It's bigger. But it's under control."
+   },
+   "wave": 2
+  },
+  {
+   "name": "Holon Adventurer Zenobia",
+   "look": "f 4 black|open jacket orange|jeans black|dark|feather hat|pickaxe 24",
+   "colour": "orange",
+   "at": "Spot_6",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Bone To Pick",
+   "core": "4 ex11-10, 4 ex11-60, 3 ex11-44, 4 ex11-75, 2 ex11-111, 2 ex11-104, 4 ex13-98",
+   "says": {
+    "meet": "My theory is that it's the BREAKFASTS. They're enormous. Everybody's stronger here. I've had nine sausages, and I hit like a train.",
+    "repeat": "I've dropped to seven sausages. The data was getting tight round the waist.",
+    "first_win": "You've had the eggs as well, haven't you? I can tell.",
+    "rematch_win": "Tomorrow I'm having the whole pig.",
+    "loss": "Sausages! It's science! It's sausages!"
+   },
+   "wave": 3,
+   "effects": [
+    {
+     "type": "attack_damage_bonus",
+     "amount": 10
+    }
+   ]
+  },
+  {
+   "name": "Lightning Counter Antigone",
+   "look": "f 2 black|vest blue|jeans black|dark|beanie purple|umbrella 12",
+   "colour": "yellow",
+   "at": "Spot_36",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "One Mississippi",
+   "core": "4 ex11-7, 4 ex11-68, 3 ex11-39, 2 ex11-109, 2 ex11-69, 4 ex13-98",
+   "says": {
+    "meet": "You count between the flash and the bang, and that's how far away it is. I've been counting since Sunday. It's SO far away.",
+    "repeat": "Two hundred thousand and four. Two hundred and... what comes next? Oh, no.",
+    "first_win": "A flash! That was you! One... there we are. You're very close.",
+    "rematch_win": "You're still very close.",
+    "loss": "BANG! ...That was me. I got bored."
+   },
+   "wave": 3
+  },
+  {
+   "name": "Balloon Pilot Aurelius",
+   "look": "m 2 ginger|scarf red|pants and boots black|light|beanie black|map 13",
+   "colour": "orange",
+   "at": "Spot_21",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Nobody Look Down",
+   "core": "2 ex11-8, 2 ex11-9, 3 ex11-13, 3 ex11-63, 4 ex13-98, 2 ex11-106",
+   "says": {
+    "meet": "I came by balloon. It turned Metal halfway. We came the rest of the way much faster.",
+    "repeat": "I'm waiting for it to go back to Colourless. It's a good balloon. It's a very good anvil.",
+    "first_win": "Down I go again! I'm used to it. I've got a special hat.",
+    "rematch_win": "The hat's got a dent in it.",
+    "loss": "Up, up and... I'll say it when I've got the balloon."
+   },
+   "wave": 3
+  },
+  {
+   "name": "Lamp Collector Clothilde",
+   "look": "f 1 green|trench navy|pants and boots light blue|pale|bonnet|lantern 12",
+   "colour": "dark_blue",
+   "at": "Spot_15",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Leave The Light On",
+   "core": "3 ex11-4, 4 ex11-68, 3 ex11-17, 3 ex11-5, 2 ex11-103, 4 ex13-44, 4 ex13-98",
+   "says": {
+    "meet": "I've got a sun one and a moon one. They won't share a shelf. I've had to put a plant between them.",
+    "repeat": "The plant's picked a side.",
+    "first_win": "Lights out for me. All of them. I'll be a while. There are ninety.",
+    "rematch_win": "Eighty-nine. I've sat on one.",
+    "loss": "Bright as a button! I've got a button one as well. It's very small."
+   },
+   "wave": 3
+  },
+  {
+   "name": "Holon Researcher Octavian",
+   "look": "m 1 blue|collared white|formal blue|dark|glasses red|laptop 3",
+   "colour": "purple",
+   "at": "Spot_27",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "It Was Fine Yesterday",
+   "core": "4 ex11-12, 1 ex11-15, 4 ex11-84, 3 ex11-30, 2 ex11-95, 2 ex13-98, 1 ex13-44",
+   "says": {
+    "meet": "My theory is that ENERGY's leaking out of the ground. There's twice as much as there should be. Help yourself. Two a turn!",
+    "repeat": "I've put a bucket under it. It's full. I don't know what of.",
+    "first_win": "You've used my own leak against me. That's going in the report. Under \"rude\".",
+    "rematch_win": "The bucket's gone. The leak took it.",
+    "loss": "Energy everywhere! I'll sleep tonight. No, I won't. I'm FULL of it."
+   },
+   "wave": 4,
+   "effects": [
+    {
+     "type": "extra_energy_per_turn",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "name": "Dragon Barber Evander",
+   "look": "m 4 black|collared red|formal black|dark||tray 7",
+   "colour": "dark_red",
+   "at": "Spot_28",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Short Back And Fire",
+   "core": "4 ex11-14, 4 ex11-53, 4 ex11-57, 3 ex11-61, 2 ex13-98, 2 ex11-104, 2 ex13-44",
+   "says": {
+    "meet": "Salamence comes in every six weeks. He hasn't got any hair. I haven't liked to say.",
+    "repeat": "I gave him a mint and turned the chair round. He cried. He LOVED it.",
+    "first_win": "Beaten! Something for the weekend? It's a comb. I've got hundreds. Nobody's got hair.",
+    "rematch_win": "Here's another comb.",
+    "loss": "And that's how you do a fringe!"
+   },
+   "wave": 4
+  },
+  {
+   "name": "Holon Head Researcher",
+   "look": "f 3 white|trench black|pants and boots black|light|glasses blue|reader 28",
+   "colour": "purple",
+   "at": "Boss",
+   "move": "idle_down",
+   "stars": 5,
+   "prizes": 6,
+   "deck": "The Last Word",
+   "cards": "4 ex11-13, 2 ex11-8, 2 ex11-9, 3 ex11-68, 3 ex11-109, 2 ex11-55, 4 ex11-98, 3 ex11-93, 3 ex11-95, 2 ex11-97, 4 ex11-89, 2 ex11-102, 2 ex11-94, 3 ex11-107, 4 ex13-98, 3 ex11-104, 14 ex1-109",
+   "says": {
+    "meet": "I've read four hundred reports. They all say \"we don't know\". They just take longer about it.\nSo I play for it. Whoever wins gets the last word. My theory's simple. It's METAL. Nothing in Holon resists it, and it's got my number.\nReady? I've had the last word since 1987.",
+    "repeat": "Back for the last word? You've had it once. I've been thinking up a better one.",
+    "first_win": "Hm. Well, it's yours. Go on, then. What's the word?\n...\"Transmitter\". No. It's a good word. I just wish I'd got there first.",
+    "rematch_win": "You've had the last word twice. That's just talking.",
+    "loss": "And that's that. That's my last word. I've had it framed."
+   },
+   "wave": 5,
+   "effects": [
+    {
+     "type": "ignore_resistance",
+     "applies_to": "opponent"
+    },
+    {
+     "type": "starting_stadium",
+     "card_id": "ex11-94",
+     "locked": true
+    }
+   ],
+   "friendly": "Head Researcher"
+  },
+  {
+   "name": "Holon Scientist Alphonsus",
+   "look": "m 2 cyan|formal beige|formal blue|dark|glasses blue|cards 31",
+   "colour": "dark_blue",
+   "at": "Spot_29",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "My Theory Bit Me",
+   "core": "4 ex11-16, 4 ex11-51, 4 ex11-73, 2 ex11-97, 2 ex11-103, 2 ex13-98, 4 ex13-44",
+   "says": {
+    "meet": "They've proved it was the transmitter. I still say that it's the MILK. Everybody here's a bit bigger than they should be. Look at my Tyranitar. He has it on his cereal.",
+    "repeat": "He's on two pints. I've had to raise the door.",
+    "first_win": "It's not the milk, is it? Eleven years. ELEVEN YEARS I've been drinking that milk.",
+    "rematch_win": "It might be the yoghurt.",
+    "loss": "MILK! I'm going to put it on a T-shirt. A big one."
+   },
+   "wave": 6,
+   "effects": [
+    {
+     "type": "max_hp_modifier",
+     "amount": 20
+    }
+   ],
+   "requires": "flag: ex_boss_village"
+  },
+  {
+   "name": "Tide Table Printer Hermia",
+   "look": "f 2 purple|formal black|long skirt blue|light|glasses blue|newspaper 50",
+   "colour": "dark_blue",
+   "at": "Spot_30",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "High Tide At Half Four",
+   "core": "3 ex11-28, 4 ex11-83, 2 ex11-112, 3 ex11-64, 2 ex11-110, 2 ex11-69, 2 ex11-106",
+   "says": {
+    "meet": "I print the tide tables for the canal. It goes round in a circle. It hasn't got a tide. They've never sold.",
+    "repeat": "I've brought out a pocket edition. It says \"no\".",
+    "first_win": "Well, that's a low tide for me. I'll put that in! That's NEW!",
+    "rematch_win": "Low tide again. I'm going to need a bigger table.",
+    "loss": "High tide! At last! Page one!"
+   },
+   "wave": 6,
+   "requires": "flag: ex_boss_village"
+  },
+  {
+   "name": "Spare Key Cutter Zachariah",
+   "look": "m 1 brown|trench black|formal grey|pale|fedora|scales 17",
+   "colour": "grey",
+   "at": "Spot_26",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Which One Are You",
+   "core": "2 ex11-35, 1 ex11-36, 1 ex11-39, 3 ex11-25, 4 ex11-80, 3 ex11-48, 4 ex11-74, 2 ex11-113, 2 ex11-107",
+   "says": {
+    "meet": "I cut spare keys. Then I cut spares for the spares. I've got a Ditto who does the rest. He's a key at the moment.",
+    "repeat": "I've locked myself out. I've got nine hundred keys, and I'm out.",
+    "first_win": "You've unlocked me. That's what they say when I lose. I made them say it.",
+    "rematch_win": "That's the back door as well.",
+    "loss": "Click! Oh, I love that noise."
+   },
+   "wave": 7,
+   "requires": "flag: ex_boss_village"
+  }
+ ]
+}

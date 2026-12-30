@@ -1,0 +1,97 @@
+{
+	"spawn_points": [
+		{
+			"id": "fishing_spot_1",
+			"template": "fishing_spot",
+			"at": [
+				781,
+				1070
+			],
+			"group": "fishing_spot_1",
+			"region": [
+				700,
+				980,
+				862,
+				1160
+			],
+			"tables": {
+				"Morning": {
+					"table": [
+						{
+							"species": "129_Magikarp",
+							"percent": 40
+						},
+						{
+							"species": "130_Gyarados",
+							"percent": 4
+						},
+						{
+							"species": "341_Corphish",
+							"percent": 38
+						},
+						{
+							"species": "342_Crawdaunt",
+							"percent": 18
+						}
+					]
+				},
+				"Afternoon": {
+					"table": [
+						{
+							"species": "341_Corphish",
+							"percent": 35
+						},
+						{
+							"species": "550_Basculin_Blue_Striped",
+							"percent": 35
+						},
+						{
+							"species": "118_Goldeen",
+							"percent": 20
+						},
+						{
+							"species": "119_Seaking",
+							"percent": 10
+						}
+					]
+				},
+				"Evening": {
+					"table": [
+						{
+							"species": "079_Slowpoke",
+							"percent": 45
+						},
+						{
+							"species": "080_Slowbro",
+							"percent": 15
+						},
+						{
+							"species": "129_Magikarp",
+							"percent": 40
+						}
+					]
+				},
+				"Night": {
+					"table": [
+						{
+							"species": "349_Feebas",
+							"percent": 46
+						},
+						{
+							"species": "350_Milotic",
+							"percent": 6
+						},
+						{
+							"species": "147_Dratini",
+							"percent": 34
+						},
+						{
+							"species": "148_Dragonair",
+							"percent": 14
+						}
+					]
+				}
+			}
+		}
+	]
+}

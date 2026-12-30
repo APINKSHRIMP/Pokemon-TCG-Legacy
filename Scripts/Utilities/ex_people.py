@@ -62,9 +62,9 @@ class Library:
             if card is None:
                 out.append("no card " + row["id"])
                 continue
-            have.add(card["name"])
+            have.add(deck_filler.plain(card["name"]))
             if not (card["supertype"] == "Energy" and "Basic" in card.get("subtypes", [])):
-                names[card["name"]] = names.get(card["name"], 0) + row["count"]
+                names[deck_filler.plain(card["name"])] = names.get(deck_filler.plain(card["name"]), 0) + row["count"]
             if not re.match(r"(ex\d+|np|pop\d)-", row["id"]) and not (card["supertype"] == "Energy" and "Basic" in card.get("subtypes", [])):
                 out.append("%s is no EX card" % row["id"])
         out += ["%d x %s" % (n, name) for name, n in names.items() if n > 4]
@@ -72,11 +72,12 @@ class Library:
         if total != 60:
             out.append("%d cards" % total)
         basics = sum(r["count"] for r in deck if r["id"] in self.cards and self.cards[r["id"]]["supertype"].startswith("Pok") and "Basic" in self.cards[r["id"]].get("subtypes", []))
-        if basics + sum(r["count"] for r in deck if "Fossil" in self.cards.get(r["id"], {}).get("name", "")) < 8:
+        fossils = sum(r["count"] for r in deck if "Fossil" in self.cards.get(r["id"], {}).get("name", ""))   # no fossil can start a match
+        if basics < 4 or basics + fossils < 7:
             out.append("%d Basic Pokemon" % basics)
         for row in deck:
             before = self.cards.get(row["id"], {}).get("evolvesFrom")
-            if before and before not in have and not any("Fossil" in n for n in have):
+            if before and deck_filler.plain(before) not in have and not any("Fossil" in n for n in have):
                 out.append("%s without %s" % (row["id"], before))
         return out
 
@@ -136,6 +137,8 @@ def come_out(row, wave, plan):
         also = {"flag": {"type": "flag_set", "flag": what}, "beaten": {"type": "opponent_defeated", "target": what}, "scene": {"type": "scene", "scene": what}}[kind]
     row["requires"] = {"type": "all", "conditions": [also, wait]} if also else wait
 
+COLOURS = set(re.findall(r'^\t"([a-z_]+)":\s+\{ "base"', (ROOT / "Scripts/Global_Scripts/Message_Box_Theme.gd").read_text(encoding="utf-8"), re.M)) - {"match"}
+
 
 def build(name, check, art):
     plan = json.loads((LISTS / (name + ".json")).read_text(encoding="utf-8"))
@@ -168,6 +171,8 @@ def build(name, check, art):
                     if not check and pictures:
                         for picture, folder in zip(pictures, ("In_Battle_Sprites", "Overworld_Sprites")):
                             picture.save(SPRITES / folder / (p["sprite"] + ".webp"), lossless=True)
+            if p.get("colour", "grey") not in COLOURS:
+                faults.append("%s: no message box is %s" % (who, p["colour"]))
             if who != "MR.DEBUG":
                 entry = {"sprite": p["sprite"], "message_colour": p.get("colour", "grey"), "friendly_name": p.get("friendly", who.split()[-1])}
                 if kind == "npcs":

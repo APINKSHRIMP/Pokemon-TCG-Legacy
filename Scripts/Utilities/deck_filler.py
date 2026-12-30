@@ -21,6 +21,11 @@ SPECIAL = {"Darkness": "Darkness Energy", "Metal": "Metal Energy"}
 MIXED = ("Rainbow Energy", "Multi Energy", "δ Rainbow Energy")
 
 
+def plain(name):
+    """A Delta Species card counts as the Pokemon it is."""
+    return name.replace(" \u03b4", "")
+
+
 def number(card_id):
     found = re.match(r"ex(\d+)-", card_id)
     return int(found[1]) if found else 99
@@ -37,14 +42,14 @@ class Deck:
         self.count = {}
 
     def named(self, name, near=None, any_set=False):
-        found = [i for i, c in self.cards.items() if c["name"] == name and EX.match(i) and (any_set or not self.sets or i.split("-")[0] in self.sets)]
-        return min(found, key=lambda i: (abs(number(i) - number(near)) if near else 0, i)) if found else None
+        found = [i for i, c in self.cards.items() if plain(c["name"]) == plain(name) and EX.match(i) and (any_set or not self.sets or i.split("-")[0] in self.sets)]
+        return min(found, key=lambda i: (near is not None and i.split("-")[0] != near.split("-")[0], abs(number(i) - number(near)) if near else 0, i)) if found else None
 
     def total(self):
         return sum(self.count.values())
 
     def of_name(self, name):
-        return sum(n for i, n in self.count.items() if self.cards[i]["name"] == name)
+        return sum(n for i, n in self.count.items() if plain(self.cards[i]["name"]) == plain(name))
 
     def add(self, card_id, many):
         many = min(many, FULL - self.total(), MOST - self.of_name(self.cards[card_id]["name"]))

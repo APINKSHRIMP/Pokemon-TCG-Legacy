@@ -35,7 +35,7 @@
   {
    "name": "Team Aqua Leader Archie",
    "sprite": "TeamAquaArchie",
-   "colour": "blue",
+   "colour": "dark_blue",
    "at": "Leader",
    "move": "idle_down",
    "stars": 3,
@@ -73,7 +73,7 @@
   {
    "name": "Aqua Deputy Shelly",
    "sprite": "TeamAquaShelly",
-   "colour": "blue",
+   "colour": "dark_blue",
    "at": "Shelly",
    "move": "idle_down",
    "stars": 3,
@@ -107,7 +107,7 @@
   {
    "name": "Aqua Deputy Matt",
    "sprite": "TeamAquaMatt",
-   "colour": "blue",
+   "colour": "dark_blue",
    "at": "Matt",
    "move": "idle_down",
    "stars": 3,
@@ -141,7 +141,7 @@
   {
    "name": "Aqua Grunt Brine",
    "sprite": "TeamAqua_M",
-   "colour": "blue",
+   "colour": "dark_blue",
    "at": "Spot_1",
    "move": "idle_down",
    "wave": 1,
@@ -168,7 +168,7 @@
   {
    "name": "Aqua Grunt Tess",
    "sprite": "TeamAqua_F",
-   "colour": "blue",
+   "colour": "dark_blue",
    "at": "Spot_2",
    "move": "idle_down",
    "wave": 2,

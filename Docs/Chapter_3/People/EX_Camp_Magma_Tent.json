@@ -35,7 +35,7 @@
   {
    "name": "Team Magma Leader Maxie",
    "sprite": "TeamMagmaMaxie",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "Leader",
    "move": "idle_down",
    "stars": 3,
@@ -73,7 +73,7 @@
   {
    "name": "Magma Deputy Courtney",
    "sprite": "TeamMagmaCourtney",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "Courtney",
    "move": "idle_down",
    "stars": 3,
@@ -107,7 +107,7 @@
   {
    "name": "Magma Deputy Tabitha",
    "sprite": "TeamMagmaTabitha",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "Tabitha",
    "move": "idle_down",
    "stars": 3,
@@ -141,7 +141,7 @@
   {
    "name": "Magma Grunt Basalt",
    "sprite": "TeamMagma_M",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "Spot_1",
    "move": "idle_down",
    "wave": 1,
@@ -168,7 +168,7 @@
   {
    "name": "Magma Grunt Pumice",
    "sprite": "TeamMagma_F",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "Spot_2",
    "move": "idle_down",
    "wave": 2,

@@ -137,7 +137,7 @@ def guest_house():
     plant(r, 12, 92, r.h - 10)
     plant(r, 9, r.w - 26, r.h - 10)
     read(r, "Stove", "The stove. It's Grass type today, so it's a bit damp. Breakfast is salad.", mid + 6, r.wall + 26, 40)
-    read(r, "Trophies", "Three cups for \"Best Guest\". They're all the same guest. He owns the house.", 44, 252, 60)
+    read(r, "Trophies", "Three cups for \"Best Guest\". They're all the same guest. He owns the house.", 60, 246, 50)
     for name, at in {"Host": (132, 122), "Meet": (mid, 236)}.items():
         r.marker(name, *at)
     for i, at in enumerate(((mid - 74, 214), (mid + 78, 226), (r.w - 118, 214), (150, 150), (r.w - 112, 118)), 1):

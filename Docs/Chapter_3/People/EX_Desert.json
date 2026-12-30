@@ -582,7 +582,7 @@
   {
    "name": "Ruin Photographer Hilda",
    "look": "f 3 red|turtleneck white|capri beige|medium|beret|camera 20",
-   "colour": "light_purple",
+   "colour": "lilac",
    "at": "Spot_10",
    "stars": 3,
    "prizes": 5,
@@ -677,7 +677,7 @@
   {
    "name": "Dune Listener Hermione",
    "look": "f 4 cyan|scarf blue|long skirt purple|dark|headband|shell 18",
-   "colour": "light_purple",
+   "colour": "lilac",
    "at": "Spot_12",
    "stars": 4,
    "prizes": 6,
@@ -856,7 +856,7 @@
   {
    "name": "Rug Tester Irwin",
    "look": "m 4 blue|shirt combo wine|capri black|light|bonnet|mug 7",
-   "colour": "wine",
+   "colour": "dark_red",
    "at": "Spot_26",
    "stars": 2,
    "prizes": 4,
@@ -891,7 +891,7 @@
   {
    "name": "Moon Dust Sweeper Selwyn",
    "look": "m 1 blue|jumpsuit blue|jumpsuit blue|pale|beanie black|shell 19",
-   "colour": "light_purple",
+   "colour": "lilac",
    "at": "Spot_33",
    "stars": 2,
    "prizes": 4,
@@ -980,7 +980,7 @@
   {
    "name": "Pillar Hugger Jethro",
    "look": "m 2 green|collared wine|formal brown|light|glasses blue|reader 39",
-   "colour": "brown",
+   "colour": "orange",
    "at": "Spot_30",
    "stars": 3,
    "prizes": 5,
@@ -1017,7 +1017,7 @@
   {
    "name": "Chilli Eater Maxwell",
    "look": "m 1 ginger|t-shirt red|jeans black|light|headband|mug 9",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "Spot_21",
    "stars": 4,
    "prizes": 6,

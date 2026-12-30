@@ -225,7 +225,7 @@
   {
    "name": "Aqua Grunt Brooke",
    "sprite": "TeamAqua_F",
-   "colour": "blue",
+   "colour": "dark_blue",
    "at": "b1",
    "move": "idle_down",
    "stars": 2,
@@ -252,7 +252,7 @@
   {
    "name": "Aqua Grunt Wesley",
    "sprite": "TeamAqua_M",
-   "colour": "blue",
+   "colour": "dark_blue",
    "at": "b2",
    "move": "idle_down",
    "stars": 2,
@@ -279,7 +279,7 @@
   {
    "name": "Aqua Grunt Delilah",
    "sprite": "TeamAqua_F",
-   "colour": "blue",
+   "colour": "dark_blue",
    "at": "b3",
    "move": "idle_down",
    "stars": 2,
@@ -306,7 +306,7 @@
   {
    "name": "Aqua Grunt Gil",
    "sprite": "TeamAqua_M",
-   "colour": "blue",
+   "colour": "dark_blue",
    "at": "b4",
    "move": "idle_down",
    "stars": 2,
@@ -333,7 +333,7 @@
   {
    "name": "Aqua Grunt Nerissa",
    "sprite": "TeamAqua_F",
-   "colour": "blue",
+   "colour": "dark_blue",
    "at": "b5",
    "move": "idle_down",
    "stars": 2,
@@ -360,7 +360,7 @@
   {
    "name": "Magma Grunt Cole",
    "sprite": "TeamMagma_M",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "r1",
    "move": "idle_down",
    "stars": 2,
@@ -387,7 +387,7 @@
   {
    "name": "Magma Grunt Cindy",
    "sprite": "TeamMagma_F",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "r2",
    "move": "idle_down",
    "stars": 2,
@@ -414,7 +414,7 @@
   {
    "name": "Magma Grunt Ashley",
    "sprite": "TeamMagma_F",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "r3",
    "move": "idle_down",
    "stars": 2,
@@ -441,7 +441,7 @@
   {
    "name": "Magma Grunt Bernie",
    "sprite": "TeamMagma_M",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "r4",
    "move": "idle_down",
    "stars": 2,
@@ -468,7 +468,7 @@
   {
    "name": "Magma Grunt Phyllis",
    "sprite": "TeamMagma_F",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "r5",
    "move": "idle_down",
    "stars": 2,
@@ -660,7 +660,7 @@
   {
    "name": "Rocket Partner Archie",
    "sprite": "TeamAquaArchie",
-   "colour": "blue",
+   "colour": "dark_blue",
    "at": "Boss_Archie",
    "move": "idle_down",
    "stars": 5,
@@ -697,7 +697,7 @@
   {
    "name": "Rocket Partner Maxie",
    "sprite": "TeamMagmaMaxie",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "Boss_Maxie",
    "move": "idle_down",
    "stars": 5,
@@ -780,7 +780,7 @@
   {
    "name": "Aqua Grunt Marlin",
    "sprite": "TeamAqua_M",
-   "colour": "blue",
+   "colour": "dark_blue",
    "at": "b6",
    "move": "idle_down",
    "wave": 2,
@@ -807,7 +807,7 @@
   {
    "name": "Aqua Grunt Coral",
    "sprite": "TeamAqua_F",
-   "colour": "blue",
+   "colour": "dark_blue",
    "at": "b7",
    "move": "idle_down",
    "wave": 3,
@@ -834,7 +834,7 @@
   {
    "name": "Magma Grunt Flint",
    "sprite": "TeamMagma_M",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "r6",
    "move": "idle_down",
    "wave": 2,
@@ -861,7 +861,7 @@
   {
    "name": "Magma Grunt Scoria",
    "sprite": "TeamMagma_F",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "r7",
    "move": "idle_down",
    "wave": 3,
@@ -1201,7 +1201,7 @@
   {
    "name": "Lifeguard Seth",
    "look": "m 2 blond|tank red|shorts red|dark|sun hat|flag 29",
-   "colour": "red",
+   "colour": "dark_red",
    "at": "s16b",
    "move": "idle_down",
    "wave": 7,

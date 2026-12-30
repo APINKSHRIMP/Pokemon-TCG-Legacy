@@ -2448,11 +2448,11 @@
       "shop_id": "ex_mart"
     },
     "Deck Seller Hyacinth": {
-      "sprite": "ExShop_02",
-      "message_colour": "light_pink",
+      "sprite": "ExHolonShop_02",
+      "message_colour": "aqua",
       "friendly_name": "Hyacinth",
       "npc_type": "theme_deck_seller",
-      "shop_id": "ex_theme_decks"
+      "shop_id": "holon_theme_decks"
     },
     "Points Clerk Cuthberta": {
       "sprite": "ExShop_03",
@@ -2489,7 +2489,7 @@
     },
     "Pilot Amelia": {
       "sprite": "ExPilot_01",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "friendly_name": "Amelia",
       "npc_type": "pilot"
     },
@@ -2819,7 +2819,7 @@
     },
     "Pilot Bessie": {
       "sprite": "ExHolonForest_01",
-      "message_colour": "blue",
+      "message_colour": "light_blue",
       "friendly_name": "Bessie",
       "npc_type": "pilot"
     },
@@ -2832,12 +2832,12 @@
     },
     "Locker Keeper Hopkin": {
       "sprite": "ExHolonForest_03",
-      "message_colour": "brown",
+      "message_colour": "orange",
       "friendly_name": "Hopkin"
     },
     "Fieldworker Olwyn": {
       "sprite": "ExHolonForest_04",
-      "message_colour": "beige",
+      "message_colour": "yellow",
       "friendly_name": "Olwyn"
     },
     "Stone Reader Selby": {
@@ -2852,12 +2852,12 @@
     },
     "Stationmaster Errol": {
       "sprite": "ExHolonForest_07",
-      "message_colour": "navy",
+      "message_colour": "dark_blue",
       "friendly_name": "Errol"
     },
     "Igloo Owner Ramsay": {
       "sprite": "ExHolonForest_08",
-      "message_colour": "blue",
+      "message_colour": "light_blue",
       "friendly_name": "Ramsay"
     },
     "Patrol Leader Blanche": {
@@ -2879,6 +2879,219 @@
       "sprite": "ExHolonForest_12",
       "message_colour": "purple",
       "friendly_name": "Vesper"
+    },
+    "Ferryman Wystan": {
+      "sprite": "ExHolonIsland_01",
+      "message_colour": "dark_blue",
+      "friendly_name": "Wystan",
+      "npc_type": "pilot"
+    },
+    "Pack Seller Celandine": {
+      "sprite": "ExHolonIsland_02",
+      "message_colour": "purple",
+      "friendly_name": "Celandine",
+      "npc_type": "shop",
+      "shop_id": "crystal_mart"
+    },
+    "Scorekeeper Gervase": {
+      "sprite": "ExHolonIsland_03",
+      "message_colour": "grey",
+      "friendly_name": "Gervase"
+    },
+    "Hermit Nicodemus": {
+      "sprite": "ExHolonIsland_04",
+      "message_colour": "orange",
+      "friendly_name": "Nicodemus"
+    },
+    "Castaway Mungo": {
+      "sprite": "ExHolonIsland_05",
+      "message_colour": "lime",
+      "friendly_name": "Mungo"
+    },
+    "Castaway Ines": {
+      "sprite": "ExHolonIsland_06",
+      "message_colour": "dark_red",
+      "friendly_name": "Ines"
+    },
+    "Theorist Beata": {
+      "sprite": "ExHolonIsland_07",
+      "message_colour": "light_pink",
+      "friendly_name": "Beata"
+    },
+    "Lamplighter Ida": {
+      "sprite": "ExHolonIsland_08",
+      "message_colour": "orange",
+      "friendly_name": "Ida"
+    },
+    "Bather Boniface": {
+      "sprite": "ExHolonIsland_09",
+      "message_colour": "aqua",
+      "friendly_name": "Boniface"
+    },
+    "Spoon Player Effie": {
+      "sprite": "ExHolonIsland_10",
+      "message_colour": "light_pink",
+      "friendly_name": "Effie"
+    },
+    "Torchbearer Godwin": {
+      "sprite": "ExHolonCave_01",
+      "message_colour": "orange",
+      "friendly_name": "Godwin"
+    },
+    "Tea Maker Letitia": {
+      "sprite": "ExHolonCave_02",
+      "message_colour": "orange",
+      "friendly_name": "Letitia"
+    },
+    "Echo Listener Corin": {
+      "sprite": "ExHolonCave_03",
+      "message_colour": "dark_red",
+      "friendly_name": "Corin"
+    },
+    "Crystal Tuner Farquhar": {
+      "sprite": "ExHolonCave_04",
+      "message_colour": "grey",
+      "friendly_name": "Farquhar"
+    },
+    "Runner-Up Berenice": {
+      "sprite": "ExHolonCave_05",
+      "message_colour": "dark_blue",
+      "friendly_name": "Berenice"
+    },
+    "Holon Greeter Tansy": {
+      "sprite": "ExHolonVillage_01",
+      "message_colour": "light_pink",
+      "friendly_name": "Tansy"
+    },
+    "Holon Farmer Godric": {
+      "sprite": "ExHolonVillage_02",
+      "message_colour": "green",
+      "friendly_name": "Godric"
+    },
+    "Milk Monitor Clover": {
+      "sprite": "ExHolonVillage_03",
+      "message_colour": "dark_blue",
+      "friendly_name": "Clover"
+    },
+    "Apple Labeller Quillon": {
+      "sprite": "ExHolonVillage_04",
+      "message_colour": "lime",
+      "friendly_name": "Quillon"
+    },
+    "Dome Inspector Eglantine": {
+      "sprite": "ExHolonVillage_05",
+      "message_colour": "orange",
+      "friendly_name": "Eglantine"
+    },
+    "Telescope Keeper Crispian": {
+      "sprite": "ExHolonVillage_06",
+      "message_colour": "purple",
+      "friendly_name": "Crispian"
+    },
+    "Hum Tuner Melisande": {
+      "sprite": "ExHolonVillage_07",
+      "message_colour": "dark_red",
+      "friendly_name": "Melisande"
+    },
+    "Postman Hezekiah": {
+      "sprite": "ExHolonVillage_08",
+      "message_colour": "dark_blue",
+      "friendly_name": "Hezekiah"
+    },
+    "Lawn Painter Ethelred": {
+      "sprite": "ExHolonVillage_09",
+      "message_colour": "aqua",
+      "friendly_name": "Ethelred"
+    },
+    "Gate Keeper Leofric": {
+      "sprite": "ExHolonVillage_10",
+      "message_colour": "dark_blue",
+      "friendly_name": "Leofric"
+    },
+    "Tea Maker Griselda": {
+      "sprite": "ExHolonLab_01",
+      "message_colour": "purple",
+      "friendly_name": "Griselda"
+    },
+    "Mug Washer Llewellyn": {
+      "sprite": "ExHolonLab_02",
+      "message_colour": "green",
+      "friendly_name": "Llewellyn"
+    },
+    "Report Writer Millicent-Jane": {
+      "sprite": "ExHolonLab_03",
+      "message_colour": "light_pink",
+      "friendly_name": "Millicent-Jane"
+    },
+    "Guest House Keeper Egbert": {
+      "sprite": "ExHolonGuest_01",
+      "message_colour": "orange",
+      "friendly_name": "Egbert"
+    },
+    "Long Stay Guest Hephzibah": {
+      "sprite": "ExHolonGuest_02",
+      "message_colour": "dark_red",
+      "friendly_name": "Hephzibah"
+    },
+    "Pack Seller Peregrine": {
+      "sprite": "ExHolonShop_01",
+      "message_colour": "dark_blue",
+      "friendly_name": "Peregrine",
+      "npc_type": "shop",
+      "shop_id": "holon_mart"
+    },
+    "Card Buyer Fitzwilliam": {
+      "sprite": "ExHolonShop_03",
+      "message_colour": "grey",
+      "friendly_name": "Fitzwilliam",
+      "npc_type": "card_buyer"
+    },
+    "Quiet Enthusiast Mortimer": {
+      "sprite": "ExHolonLake_02",
+      "message_colour": "grey",
+      "friendly_name": "Mortimer"
+    },
+    "Quiet Enthusiast's Wife Cressida": {
+      "sprite": "ExHolonLake_03",
+      "message_colour": "green",
+      "friendly_name": "Cressida"
+    },
+    "Reed Cutter Osbert": {
+      "sprite": "ExHolonLake_04",
+      "message_colour": "green",
+      "friendly_name": "Osbert"
+    },
+    "Tea Stall Keeper Rosalba": {
+      "sprite": "ExHolonLake_05",
+      "message_colour": "light_pink",
+      "friendly_name": "Rosalba",
+      "npc_type": "food_seller",
+      "shop_id": "beach_desserts"
+    },
+    "Fish Whisperer Undine": {
+      "sprite": "ExHolonLake_07",
+      "message_colour": "dark_blue",
+      "friendly_name": "Undine"
+    },
+    "Spike Counter Alphonse": {
+      "sprite": "ExHolonLake_08",
+      "message_colour": "purple",
+      "friendly_name": "Alphonse"
+    },
+    "Stone Sitter Ermintrude": {
+      "sprite": "ExHolonLake_09",
+      "message_colour": "yellow",
+      "friendly_name": "Ermintrude"
+    },
+    "Holiday Neighbour Ptolemy": {
+      "sprite": "ExHolonLake_10",
+      "message_colour": "lime",
+      "friendly_name": "Ptolemy"
+    },
+    "Swan Boat Captain Lorcan": {
+      "sprite": "ExHolonLake_06",
+      "message_colour": "aqua",
+      "friendly_name": "Lorcan"
     }
   },
   "opponents": {
@@ -8958,7 +9171,7 @@
       "coin_reward": "EX Camp 01",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "music": "Jolly_battle (Pinball Hi Score Screen)"
     },
     "Aqua Grunt Wesley": {
@@ -8968,7 +9181,7 @@
       "coin_reward": "EX Camp 02",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "music": "Calm Battle 2 (PMDTD Crystal Cave)"
     },
     "Aqua Grunt Delilah": {
@@ -8978,7 +9191,7 @@
       "coin_reward": "EX Camp 03",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
     },
     "Aqua Grunt Gil": {
@@ -8988,7 +9201,7 @@
       "coin_reward": "EX Camp 04",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "music": "Fun_battle (Pinball Red Field)"
     },
     "Aqua Grunt Nerissa": {
@@ -8998,7 +9211,7 @@
       "coin_reward": "EX Camp 05",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "music": "Jolly_battle (Pinball Hi Score Screen)"
     },
     "Magma Grunt Cole": {
@@ -9008,7 +9221,7 @@
       "coin_reward": "EX Camp 06",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Calm Battle 2 (PMDTD Crystal Cave)"
     },
     "Magma Grunt Cindy": {
@@ -9018,7 +9231,7 @@
       "coin_reward": "EX Camp 07",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
     },
     "Magma Grunt Ashley": {
@@ -9028,7 +9241,7 @@
       "coin_reward": "EX Camp 08",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Fun_battle (Pinball Red Field)"
     },
     "Magma Grunt Bernie": {
@@ -9038,7 +9251,7 @@
       "coin_reward": "EX Camp 09",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Jolly_battle (Pinball Hi Score Screen)"
     },
     "Magma Grunt Phyllis": {
@@ -9048,7 +9261,7 @@
       "coin_reward": "EX Camp 10",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Calm Battle 2 (PMDTD Crystal Cave)"
     },
     "Business Partner Archer": {
@@ -9128,7 +9341,7 @@
       "coin_reward": "EX Camp 18",
       "stars": 5,
       "cash_reward": "420",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "music": "Important_battle (PTCG2 GRs Challenge Cup)",
       "friendly_name": "Archie"
     },
@@ -9139,7 +9352,7 @@
       "coin_reward": "EX Camp 19",
       "stars": 5,
       "cash_reward": "420",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Important_battle (PTCG2 GRs Challenge Cup)",
       "friendly_name": "Maxie"
     },
@@ -9161,7 +9374,7 @@
       "coin_reward": "EX Aqua 01",
       "stars": 3,
       "cash_reward": "300",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "music": "Nice_battle (PTCG2 GRs Grass Water Forts)",
       "friendly_name": "Archie"
     },
@@ -9172,7 +9385,7 @@
       "coin_reward": "EX Aqua 02",
       "stars": 3,
       "cash_reward": "215",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "music": "Medium_battle 2 (PMDTD Amp Plains)"
     },
     "Aqua Deputy Matt": {
@@ -9182,7 +9395,7 @@
       "coin_reward": "EX Aqua 03",
       "stars": 3,
       "cash_reward": "215",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "music": "Medium Battle 5 (PMDX Mt Steel)"
     },
     "Team Magma Leader Maxie": {
@@ -9192,7 +9405,7 @@
       "coin_reward": "EX Magma 01",
       "stars": 3,
       "cash_reward": "300",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)",
       "friendly_name": "Maxie"
     },
@@ -9203,7 +9416,7 @@
       "coin_reward": "EX Magma 02",
       "stars": 3,
       "cash_reward": "215",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
     },
     "Magma Deputy Tabitha": {
@@ -9213,7 +9426,7 @@
       "coin_reward": "EX Magma 03",
       "stars": 3,
       "cash_reward": "215",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "jazzy_battle (PTCG Grass Lightning Club)"
     },
     "Dig Leader Cassandra": {
@@ -9313,7 +9526,7 @@
       "coin_reward": "EX Desert 11",
       "stars": 3,
       "cash_reward": "225",
-      "message_colour": "light_purple",
+      "message_colour": "lilac",
       "music": "Medium Battle 5 (PMDX Mt Steel)"
     },
     "Thunder Collector Gladys": {
@@ -9333,7 +9546,7 @@
       "coin_reward": "EX Desert 15",
       "stars": 4,
       "cash_reward": "260",
-      "message_colour": "light_purple",
+      "message_colour": "lilac",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
     "Tomb Guide Brenda": {
@@ -9413,7 +9626,7 @@
       "coin_reward": "EX Camp 21",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "music": "Jolly_battle (Pinball Hi Score Screen)"
     },
     "Aqua Grunt Coral": {
@@ -9423,7 +9636,7 @@
       "coin_reward": "EX Camp 22",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "music": "Calm Battle 2 (PMDTD Crystal Cave)"
     },
     "Magma Grunt Flint": {
@@ -9433,7 +9646,7 @@
       "coin_reward": "EX Camp 23",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
     },
     "Magma Grunt Scoria": {
@@ -9443,7 +9656,7 @@
       "coin_reward": "EX Camp 24",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Fun_battle (Pinball Red Field)"
     },
     "Scout Bertha": {
@@ -9613,7 +9826,7 @@
       "coin_reward": "EX Camp 41",
       "stars": 4,
       "cash_reward": "260",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
     },
     "Rocket Rep Greta": {
@@ -9633,7 +9846,7 @@
       "coin_reward": "EX Aqua 04",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "music": "Fun_battle (Pinball Red Field)"
     },
     "Aqua Grunt Tess": {
@@ -9643,7 +9856,7 @@
       "coin_reward": "EX Aqua 05",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "blue",
+      "message_colour": "dark_blue",
       "music": "Jolly_battle (Pinball Hi Score Screen)"
     },
     "Magma Grunt Basalt": {
@@ -9653,7 +9866,7 @@
       "coin_reward": "EX Magma 04",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Fun_battle (Pinball Red Field)"
     },
     "Magma Grunt Pumice": {
@@ -9663,7 +9876,7 @@
       "coin_reward": "EX Magma 05",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Jolly_battle (Pinball Hi Score Screen)"
     },
     "Cactus Gardener Edwina": {
@@ -9723,7 +9936,7 @@
       "coin_reward": "EX Desert 24",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "wine",
+      "message_colour": "dark_red",
       "music": "Fun_battle (Pinball Red Field)"
     },
     "Duck Fan Hattie": {
@@ -9743,7 +9956,7 @@
       "coin_reward": "EX Desert 26",
       "stars": 2,
       "cash_reward": "190",
-      "message_colour": "light_purple",
+      "message_colour": "lilac",
       "music": "Calm Battle 2 (PMDTD Crystal Cave)"
     },
     "Long Way Walker Nathaniel": {
@@ -9793,7 +10006,7 @@
       "coin_reward": "EX Desert 33",
       "stars": 4,
       "cash_reward": "260",
-      "message_colour": "red",
+      "message_colour": "dark_red",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
     "Bin Archaeologist Tilda": {
@@ -9883,7 +10096,7 @@
       "coin_reward": "EX Tomb Steel 02",
       "stars": 4,
       "cash_reward": "260",
-      "message_colour": "light_purple",
+      "message_colour": "lilac",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
     },
     "Tin Percussionist Ferris": {
@@ -10803,7 +11016,7 @@
       "coin_reward": "EX Desert 31",
       "stars": 3,
       "cash_reward": "225",
-      "message_colour": "brown",
+      "message_colour": "orange",
       "music": "Medium Battle 5 (PMDX Mt Steel)"
     },
     "Cave Bat Counter Ike": {
@@ -11093,7 +11306,7 @@
       "coin_reward": "Holon Forest 01",
       "stars": 3,
       "cash_reward": "225",
-      "message_colour": "brown",
+      "message_colour": "orange",
       "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
     },
     "Boulder Climber Oonagh": {
@@ -11103,7 +11316,7 @@
       "coin_reward": "Holon Forest 02",
       "stars": 3,
       "cash_reward": "225",
-      "message_colour": "red",
+      "message_colour": "light_red",
       "music": "jazzy_battle (PTCG Grass Lightning Club)"
     },
     "Dog Walker Dermot": {
@@ -11113,7 +11326,7 @@
       "coin_reward": "Holon Forest 03",
       "stars": 3,
       "cash_reward": "225",
-      "message_colour": "wine",
+      "message_colour": "dark_red",
       "music": "Medium Battle 5 (PMDX Mt Steel)"
     },
     "Leaf Sweeper Delia": {
@@ -11143,7 +11356,7 @@
       "coin_reward": "Holon Forest 06",
       "stars": 3,
       "cash_reward": "225",
-      "message_colour": "navy",
+      "message_colour": "dark_blue",
       "music": "jazzy_battle (PTCG Grass Lightning Club)"
     },
     "Explorer Cassius": {
@@ -11163,7 +11376,7 @@
       "coin_reward": "Holon Forest 08",
       "stars": 3,
       "cash_reward": "225",
-      "message_colour": "pink",
+      "message_colour": "light_pink",
       "music": "Medium_battle 2 (PMDTD Amp Plains)"
     },
     "Angler Osmond": {
@@ -11173,7 +11386,7 @@
       "coin_reward": "Holon Forest 09",
       "stars": 3,
       "cash_reward": "225",
-      "message_colour": "beige",
+      "message_colour": "yellow",
       "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
     },
     "Birdwatcher Linnet": {
@@ -11203,7 +11416,7 @@
       "coin_reward": "Holon Forest 12",
       "stars": 3,
       "cash_reward": "225",
-      "message_colour": "navy",
+      "message_colour": "dark_blue",
       "music": "Medium_battle 2 (PMDTD Amp Plains)"
     },
     "Plumber Amory": {
@@ -11213,7 +11426,7 @@
       "coin_reward": "Holon Forest 13",
       "stars": 3,
       "cash_reward": "225",
-      "message_colour": "blue",
+      "message_colour": "light_blue",
       "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
     },
     "Metal Collector Roscoe": {
@@ -11233,7 +11446,7 @@
       "coin_reward": "Holon Forest 15",
       "stars": 4,
       "cash_reward": "250",
-      "message_colour": "beige",
+      "message_colour": "yellow",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
     "Ghost Hunter Wolfgang": {
@@ -11263,7 +11476,7 @@
       "coin_reward": "Holon Forest 18",
       "stars": 4,
       "cash_reward": "250",
-      "message_colour": "red",
+      "message_colour": "light_red",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
     "Nearly There Algernon": {
@@ -11283,7 +11496,7 @@
       "coin_reward": "Holon Forest 20",
       "stars": 4,
       "cash_reward": "250",
-      "message_colour": "blue",
+      "message_colour": "light_blue",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
     },
     "Doll Mender Agnetha": {
@@ -11293,7 +11506,7 @@
       "coin_reward": "Holon Forest 21",
       "stars": 4,
       "cash_reward": "250",
-      "message_colour": "wine",
+      "message_colour": "dark_red",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
     "Cartographer Jolyon": {
@@ -11313,7 +11526,7 @@
       "coin_reward": "Holon Forest 23",
       "stars": 4,
       "cash_reward": "250",
-      "message_colour": "brown",
+      "message_colour": "orange",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
     },
     "Tree Hugger Unity": {
@@ -11324,6 +11537,1039 @@
       "stars": 4,
       "cash_reward": "250",
       "message_colour": "green",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Sunbather Balfour": {
+      "sprite": "ExHolonIsland_11",
+      "deck": "Factor Fifty",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 01",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_red",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Shell Collector Dinah": {
+      "sprite": "ExHolonIsland_12",
+      "deck": "She Sells",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 02",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "aqua",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Gardener Fidelia": {
+      "sprite": "ExHolonIsland_13",
+      "deck": "Do Not Water After Dark",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 03",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "green",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Electrician Laszlo": {
+      "sprite": "ExHolonIsland_14",
+      "deck": "Mind The Puddle",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 04",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "yellow",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Yoga Teacher Amabel": {
+      "sprite": "ExHolonIsland_15",
+      "deck": "And Breathe Out",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 05",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "light_pink",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Camp Cook Conrad": {
+      "sprite": "ExHolonIsland_16",
+      "deck": "Boil In The Bag",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 06",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "orange",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Captain Augustus": {
+      "sprite": "ExHolonIsland_17",
+      "deck": "Goes Down With The Ship",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 07",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Bog Guide Dougal": {
+      "sprite": "ExHolonIsland_18",
+      "deck": "Left My Boot In It",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 08",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "green",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Stargazer Zenobia": {
+      "sprite": "ExHolonIsland_19",
+      "deck": "Nine Lives Not Out",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 09",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "purple",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Pilgrim Bede": {
+      "sprite": "ExHolonIsland_20",
+      "deck": "Third In The Queue",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 10",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "orange",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Referee Honoria": {
+      "sprite": "ExHolonIsland_21",
+      "deck": "Page Four Paragraph Two",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 11",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Rival Emil": {
+      "sprite": "ExHolonIsland_22",
+      "deck": "Mum Said I Could",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 12",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "aqua",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Lighthouse Keeper Hedda": {
+      "sprite": "ExHolonIsland_23",
+      "deck": "Rock Ahead",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 13",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_red",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Dragon Fan Tiberius": {
+      "sprite": "ExHolonIsland_24",
+      "deck": "Not To Scale",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 14",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "purple",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Sculptor Faustina": {
+      "sprite": "ExHolonIsland_25",
+      "deck": "Leave The Wobbly Bit",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 15",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "orange",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Twin Rufina": {
+      "sprite": "ExHolonIsland_26",
+      "deck": "My Sister Is Worse",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 16",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "light_pink",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Twin Rosalba": {
+      "sprite": "ExHolonIsland_27",
+      "deck": "My Sister Started It",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 17",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "aqua",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
+    },
+    "Medium Damaris": {
+      "sprite": "ExHolonIsland_28",
+      "deck": "It Was The Wind",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 18",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "purple",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Dragon Keeper Thessaly": {
+      "sprite": "ExHolonIsland_29",
+      "deck": "Here Be Dragons Please",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 19",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "dark_red",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)",
+      "friendly_name": "Thessaly"
+    },
+    "Insurance Agent Claudius": {
+      "sprite": "ExHolonIsland_30",
+      "deck": "Act Of Snorlax",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 20",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "grey",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
+    },
+    "Gossip Eulalia": {
+      "sprite": "ExHolonIsland_31",
+      "deck": "You Didn't Hear It From Me",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 21",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "dark_red",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Night Fisher Gunnar": {
+      "sprite": "ExHolonIsland_32",
+      "deck": "The One That Got Away",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 22",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "dark_blue",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Kite Flyer Caleb": {
+      "sprite": "ExHolonIsland_33",
+      "deck": "String Theory",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 23",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "aqua",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
+    },
+    "Poet Apollonia": {
+      "sprite": "ExHolonIsland_34",
+      "deck": "Nothing Rhymes With Xatu",
+      "prize_cards": 6,
+      "coin_reward": "Holon Island 24",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "light_pink",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Cave Guide Alban": {
+      "sprite": "ExHolonCave_06",
+      "deck": "Ow And Other Rocks",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 01",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "green",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Mushroom Picker Ilse": {
+      "sprite": "ExHolonCave_07",
+      "deck": "One Of Them Is A Hat",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 02",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "lime",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
+    },
+    "Pond Inspector Fulbert": {
+      "sprite": "ExHolonCave_08",
+      "deck": "Slightly Damp Throughout",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 03",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "green",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Sock Dryer Greville": {
+      "sprite": "ExHolonCave_09",
+      "deck": "One Size Fits Nobody",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 04",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "orange",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Camper Birgitta": {
+      "sprite": "ExHolonCave_10",
+      "deck": "The Tent Is Fine",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 05",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "yellow",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
+    },
+    "Rubber Duck Owner Ghislaine": {
+      "sprite": "ExHolonCave_11",
+      "deck": "Quackers",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 06",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "yellow",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Plumber Valdemar": {
+      "sprite": "ExHolonCave_12",
+      "deck": "It Was Like That When I Got Here",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 07",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "dark_blue",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Opera Singer Carlotta": {
+      "sprite": "ExHolonCave_13",
+      "deck": "Mind The Glasses",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 08",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "light_pink",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
+    },
+    "Matchmaker Philothea": {
+      "sprite": "ExHolonCave_14",
+      "deck": "They Would Look Lovely Together",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 09",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "light_pink",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Coin Diver Hannibal": {
+      "sprite": "ExHolonCave_15",
+      "deck": "Heads Under Water",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 10",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "aqua",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Bridge Tester Wulfric": {
+      "sprite": "ExHolonCave_16",
+      "deck": "Probably Holds One",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 11",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "dark_blue",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
+    },
+    "Sunbather Joan": {
+      "sprite": "ExHolonCave_17",
+      "deck": "Twelve Minutes A Day",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 12",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "dark_red",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Lost Property Clerk Anatole": {
+      "sprite": "ExHolonCave_18",
+      "deck": "Has Anybody Seen My",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 13",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "orange",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Night Owl Theodosia": {
+      "sprite": "ExHolonCave_19",
+      "deck": "Five More Minutes",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 14",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "purple",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
+    },
+    "Towel Reserver Kasimir": {
+      "sprite": "ExHolonCave_20",
+      "deck": "This Rock Is Taken",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 15",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "aqua",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Professional Loser Aubrey": {
+      "sprite": "ExHolonCave_21",
+      "deck": "The Taking Part",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 16",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "orange",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Flower Arranger Candida": {
+      "sprite": "ExHolonCave_22",
+      "deck": "Bit Of Colour By The Door",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 17",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "light_pink",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
+    },
+    "Statistician Alvar": {
+      "sprite": "ExHolonCave_23",
+      "deck": "Two Out Of Three Ain't Data",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 18",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "dark_blue",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Crystal Champion": {
+      "sprite": "ExHolonCave_24",
+      "deck": "Runner Up Nine Times",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 19",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "purple",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "friendly_name": "Champion"
+    },
+    "Bat Counter Hilary": {
+      "sprite": "ExHolonCave_25",
+      "deck": "Four Hundred And Two",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 20",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "grey",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
+    },
+    "Museum Curator Lucretia": {
+      "sprite": "ExHolonCave_26",
+      "deck": "Please Do Not Touch",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 21",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "dark_red",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Mountaineer Zoltan": {
+      "sprite": "ExHolonCave_27",
+      "deck": "Wrong Way Up",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 22",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "dark_red",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Whistler Sacha": {
+      "sprite": "ExHolonCave_28",
+      "deck": "In One Ear",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 23",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "dark_blue",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
+    },
+    "Wizard Ichabod": {
+      "sprite": "ExHolonCave_29",
+      "deck": "Is This Your Card",
+      "prize_cards": 6,
+      "coin_reward": "Holon Cave 24",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "purple",
+      "music": "Important_battle (PTCG2 GRs Challenge Cup)"
+    },
+    "Holon Lass Mirabel": {
+      "sprite": "ExHolonVillage_11",
+      "deck": "Lovely Pink Afternoon",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 01",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "light_pink",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Bee Keeper Dunstan": {
+      "sprite": "ExHolonVillage_12",
+      "deck": "Bees But Heavier",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 02",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "yellow",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Cat Sitter Petronella": {
+      "sprite": "ExHolonVillage_13",
+      "deck": "The Cat's On The Tower",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 03",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "purple",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Kite Flyer Corwin": {
+      "sprite": "ExHolonVillage_14",
+      "deck": "Bats In A Tin",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 04",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "yellow",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Potholer Gudrun": {
+      "sprite": "ExHolonVillage_15",
+      "deck": "Sand In My Sandwich",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 05",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "orange",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Ice Cream Seller Fidelma": {
+      "sprite": "ExHolonVillage_16",
+      "deck": "Four Seasons By Lunchtime",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 06",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "aqua",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Bell Ringer Aldwin": {
+      "sprite": "ExHolonVillage_17",
+      "deck": "Both Ends Of The Battery",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 07",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Window Cleaner Blodwen": {
+      "sprite": "ExHolonVillage_18",
+      "deck": "Smells Of Lemon",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 08",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "yellow",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Holon Mentor Augustin": {
+      "sprite": "ExHolonVillage_19",
+      "deck": "Read The Question",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 09",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_red",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Crossword Setter Sophronia": {
+      "sprite": "ExHolonVillage_20",
+      "deck": "Six Letters Down",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 10",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "lime",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Trampolinist Ludo": {
+      "sprite": "ExHolonVillage_21",
+      "deck": "Mind The Ceiling",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 11",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Dog Groomer Hildegard": {
+      "sprite": "ExHolonVillage_22",
+      "deck": "Good Boys Don't Rust",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 12",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_red",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Fire Marshal Ragnar": {
+      "sprite": "ExHolonVillage_23",
+      "deck": "In Case Of Emergency",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 13",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_red",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Holon Adventurer Zenobia": {
+      "sprite": "ExHolonVillage_24",
+      "deck": "Bone To Pick",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 14",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "orange",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Lightning Counter Antigone": {
+      "sprite": "ExHolonVillage_25",
+      "deck": "One Mississippi",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 15",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "yellow",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Balloon Pilot Aurelius": {
+      "sprite": "ExHolonVillage_26",
+      "deck": "Nobody Look Down",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 16",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "orange",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Lamp Collector Clothilde": {
+      "sprite": "ExHolonVillage_27",
+      "deck": "Leave The Light On",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 17",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Holon Researcher Octavian": {
+      "sprite": "ExHolonVillage_28",
+      "deck": "It Was Fine Yesterday",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 18",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "purple",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Dragon Barber Evander": {
+      "sprite": "ExHolonVillage_29",
+      "deck": "Short Back And Fire",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 19",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_red",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Holon Head Researcher": {
+      "sprite": "ExHolonVillage_30",
+      "deck": "The Last Word",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 20",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "purple",
+      "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)",
+      "friendly_name": "Head Researcher"
+    },
+    "Tide Table Printer Hermia": {
+      "sprite": "ExHolonVillage_32",
+      "deck": "High Tide At Half Four",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 22",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Spare Key Cutter Zachariah": {
+      "sprite": "ExHolonVillage_33",
+      "deck": "Which One Are You",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 23",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Statistician Maximilian": {
+      "sprite": "ExHolonLab_04",
+      "deck": "Seven Out Of Ten",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lab 01",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Goggle Tester Thomasina": {
+      "sprite": "ExHolonLab_05",
+      "deck": "Safety Third",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lab 02",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "aqua",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Night Shift Researcher Balthazar": {
+      "sprite": "ExHolonLab_06",
+      "deck": "Four In The Morning",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lab 03",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Fossil Cataloguer Eudora": {
+      "sprite": "ExHolonLab_07",
+      "deck": "Filed Under Miscellaneous",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lab 04",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "orange",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Sleepwalker Endymion": {
+      "sprite": "ExHolonGuest_03",
+      "deck": "Not Even Awake",
+      "prize_cards": 6,
+      "coin_reward": "Holon Guest 01",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Duvet Reviewer Eugenie": {
+      "sprite": "ExHolonGuest_04",
+      "deck": "Four And A Half Pillows",
+      "prize_cards": 6,
+      "coin_reward": "Holon Guest 02",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "aqua",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Binder Polisher Seraphim": {
+      "sprite": "ExHolonShop_04",
+      "deck": "Don't Touch The Edges",
+      "prize_cards": 6,
+      "coin_reward": "Holon Shop 01",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "purple",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Rule Reader Eugenia": {
+      "sprite": "ExHolonShop_05",
+      "deck": "Turn To Page Nine",
+      "prize_cards": 6,
+      "coin_reward": "Holon Shop 02",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Pebble Skimmer Ottilie": {
+      "sprite": "ExHolonLake_11",
+      "deck": "Nine Bounces",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 01",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "aqua",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Balloon Animal Artist Casimir": {
+      "sprite": "ExHolonLake_12",
+      "deck": "Please Don't Squeeze",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 02",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "light_pink",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Bird Imitator Clementina": {
+      "sprite": "ExHolonLake_13",
+      "deck": "That Was Me Sorry",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 03",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "orange",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Mud Bather Garth": {
+      "sprite": "ExHolonLake_14",
+      "deck": "Up To My Knees",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 04",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "orange",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Yoga Teacher Anneliese": {
+      "sprite": "ExHolonLake_15",
+      "deck": "Breathe In And Attack",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 05",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "lime",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Jetty Measurer Clement": {
+      "sprite": "ExHolonLake_16",
+      "deck": "Thirty-One Planks",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 06",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Nap Champion Dudley": {
+      "sprite": "ExHolonLake_17",
+      "deck": "Wake Me When It's My Turn",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 07",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "green",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Owl Watcher Philippina": {
+      "sprite": "ExHolonLake_18",
+      "deck": "Three In The Bushes",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 08",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "purple",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Lily Counter Celandine": {
+      "sprite": "ExHolonLake_19",
+      "deck": "Please Keep Off The Lilies",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 09",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "light_pink",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Submarine Owner Leander": {
+      "sprite": "ExHolonLake_20",
+      "deck": "It Goes Down",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 10",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "yellow",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Rowing Coach Boadicea": {
+      "sprite": "ExHolonLake_21",
+      "deck": "And Stroke And Stroke",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 11",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_red",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Island Hopper Ferdinand": {
+      "sprite": "ExHolonLake_22",
+      "deck": "One Foot On Each",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 12",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "orange",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Fossil Hunter Araceli": {
+      "sprite": "ExHolonLake_23",
+      "deck": "Older Than My Gran",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 13",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "orange",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Kettle Whisperer Wilfrid": {
+      "sprite": "ExHolonLake_24",
+      "deck": "Rolling Boil",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 14",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_red",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Echo Collector Sunniva": {
+      "sprite": "ExHolonLake_25",
+      "deck": "Same Again Same Again",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 15",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "aqua",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Coral Knitter Eulalia": {
+      "sprite": "ExHolonLake_26",
+      "deck": "Knit One Pearl One",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 16",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "purple",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Stilt Walker Lancelot": {
+      "sprite": "ExHolonLake_27",
+      "deck": "Long Way Down",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 17",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Winter Swimmer Hedvig": {
+      "sprite": "ExHolonLake_28",
+      "deck": "It's Fine Once You're In",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 18",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Lake Warden Ondine": {
+      "sprite": "ExHolonLake_29",
+      "deck": "Same As Yesterday",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 19",
+      "stars": 5,
+      "cash_reward": "285",
+      "message_colour": "dark_blue",
+      "music": "Serious Battle (PTCG2 GR Rises to Power)"
+    },
+    "Oar Polisher Thelonius": {
+      "sprite": "ExHolonLake_30",
+      "deck": "Dragon In The Boathouse",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 20",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Fog Photographer Ghislaine": {
+      "sprite": "ExHolonLake_31",
+      "deck": "Lovely Grey Picture",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 21",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "grey",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Moonlight Rower Peverell": {
+      "sprite": "ExHolonLake_32",
+      "deck": "One Oar Short",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 22",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "purple",
+      "music": "Tense Battle 2 (PMDX Buried Relic)"
+    },
+    "Retired Ferryman Ichabod": {
+      "sprite": "ExHolonLake_33",
+      "deck": "My Last Crossing",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 23",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "orange",
+      "music": "Hard Battle 4 (PMDX Magma Cavern)"
+    },
+    "Reflection Critic Venetia-Rose": {
+      "sprite": "ExHolonLake_34",
+      "deck": "Better Upside Down",
+      "prize_cards": 6,
+      "coin_reward": "Holon Lake 24",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_red",
+      "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
+    },
+    "Holon Scientist Alphonsus": {
+      "sprite": "ExHolonVillage_31",
+      "deck": "My Theory Bit Me",
+      "prize_cards": 6,
+      "coin_reward": "Holon Village 21",
+      "stars": 4,
+      "cash_reward": "260",
+      "message_colour": "dark_blue",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     }
   }

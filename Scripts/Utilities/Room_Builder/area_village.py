@@ -117,6 +117,7 @@ FALL_X = 1370
 STREAM_IN = [(FALL_X, 392), (FALL_X, 470), (1340, 540), (1250, 600), (1200, 640)]
 STREAM_OUT = [(1190, 990), (1290, 1060), (1420, 1110), (1560, 1150), (1650, 1230), (1680, 1360), (1650, 1500), (1690, 1620), (1680, 1800)]
 LOCK = (1478, 1150)
+DEBUG_AT = (1590, 1440)
 FIELDS = ((56, 1000, 196, 1150), (250, 1000, 410, 1150), (56, 1210, 196, 1360), (250, 1210, 410, 1360))
 WAYS = (([(FOREST_X, -30), (300, 120), (330, 260), (420, 400), (520, 450), (900, 452)], 74),
         ([(900, 452), (1120, 456), (1300, 440), (1420, 446), (1530, 450)], 62), ([(STEPS, 440), (STEPS, 500), (1560, 640), (1560, 800)], 58),
@@ -249,10 +250,11 @@ def village():
     ends(t)
     lamps(t)
     dressing(t)
+    keep_clear(t, [DEBUG_AT, *VILLAGE_PEOPLE.values()])
     woods(t)
     walls(t)
     marks(t, VILLAGE_MARKS, VILLAGE_PEOPLE)
-    t.person("MR.DEBUG", 1800, 1500)
+    t.person("MR.DEBUG", *DEBUG_AT)
     return t
 
 
@@ -414,6 +416,12 @@ def sow(t, fields):
 def tower(t):
     """The transmitter on its stone, with three little domes round it that the cards show and nobody can explain."""
     im = drawn(VILLAGE, 1, 196, colours=44)
+    thin = np.array(im)
+    solid = thin[:, :, 3] > 200
+    for way in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        solid &= shift(thin[:, :, 3] > 200, *way)
+    thin[~solid] = 0
+    thin = Image.fromarray(thin)
     base = CY + 74
     glow = night_glow(VILLAGE, "108_night_holon_village", 1, im.size)
     px, top = np.asarray(im).astype(int), round(im.height * 0.24)
@@ -422,7 +430,7 @@ def tower(t):
     arc = np.array(glow)
     arc[hot] = (255, 240, 150, 255)
     shadow(t, 196, CX, base)
-    t.build(im, CX, base, depth=74, inset=8, glow=Image.fromarray(arc))
+    t.build(thin, CX, base, depth=74, inset=8, glow=Image.fromarray(arc))
     t.take(CX - 104, base - im.height, CX + 104, base + 12)
     t.light(CX, base - im.height + 26, 3.6, 0.9)
     t.light(CX, base - 40, 3.0, 0.5)
@@ -664,20 +672,26 @@ def walls(t):
         t.solid(x, 0, 16, H)
 
 
+def keep_clear(t, spots):
+    """No tree in front of anybody."""
+    for x, y in spots:
+        t.take(x - 28, y - 20, x + 28, y + 64)
+
+
 def marks(t, places, people):
     for name, at in {**places, **people}.items():
         t.marker(name, *at)
 
 
 VILLAGE_MARKS = {"Arrive": (330, 230), "Tower_Front": (CX, CY + 104), "Lab_Front": (900, 398), "Farm_Gate": (300, 730), "Circle": CIRCLE[:2], "Boss": (1240, 1396), "Lake_Gate": (LAKE_X, 1610), "Guest_Front": (610, 1430), "Shop_Front": (900, 1434),
-                 "Observatory_Front": (1530, 326), "Orchard": (1600, 900), "Well_Front": (290, 880), "Meet": (820, 1130)}
+                 "Observatory_Front": (1530, 326), "Orchard": (1600, 900), "Well_Front": (290, 880), "Meet": (820, 1150)}
 VILLAGE_PEOPLE = {"Spot_%d" % i: at for i, at in enumerate((
     (390, 340), (480, 470), (640, 450), (1190, 450), (1580, 330), (1550, 560),            # the road and the hill
     (740, 860), (1060, 860), (820, 960), (980, 960), (640, 760), (1160, 760),              # round the tower
     (222, 1080), (222, 1280), (130, 1182), (340, 1182), (300, 720), (250, 1404),           # the farm
     (1600, 780), (1700, 1000), (1560, 1020), (1420, 800),                                  # the orchard
-    (756, 1230), (560, 1452), (760, 1470), (1020, 1470), (1140, 1360), (1330, 1390), (1150, 1440), (1300, 1470), (1360, 1570), (470, 1470),    # the south
-    (430, 760), (480, 936), (620, 1150), (1180, 1140), (1330, 700), (780, 420), (1020, 420), (1480, 470)), 1)}
+    (756, 1230), (560, 1452), (760, 1470), (1020, 1470), (1140, 1360), (1330, 1390), (1150, 1440), (1300, 1470), (1396, 1566), (540, 1484),    # the south
+    (430, 760), (454, 916), (620, 1150), (1180, 1140), (1372, 730), (780, 420), (1020, 420), (1480, 470)), 1)}
 
 
 # -- the lake -------------------------------------------------------------------------------------------------
@@ -691,6 +705,7 @@ RANGE = [(1180, -40), (1200, 90), (1330, 170), (1480, 240), (1640, 300), (1800, 
 DECKS = ((360, 738, 640, 780), (600, 690, 730, 808), (700, 752, 850, 794), (1160, 752, 1330, 794), (1300, 676, 1440, 800), (1392, 640, 1434, 700), (1360, 540, 1490, 646), (1430, 720, 1600, 762), (1560, 690, 1700, 806),
          (1622, 790, 1664, 960), (1570, 930, 1710, 1040), (1430, 966, 1590, 1008), (1330, 920, 1450, 1040), (1370, 1020, 1412, 1310), (1000, 870, 1042, 1060), (950, 1030, 1096, 1136), (1000, 1120, 1042, 1340),
          (984, 290, 1026, 480), (940, 450, 1070, 548), (984, 530, 1026, 670), (640, 1080, 682, 1330), (590, 1010, 730, 1100), (760, 1180, 802, 1330))
+LAKE_DEBUG_AT = (1930, 1262)
 FERRY_AT, FERRY_DECK = (1254, 1240), (1140, 1200, 1182, 1330)
 LAKE_WAYS = (([(VILLAGE_X, -30), (430, 100), (400, 220), (330, 340), (290, 520), (300, 760), (330, 960), (350, 1140), (430, 1290), (560, 1390), (800, 1400), (1020, 1390), (1200, 1380), (1400, 1370), (1560, 1360), (1720, 1330), (1840, 1260)], 60),
              ([(400, 200), (560, 220), (780, 224), (1000, 240), (1130, 236)], 56), ([(1000, 240), (1004, 320)], 50), ([(300, 760), (380, 760)], 50), ([(300, 520), (180, 560), (130, 640)], 46), ([(330, 960), (200, 1000), (130, 1080)], 46),
@@ -796,9 +811,11 @@ def lake():
     for x, y in LANTERNS:
         lake_lamp(t, x, y)
     growing(t)
+    keep_clear(t, [LAKE_DEBUG_AT, *LAKE_PEOPLE.values()])
     lake_woods(t)
     lake_walls(t, high)
     marks(t, LAKE_MARKS, LAKE_PEOPLE)
+    t.person("MR.DEBUG", *LAKE_DEBUG_AT)
     return t
 
 
@@ -853,6 +870,7 @@ def range_of_spikes(t, high):
         if len(ys):
             rows.append((int(ys.max()) + int(rng.integers(0, 9)), x, int(rng.integers(38, 66)), int(rng.integers(44, 110))))
     rows.sort()
+    t.spikes = [(x, y) for y, x, _, _ in rows[::3] + rows[-12:]]
     pieces = [(spike(w, h, float(rng.uniform(-0.9, 0.9)), 100 + i), x, y) for i, (y, x, w, h) in enumerate(rows)]
     for im, x, y in pieces:
         if t.water[max(0, y - 40):min(LH, y + 60), min(LW - 1, max(0, x))].any():
@@ -998,7 +1016,7 @@ def carved(t):
 
 
 def benches(t):
-    for x, y in ((1840, 1234), (1090, 222), (560, 206), (330, 1296), (212, 1052)):
+    for x, y in ((1840, 1234), (1090, 222), (560, 206), (330, 1296), (74, 1052)):
         t.thing(drawn(LAMPS, 8, 40), x, y, depth=12)
     t.read("Bench", "A bench with a view. The view's looking back. It doesn't mean anything by it.", 1840, 1236, 50)
 
@@ -1121,7 +1139,7 @@ def lake_woods(t):
     whole = t.grass
     ys, xs = np.indices((LH, LW))
     edge = (ys < 130) & (xs < 1190) | (xs < 72) | (xs < 240) & (ys < 480) | (ys > 1530) & (xs < 1380) | (xs < 260) & (ys > 1150) | (ys > 1440) & (xs < 440) | (ys > LH - 50) | (xs > LW - 60) & (ys > 1160)
-    t.grass = whole & edge
+    t.grass = t.thicket = whole & edge
     for _ in range(3):
         t.grow(("large", "large_dark", *blue), 14, 40, LW - 14, LH + 20, 60, 44, 0.6, keep=20, loose=16, tall=40)
     for _ in range(8):
@@ -1143,13 +1161,13 @@ def lake_walls(t, high):
     t.block(picture_of(shut), 8)
 
 
-LAKE_MARKS = {"Arrive": (404, 214), "Boat_Arrival": (1161, 1262), "Ferry": (1161, 1226), "Isle": (1010, 836), "Boss": (940, 1384), "Water_Post": (980, 1384), "West_Deck": (665, 770), "South_Deck": (1022, 1090), "East_Deck": (1640, 1000),
+LAKE_MARKS = {"Arrive": (404, 214), "Boat_Arrival": (1161, 1262), "Ferry": (1161, 1226), "Ferry_Shore": (1161, 1372), "Pole": (936, 1372), "Isle": (1010, 836), "Boss": (940, 1384), "Water_Post": (980, 1384), "West_Deck": (665, 770), "South_Deck": (1022, 1090), "East_Deck": (1640, 1000),
               "Tea": (1640, 770), "North_Deck": (1004, 510), "Meadow": (1720, 1350), "Village_Road": (400, 200)}
 LAKE_PEOPLE = {"Spot_%d" % i: at for i, at in enumerate((
-    (560, 220), (800, 226), (1090, 240), (330, 330), (290, 540), (200, 580), (320, 700), (330, 960), (200, 1020), (400, 1250), (560, 1392), (690, 1396),    # the shore from the road to the hut
+    (560, 220), (800, 226), (1090, 240), (330, 330), (290, 540), (200, 580), (320, 700), (330, 960), (176, 1076), (400, 1250), (560, 1392), (690, 1396),    # the shore from the road to the hut
     (630, 780), (700, 780), (966, 508), (1044, 508), (900, 800), (1120, 800), (1330, 770), (1410, 770), (1400, 620), (1450, 620), (1600, 770), (1670, 766),           # the water
     (1600, 1010), (1680, 1010), (1360, 1010), (1420, 1010), (980, 1100), (1070, 1100), (620, 1070), (700, 1070), (780, 1240),
-    (1100, 1390), (1390, 1390), (1560, 1360), (1720, 1330), (1840, 1260), (1450, 1550), (1550, 1550), (560, 1540), (640, 1530), (1330, 1530)), 1)}
+    (1100, 1390), (1390, 1390), (1560, 1360), (1720, 1330), (1840, 1260), (1450, 1550), (1550, 1550), (560, 1540), (500, 1524), (1330, 1530)), 1)}
 
 
 MAPS = {"Holon_Village": village, "Holon_Lab": lab, "Holon_Guest_House": guest_house, "Holon_Card_Shop": card_shop, "Holon_Lake": lake}

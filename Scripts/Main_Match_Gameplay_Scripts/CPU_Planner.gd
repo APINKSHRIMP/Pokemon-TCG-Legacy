@@ -364,7 +364,7 @@ func _prelude(st: Dictionary, s_key: String) -> void:
 		if from == "" or c.metadata.get("supertype", "") != "Pokémon":
 			continue
 		for m in mons:
-			if _name(m) == from and not m["new"]:
+			if _name(m).replace(" δ", "") == from and not m["new"]:
 				var dmg_taken: float = float(m["max"]) - float(m["hp"])
 				m["card"] = c
 				m["meta"] = c.metadata

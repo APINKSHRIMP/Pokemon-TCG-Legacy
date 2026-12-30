@@ -1,0 +1,672 @@
+{
+ "map": "Holon_Lake",
+ "code": "HolonLake",
+ "coin": "Holon Lake",
+ "emblems": [
+  "fish",
+  "crystal",
+  "fan",
+  "lantern"
+ ],
+ "area": "lake",
+ "sets": [
+  "ex11",
+  "ex12",
+  "ex13",
+  "ex14",
+  "ex15"
+ ],
+ "waves": [
+  0,
+  3,
+  7,
+  11,
+  15,
+  0,
+  22
+ ],
+ "npcs": [
+  {
+   "name": "MR.DEBUG",
+   "at": [
+    1930,
+    1262
+   ],
+   "move": "idle_down",
+   "times": "M,A,E,N",
+   "says": {
+    "meet": "I AM MR.DEBUG",
+    "repeat": "I AM MR.DEBUG"
+   }
+  },
+  {
+   "name": "Ferryman Wystan",
+   "look": "m 3 white|turtleneck green|pants and boots navy|light|beanie black|rope 19",
+   "colour": "dark_blue",
+   "at": "Ferry",
+   "move": "idle_down",
+   "says": {
+    "meet": "I'm the ferryman. I've got a ferry, and I've got a lake. The Warden's got the oars. We're nearly there.",
+    "repeat": "It's got an engine. It's the principle."
+   },
+   "times": "M,A,E,N",
+   "type": "pilot",
+   "again": true
+  },
+  {
+   "name": "Quiet Enthusiast Mortimer",
+   "look": "m 4 purple|collared blue|jeans black|pale|sun hat|umbrella 13",
+   "colour": "grey",
+   "at": "Spot_1",
+   "move": "idle_down",
+   "says": {
+    "meet": "Listen to that. Do you hear it? NOTHING. It's so quiet. Isn't it quiet? I said to my wife. I said, \"it's QUIET\".",
+    "repeat": "I came for the quiet. I've told everybody. Everybody round the whole lake."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "q",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_lake_minute"
+      }
+     ],
+     "first": "I've stopped. I'm not going to say it. I'm not saying a word.\n...It IS, though.",
+     "after": "It's so... no. No. I'm fine."
+    }
+   ]
+  },
+  {
+   "name": "Quiet Enthusiast's Wife Cressida",
+   "look": "f 4 blond|jumpsuit green|jumpsuit green|medium|sun hat|basket 16",
+   "colour": "green",
+   "at": [
+    600,
+    226
+   ],
+   "move": "idle_down",
+   "says": {
+    "meet": "He's been telling me how quiet it is since a quarter past six.",
+    "repeat": "Twenty to nine. He paused. It was beautiful."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "q",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_lake_minute"
+      }
+     ],
+     "first": "He's stopped. I can hear the lake. It sounds a bit like him.",
+     "after": "I miss it. Don't tell him."
+    }
+   ],
+   "friendly": "Cressida"
+  },
+  {
+   "name": "Reed Cutter Osbert",
+   "look": "m 2 purple|tank red|jeans grey|dark|straw hat|sieve 23",
+   "colour": "green",
+   "at": "Spot_8",
+   "move": "idle_down",
+   "says": {
+    "meet": "I cut the reeds, and I make them into little baskets. I put the reeds in the baskets.",
+    "repeat": "That's a basket of baskets. It's for my mum."
+   },
+   "times": "M,A"
+  },
+  {
+   "name": "Tea Stall Keeper Rosalba",
+   "look": "f 3 blond|collared wine|long skirt blue|light|bonnet|teapot 52",
+   "colour": "light_pink",
+   "at": "Spot_23",
+   "move": "idle_down",
+   "says": {
+    "meet": "I whisper the orders. They whisper back. Yesterday I made nineteen cups of \"what?\".",
+    "repeat": "One \"what?\" with milk. Coming up."
+   },
+   "times": "M,A,E",
+   "type": "food_seller",
+   "shop_id": "beach_desserts"
+  },
+  {
+   "name": "Swan Boat Captain Lorcan",
+   "look": "m 3 brown|vest blue|shorts white|medium|feather hat|stick 53",
+   "colour": "aqua",
+   "at": "Spot_18",
+   "move": "idle_down",
+   "says": {
+    "meet": "She's called Duchess. She does nought to walking in a minute. She's not for hire. She's not in the mood.",
+    "repeat": "She's looking at the ferry. I don't like it."
+   },
+   "times": "M,A,E"
+  },
+  {
+   "name": "Fish Whisperer Undine",
+   "look": "f 1 purple|shirt combo blue|ribbon skirt blue|pale|flower blue|shell 26",
+   "colour": "dark_blue",
+   "at": "Spot_33",
+   "move": "idle_down",
+   "says": {
+    "meet": "I whisper to the fish. I said \"hello\". They're thinking about it.",
+    "repeat": "One's come up! He's opened his mouth. He's... no. That's just his face."
+   },
+   "times": "M,A,E"
+  },
+  {
+   "name": "Spike Counter Alphonse",
+   "look": "m 3 pink|v-neck black|capri beige|pale|sun hat|clipboard 17",
+   "colour": "purple",
+   "at": "Spot_36",
+   "move": "idle_down",
+   "says": {
+    "meet": "I'm counting the blue spikes. It's four hundred and nine. Or it's four hundred and ten, and one's behind me.",
+    "repeat": "Four hundred and eleven. They're not growing. I'm just getting better."
+   },
+   "times": "M,A,E"
+  },
+  {
+   "name": "Stone Sitter Ermintrude",
+   "look": "f 2 pink|hoodie green|shorts blue|pale|hair band|shell 24",
+   "colour": "yellow",
+   "at": "Spot_17",
+   "move": "idle_down",
+   "says": {
+    "meet": "People ask what the glowing ball's for. I tell them that it's for looking at. They seem happy with that.",
+    "repeat": "It's very good for socks. Don't tell the scientists. They'll want to write it down."
+   },
+   "times": "A,E,N"
+  },
+  {
+   "name": "Holiday Neighbour Ptolemy",
+   "look": "m 2 green|hoodie green|jeans grey|medium|headband|flask 31",
+   "colour": "lime",
+   "at": "Spot_6",
+   "move": "idle_down",
+   "says": {
+    "meet": "I sold a flat in the city to come out here. Nothing happens. I sit and I watch it.",
+    "repeat": "It nearly happened on Thursday. It was a duck."
+   },
+   "times": "M,A,E"
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Pebble Skimmer Ottilie",
+   "look": "f 2 cyan|tank navy|shorts blue|pale|hair band|net 32",
+   "colour": "aqua",
+   "at": "Spot_4",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Nine Bounces",
+   "core": "4 ex13-30, 3 ex13-62, 3 ex13-27",
+   "says": {
+    "meet": "I got nine bounces once. Then the Warden asked for the pebble back. She'd counted them.",
+    "repeat": "She's written \"minus one pebble\". It's got my name next to it.",
+    "first_win": "Splosh. That's me. No bounces.",
+    "rematch_win": "Splosh again. She'll want that back as well.",
+    "loss": "NINE! Did you see? Nine! Nobody ever sees!"
+   },
+   "wave": 1
+  },
+  {
+   "name": "Balloon Animal Artist Casimir",
+   "look": "m 2 pink|shirt combo red|capri beige|medium|sun hat|cards 27",
+   "colour": "light_pink",
+   "at": "Spot_7",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Please Don't Squeeze",
+   "core": "4 ex13-56, 3 ex13-37, 3 ex13-111, 2 ex13-100, 4 ex13-98",
+   "says": {
+    "meet": "I make balloon animals. It squeaks. I've been asked to do it further away. I'm in the next county, on Tuesdays.",
+    "repeat": "It's a Wobbuffet. They're all Wobbuffet. It's one balloon with a face.",
+    "first_win": "Pop! That was my confidence.",
+    "rematch_win": "Pop. I'll blow it up again. It gets easier.",
+    "loss": "It's a trophy! It's a balloon trophy! ...It's a Wobbuffet."
+   },
+   "wave": 1
+  },
+  {
+   "name": "Bird Imitator Clementina",
+   "look": "f 4 green|turtleneck green|capri black|dark|feather hat|microphone 34",
+   "colour": "orange",
+   "at": "Spot_2",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "That Was Me Sorry",
+   "core": "4 ex13-14, 4 ex13-49, 4 ex13-77, 3 ex13-20, 4 ex13-39, 4 ex13-83, 2 ex13-98, 1 ex13-44",
+   "says": {
+    "meet": "Coo. COO. That's a Pidgeot. I do six different birds. They've all asked me to stop.",
+    "repeat": "One of them does me now. It's really good. It's got the cough.",
+    "first_win": "Tweet. That's a sad one. It's a sad Pidgey.",
+    "rematch_win": "Tweeeet. That's a very sad one.",
+    "loss": "COCK-A-DOODLE... sorry. Sorry, everybody. Sorry."
+   },
+   "wave": 1
+  },
+  {
+   "name": "Mud Bather Garth",
+   "look": "m 1 pink|tank green|shorts blue|dark|headband|bucket 5",
+   "colour": "orange",
+   "at": "Spot_10",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Up To My Knees",
+   "core": "4 ex13-55, 4 ex13-60, 3 ex13-40, 4 ex13-75, 3 ex13-28",
+   "says": {
+    "meet": "It's very good for your skin, mud. I've been in it since breakfast. I think that this is skin.",
+    "repeat": "I've found a knee! It isn't mine. We've said good morning.",
+    "first_win": "I'd shake your hand, but you'd never get it back.",
+    "rematch_win": "I'll wave. That's not my arm. That's a stick.",
+    "loss": "Mud, sweat and mud! Mostly mud!"
+   },
+   "wave": 1
+  },
+  {
+   "name": "Yoga Teacher Anneliese",
+   "look": "f 1 cyan|v-neck green|capri beige|light|headband|flask 24",
+   "colour": "lime",
+   "at": "Spot_14",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Breathe In And Attack",
+   "core": "4 ex13-38, 4 ex13-59, 4 ex13-37, 2 ex13-23, 4 ex13-98",
+   "says": {
+    "meet": "Breathe in the quiet. Hold it. Now breathe out. Not so LOUD.",
+    "repeat": "I'm doing the Claydol. You stand very still, and you worry people.",
+    "first_win": "I accept it. I'm calm. I'm so calm that I've bitten my tongue.",
+    "rematch_win": "Breathe in. Breathe in again. I've forgotten the other one.",
+    "loss": "And relax. AND RELAX! I won!"
+   },
+   "wave": 1
+  },
+  {
+   "name": "Jetty Measurer Clement",
+   "look": "m 4 brown|open jacket blue|pants and boots grey|light|fedora|stick 29",
+   "colour": "grey",
+   "at": "Spot_30",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Thirty-One Planks",
+   "core": "4 ex13-45, 4 ex13-58, 3 ex13-23, 3 ex13-29, 3 ex13-95",
+   "says": {
+    "meet": "This jetty's thirty-one planks long. It was thirty-two. I'm standing where I'm standing for a reason.",
+    "repeat": "Don't look down. If you look down, she'll want a form filled in.",
+    "first_win": "I've lost, and I've lost a plank. It's not been my week.",
+    "rematch_win": "Thirty planks. It's you. You bring something.",
+    "loss": "Solid as a rock! Not that bit. Don't stand on that bit."
+   },
+   "wave": 1
+  },
+  {
+   "name": "Nap Champion Dudley",
+   "look": "m 3 blond|t-shirt green|shorts white|medium|straw hat|mug 15",
+   "colour": "green",
+   "at": "Spot_41",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Wake Me When It's My Turn",
+   "core": "3 ex13-32, 3 ex13-34, 4 ex13-47, 4 ex13-82, 2 ex13-18",
+   "says": {
+    "meet": "I'm the county champion at naps. It's a hard sport. You can't practise. Well, you can. You practise all the time.",
+    "repeat": "I'm in training. Shh. No, this is it. This is the training.",
+    "first_win": "I lost? I was asleep. That's still a win in my sport.",
+    "rematch_win": "Asleep AGAIN. I'm unbeatable.",
+    "loss": "I won, and I didn't even wake up! That's gold! That's a gold!"
+   },
+   "wave": 1
+  },
+  {
+   "name": "Owl Watcher Philippina",
+   "look": "f 3 purple|shirt combo red|pants and boots navy|dark|beret|telescope 16",
+   "colour": "purple",
+   "at": "Spot_5",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Three In The Bushes",
+   "core": "4 ex13-31, 3 ex13-101, 4 ex13-80, 3 ex13-18, 4 ex13-94",
+   "says": {
+    "meet": "I watch the owls. The owls watch me. It's gone on for a month. Neither of us wants to be the first to stop.",
+    "repeat": "One blinked! I saw it! It says that I blinked.",
+    "first_win": "I blinked. I admit it. Don't tell the owl.",
+    "rematch_win": "You're worse than the owl.",
+    "loss": "HA! Who's staring NOW? ...The owl. Still."
+   },
+   "wave": 2
+  },
+  {
+   "name": "Lily Counter Celandine",
+   "look": "f 2 ginger|v-neck green|ribbon skirt red|pale|ribbon|flowers 28",
+   "colour": "light_pink",
+   "at": "Spot_13",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Please Keep Off The Lilies",
+   "core": "4 ex13-17, 4 ex13-42, 4 ex13-73, 3 ex13-19, 3 ex13-96, 4 ex13-44",
+   "says": {
+    "meet": "She loves me, she loves me not, she loves... this one's got sixty petals. I'm going to be here till Friday.",
+    "repeat": "She loves me not. I've started another one. I'm not a quitter.",
+    "first_win": "You've got petals in your hair. It's nice. Leave them. I'm only a bit cross.",
+    "rematch_win": "That's my last flower. I'll have to go and ask her.",
+    "loss": "She LOVES me! It was the cards! I should've asked the cards!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Submarine Owner Leander",
+   "look": "m 1 black|jumpsuit yellow|jumpsuit yellow|medium|mining|goggles 7",
+   "colour": "yellow",
+   "at": "Spot_29",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "It Goes Down",
+   "core": "4 ex13-43, 4 ex13-81, 3 ex13-30, 3 ex13-46, 4 ex13-64, 2 ex13-51, 3 ex13-78, 4 ex13-98",
+   "says": {
+    "meet": "I've got a submarine! It's just there. It's that bit. It's under that bit.",
+    "repeat": "It went down beautifully. It's the other direction that I'm having trouble with.",
+    "first_win": "Sunk! That's just my luck. That was also the submarine's luck.",
+    "rematch_win": "Glug. That's submarine for \"well done\".",
+    "loss": "Full steam ahead! It's got steam! It shouldn't have steam!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Rowing Coach Boadicea",
+   "look": "f 4 red|tank red|shorts black|medium|headband|dumbbell 28",
+   "colour": "dark_red",
+   "at": "Spot_34",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "And Stroke And Stroke",
+   "core": "4 ex13-53, 4 ex13-61, 3 ex13-50, 4 ex13-70, 1 ex13-44, 4 ex13-98",
+   "says": {
+    "meet": "STROKE! STROKE! They've gone home. They went on Monday. STROKE!",
+    "repeat": "There's no boat, there's no oars, and there's no crew. There's still NO EXCUSE!",
+    "first_win": "Good rhythm! You had GOOD rhythm! I'm very angry!",
+    "rematch_win": "AGAIN! You did it AGAIN! Have a banana!",
+    "loss": "THAT'S how you row a card game! I don't know what that means! STROKE!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Island Hopper Ferdinand",
+   "look": "m 1 pink|t-shirt green|shorts blue|dark|sun hat|map 39",
+   "colour": "orange",
+   "at": "Spot_19",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "One Foot On Each",
+   "core": "1 ex13-5, 3 ex13-6, 4 ex13-98, 4 ex13-44",
+   "says": {
+    "meet": "I've been on every island in this lake. There are five. The third one was a Relicanth.",
+    "repeat": "He took me round twice. He didn't charge.",
+    "first_win": "Whoops. Splash. You've knocked me off that one.",
+    "rematch_win": "Splash. The water's nice. It's exactly as high as yesterday.",
+    "loss": "I'm the king of the island! It's moving. It's a Relicanth. I'm the king of a Relicanth!"
+   },
+   "wave": 3
+  },
+  {
+   "name": "Fossil Hunter Araceli",
+   "look": "f 1 brown|jumpsuit red|jumpsuit red|light|mining|pickaxe 10",
+   "colour": "orange",
+   "at": "Spot_21",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Older Than My Gran",
+   "core": "3 ex13-9, 4 ex13-67, 4 ex13-92, 3 ex13-13, 4 ex13-74, 4 ex13-86, 1 ex13-88, 4 ex13-44, 4 ex13-98",
+   "says": {
+    "meet": "There are fossils all along this shore. I've found forty. My gran found one, and she married him.",
+    "repeat": "I've dug up a teapot. It's either ancient, or somebody's going to want it back.",
+    "first_win": "I've been buried! That's a fossil joke. I've got one. That's it.",
+    "rematch_win": "You've gone right through my layers.",
+    "loss": "Two hundred million years old, and he's still got it! I mean the Kabutops. Not my grandad."
+   },
+   "wave": 3
+  },
+  {
+   "name": "Kettle Whisperer Wilfrid",
+   "look": "m 3 ginger|classy wine|formal blue|medium||tray 13",
+   "colour": "dark_red",
+   "at": "Spot_24",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Rolling Boil",
+   "core": "4 ex13-36, 4 ex13-72, 4 ex13-33, 3 ex13-26, 2 ex13-21, 4 ex13-98",
+   "says": {
+    "meet": "I've taught the kettle not to whistle. It took a year. It hums now. I think that it's been talking to the tower.",
+    "repeat": "It's learnt the second verse.",
+    "first_win": "Off the boil. That's me. Mind the steam. It's quite hurt.",
+    "rematch_win": "Lukewarm. I'm ashamed.",
+    "loss": "Piping hot! One lump or two? Oh, you've already had yours."
+   },
+   "wave": 3
+  },
+  {
+   "name": "Echo Collector Sunniva",
+   "look": "f 3 blue|trench red|pants and boots black|light|beret|microphone 34",
+   "colour": "aqua",
+   "at": "Spot_32",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Same Again Same Again",
+   "core": "3 ex13-15, 4 ex13-79, 3 ex13-51, 4 ex13-78, 2 ex13-104, 3 ex13-76, 3 ex13-95, 4 ex13-98",
+   "says": {
+    "meet": "I collect echoes. I shout, and I catch what comes back. This one says \"GO AWAY\". I didn't shout that.",
+    "repeat": "It's the man on the bench. He's my best one.",
+    "first_win": "Well played! Played... played... That's not the echo. I'm sulking.",
+    "rematch_win": "Again... again... again...",
+    "loss": "WINNER! ...Winner... \"PLEASE STOP\"... Oh, that's a lovely one."
+   },
+   "wave": 3
+  },
+  {
+   "name": "Coral Knitter Eulalia",
+   "look": "f 4 black|classy wine|long skirt blue|dark|glasses red|basket 36",
+   "colour": "purple",
+   "at": "Spot_25",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Knit One Pearl One",
+   "core": "4 ex13-2, 4 ex13-68, 4 ex13-93, 3 ex13-101, 4 ex13-80, 4 ex13-97, 1 ex13-88, 1 ex13-44, 4 ex13-98",
+   "says": {
+    "meet": "I'm knitting the Cradily a scarf. He's got eight necks. I've done three. He's very patient. He's a plant.",
+    "repeat": "I've done five. He's outgrown the first one.",
+    "first_win": "I've dropped a stitch. I've dropped the lot. It's in the lake.",
+    "rematch_win": "I'll knit you a losing hat. It's for me. The hat's for me.",
+    "loss": "Cast off! That's knitting. It's boats, too. It's a very good day."
+   },
+   "wave": 4
+  },
+  {
+   "name": "Stilt Walker Lancelot",
+   "look": "m 4 green|classy black|classy black|dark|fedora|stick 11",
+   "colour": "dark_blue",
+   "at": "Spot_27",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Long Way Down",
+   "core": "4 ex13-7, 4 ex13-54, 4 ex13-84, 3 ex13-41, 4 ex13-65, 2 ex13-98, 2 ex13-96, 1 ex13-44",
+   "says": {
+    "meet": "The huts are on stilts. I'm on stilts. I felt left out.",
+    "repeat": "I can see the whole lake from up here! I can't see my shoes. I don't think I've got them on.",
+    "first_win": "TIMBER! That's what you say, isn't it? I'm saying it from the floor.",
+    "rematch_win": "Timber. I've left a dent. It's got a hat in it.",
+    "loss": "I'm head and shoulders above you! It's the stilts. But I am!"
+   },
+   "wave": 4
+  },
+  {
+   "name": "Winter Swimmer Hedvig",
+   "look": "f 2 blue|tank navy|shorts blue|medium|beanie purple|goggles 20",
+   "colour": "dark_blue",
+   "at": "Spot_16",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "It's Fine Once You're In",
+   "core": "3 ex13-27, 3 ex13-28, 3 ex13-29, 3 ex13-30, 3 ex13-44, 4 ex13-96",
+   "says": {
+    "meet": "It's lovely once you're in! I haven't been in. I'm telling you what I've been TOLD.",
+    "repeat": "I've put a toe in. It's still in there. I'll get it back in the spring.",
+    "first_win": "B-b-beaten. It's n-not the cold. It is the c-cold.",
+    "rematch_win": "I'm going in! Tomorrow. I'm going in tomorrow.",
+    "loss": "I'm warm all over! That's how you know! You've got to get out when you feel warm!"
+   },
+   "wave": 4
+  },
+  {
+   "name": "Lake Warden Ondine",
+   "look": "f 1 cyan|scarf blue|pants and boots navy|light|beret|clipboard 14",
+   "colour": "dark_blue",
+   "at": "Boss",
+   "move": "idle_down",
+   "stars": 5,
+   "prizes": 6,
+   "deck": "Same As Yesterday",
+   "cards": "4 ex13-62, 4 ex13-99, 4 ex13-12, 3 ex13-100, 2 ex13-44, 4 ex11-98, 3 ex11-93, 2 ex13-85, 3 ex11-95, 2 ex11-97, 4 ex11-89, 2 ex11-102, 2 ex14-73, 2 ex13-87, 19 ex1-106",
+   "says": {
+    "meet": "One metre forty. Same as yesterday. I've measured this lake every morning for twenty-two years, and it's always one metre forty.\nEverybody asks why I still do it. Well, what if I didn't? And it was one metre forty-ONE?\nYou want the ferry's oars. I'll play you for them. The lake's on my side. It's told me. Quietly.",
+    "repeat": "One metre forty. I've done it. I've got the whole day free. Sit down.",
+    "first_win": "One metre forty, and I've lost. That's TWO things to write down today. I'll need another page.\nHere. Give him his oars. He's only got one arm of the boat, bless him. Tell him to put them back.",
+    "rematch_win": "One metre forty. Lost again. It's starting to look like a pattern. I love a pattern.",
+    "loss": "One metre forty, and I won. Same as yesterday."
+   },
+   "wave": 5,
+   "effects": [
+    {
+     "type": "weakness_multiplier",
+     "pokemon_type": "Water",
+     "multiplier": 3,
+     "applies_to": "opponent"
+    },
+    {
+     "type": "starting_stadium",
+     "card_id": "ex13-87",
+     "locked": true
+    }
+   ]
+  },
+  {
+   "name": "Oar Polisher Thelonius",
+   "look": "m 3 white|jumpsuit blue|jumpsuit blue|medium|headband|broom 19",
+   "colour": "dark_blue",
+   "at": "Spot_12",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Dragon In The Boathouse",
+   "core": "4 ex13-10, 4 ex13-52, 4 ex13-66, 2 ex13-26, 2 ex13-98, 2 ex11-103, 3 ex13-44",
+   "says": {
+    "meet": "The Warden's given the oars back! Do you know how long I've polished those? He's going to get them WET.",
+    "repeat": "I've polished the hut. I've polished a duck. I've got to find something.",
+    "first_win": "You've wiped the floor with me. Did you use a cloth? What sort of cloth?",
+    "rematch_win": "Which CLOTH, though?",
+    "loss": "Gleaming! I can see my face in it! It's a winning one!"
+   },
+   "wave": 6,
+   "requires": "flag: ex_boss_lake"
+  },
+  {
+   "name": "Fog Photographer Ghislaine",
+   "look": "f 1 purple|shirt combo blue|ribbon skirt blue|pale|fedora|camera 38",
+   "colour": "grey",
+   "at": "Spot_38",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Lovely Grey Picture",
+   "core": "2 ex13-35, 3 ex13-92, 3 ex13-1, 4 ex13-57, 4 ex13-91, 3 ex13-86, 1 ex13-88, 3 ex13-44, 4 ex13-58, 4 ex13-98",
+   "says": {
+    "meet": "I take photos of the fog. That's the lake. That's the hills. That's my thumb. It's my best one, the thumb.",
+    "repeat": "I sold one! He thought that it was a window.",
+    "first_win": "That's not going in the album. Well, it is. It's foggy. Nobody'll know.",
+    "rematch_win": "Smile! It doesn't matter. Nobody'll see.",
+    "loss": "CLICK! Got it! The moment of victory! It's grey."
+   },
+   "wave": 6
+  },
+  {
+   "name": "Moonlight Rower Peverell",
+   "look": "m 4 black|scarf black|formal black|medium|beanie black|lantern 27",
+   "colour": "purple",
+   "at": "Spot_40",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "One Oar Short",
+   "core": "3 ex13-16, 2 ex13-103, 3 ex13-24, 3 ex13-111, 4 ex13-96, 2 ex11-106",
+   "says": {
+    "meet": "I row at night. I've got one oar. I've seen a lot of the same bit of lake.",
+    "repeat": "Round we go. That's the jetty. That's the jetty. That's the jetty.",
+    "first_win": "You've gone in a straight line. I'm not used to that. It's very quick, isn't it?",
+    "rematch_win": "Round and round, and I lose. It's quite soothing.",
+    "loss": "I've arrived! I've never ARRIVED before! What do you do?"
+   },
+   "wave": 7,
+   "requires": "flag: ex_boss_lake"
+  },
+  {
+   "name": "Retired Ferryman Ichabod",
+   "look": "m 1 white|vest wine|pants and boots beige|light|fedora|stick 9",
+   "colour": "orange",
+   "at": "Spot_43",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "My Last Crossing",
+   "core": "4 ex13-48, 4 ex13-71, 3 ex13-102, 3 ex13-50, 4 ex13-70, 3 ex13-98",
+   "says": {
+    "meet": "I did the ferry for forty years. Wystan does it now. He goes a bit to the left. I haven't said anything. I've said it to everybody else.",
+    "repeat": "He's going to the left. Look. LOOK at it.",
+    "first_win": "I'm out of my depth. It's one metre forty. I'm one metre thirty-nine.",
+    "rematch_win": "Glub. As they say in my trade.",
+    "loss": "Straight across! That's how it's DONE, Wystan!"
+   },
+   "wave": 6,
+   "requires": "flag: ex_boss_lake"
+  },
+  {
+   "name": "Reflection Critic Venetia-Rose",
+   "look": "f 2 cyan|formal black|evening black|pale|crown silver|cards 44",
+   "colour": "dark_red",
+   "at": "Spot_39",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Better Upside Down",
+   "core": "4 ex13-100, 3 ex13-111, 3 ex13-56, 3 ex13-15, 4 ex13-79, 2 ex13-96",
+   "says": {
+    "meet": "I only look at things in the lake. You're upside down. It suits you.",
+    "repeat": "The hills are good today. The top half's a bit much. I'd keep the bottom.",
+    "first_win": "I lost? In the reflection I won. I'm going with that one.",
+    "rematch_win": "The one in the water's laughing at both of us.",
+    "loss": "I won, and she won as well! We're having a lovely day, the two of me."
+   },
+   "wave": 7,
+   "requires": "flag: ex_boss_lake"
+  }
+ ]
+}

@@ -2589,7 +2589,7 @@ func cpu_phase_activate_powers() -> void:
 				for evo in evolutions:
 					var evolves_from = evo.metadata.get("evolvesFrom", "")
 					for p in all_cpu + main.opponent_hand:
-						if p.metadata.get("name", "") == evolves_from:
+						if main.evo_plain_name(p.metadata.get("name", "")) == evolves_from:
 							fitting.append(evo)
 							break
 				var best: card_object = main.cpu_ai.cpu_search_deck_for_best_pokemon(fitting if not fitting.is_empty() else evolutions)
@@ -10659,7 +10659,7 @@ func power_ecard3_carry_off(crobat: card_object) -> void:
 		return
 	var chosen: card_object = candidates[0]
 	if is_opponent:
-		var in_play_names: Array = main.card_ops.get_all_pokemon_in_play(false).map(func(p): return p.metadata.get("name", ""))
+		var in_play_names: Array = main.card_ops.get_all_pokemon_in_play(false).map(func(p): return main.evo_plain_name(p.metadata.get("name", "")))
 		var co_best := -INF
 		for c in candidates:
 			var st: Array = c.metadata.get("subtypes", [])

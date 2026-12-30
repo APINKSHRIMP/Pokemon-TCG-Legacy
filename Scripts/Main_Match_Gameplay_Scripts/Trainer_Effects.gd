@@ -1059,9 +1059,9 @@ func _basic_matches_stage2(basic: card_object, stage2: card_object) -> bool:
 	if s2_evolves_from == "":
 		return false
 	# The Stage 2 evolves from a Stage 1 name.
-	var basic_name = basic.metadata.get("name", "")
+	var basic_name: String = main.evo_plain_name(basic.metadata.get("name", ""))
 	for card_data in GameDataManager.set_cards(stage2.uid.split("-")[0]):
-		if card_data.get("name", "") == s2_evolves_from:
+		if main.evo_plain_name(card_data.get("name", "")) == s2_evolves_from:
 			if card_data.get("evolvesFrom", "") == basic_name:
 				return true
 	# Look across every set.
@@ -1077,7 +1077,7 @@ func _stage1_bases_all_sets() -> Dictionary:
 	for cd in GameDataManager.all_cards():
 		if not (cd is Dictionary) or not ("Stage 1" in cd.get("subtypes", [])):
 			continue
-		var nm := String(cd.get("name", ""))
+		var nm: String = main.evo_plain_name(cd.get("name", ""))
 		var from := String(cd.get("evolvesFrom", ""))
 		if nm == "" or from == "":
 			continue
@@ -1112,10 +1112,10 @@ func _cpu_pokedex_priority(card: card_object) -> float:
 		# Evolution that can be played
 		var evolves_from = card.metadata.get("evolvesFrom", "")
 		var has_base = false
-		if main.opponent_active_pokemon != null and main.opponent_active_pokemon.metadata.get("name", "") == evolves_from:
+		if main.opponent_active_pokemon != null and main.evo_plain_name(main.opponent_active_pokemon.metadata.get("name", "")) == evolves_from:
 			has_base = true
 		for bp in main.opponent_bench:
-			if bp.metadata.get("name", "") == evolves_from:
+			if main.evo_plain_name(bp.metadata.get("name", "")) == evolves_from:
 				has_base = true
 		score += 70.0 if has_base else 20.0
 	elif supertype == "trainer":
@@ -3424,7 +3424,7 @@ func effect_poke_ball(is_opponent: bool) -> void:
 			if "Stage 1" in subtypes or "Stage 2" in subtypes:
 				var all_cpu = main.cpu_ai.get_all_cpu_field_pokemon()
 				for p in all_cpu:
-					if p.metadata.get("name", "") == evolves_from:
+					if main.evo_plain_name(p.metadata.get("name", "")) == evolves_from:
 						score += 50
 						break
 			
@@ -7841,7 +7841,7 @@ func effect_neo3_pokemon_breeder_fields(card: card_object, is_opponent: bool) ->
 		return
 	var picks: Array = []
 	if is_opponent:
-		var ranked = pool.filter(func(p): return own_deck.any(func(c): return c.metadata.get("evolvesFrom","") == p.metadata.get("name","")))
+		var ranked = pool.filter(func(p): return own_deck.any(func(c): return c.metadata.get("evolvesFrom","") == main.evo_plain_name(p.metadata.get("name",""))))
 		picks = ranked.slice(0, min(2, ranked.size()))
 		if picks.is_empty(): picks = [pool[0]]
 	else:
@@ -7856,7 +7856,7 @@ func effect_neo3_pokemon_breeder_fields(card: card_object, is_opponent: bool) ->
 			await main.show_message("TAILS FOR " + bp.metadata.get("name","").to_upper() + "!")
 			if main._should_bail(): return
 			continue
-		var bp_name = bp.metadata.get("name","")
+		var bp_name: String = main.evo_plain_name(bp.metadata.get("name",""))
 		var found = await main.card_ops.search_deck_to_hand(is_opponent, func(c): return c.metadata.get("supertype","") == "Pokémon" and c.metadata.get("evolvesFrom","") == bp_name, "BREEDER FIELDS: AN EVOLUTION OF " + bp_name.to_upper(), 1)
 		if main._should_bail(): return
 		if found.is_empty():
@@ -9496,7 +9496,7 @@ func ecard3_star_piece_check() -> void:
 					break
 			if star == null: continue
 			var deck = main.opponent_deck if side else main.player_deck
-			var p_name = p.metadata.get("name","")
+			var p_name: String = main.evo_plain_name(p.metadata.get("name",""))
 			var candidates = deck.filter(func(c): return c.metadata.get("evolvesFrom","") == p_name)
 			if candidates.is_empty(): continue
 			var evo_card: card_object = main.cpu_ai.cpu_pick_best_keep(candidates) if side else candidates[0]

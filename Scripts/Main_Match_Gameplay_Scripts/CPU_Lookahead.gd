@@ -98,7 +98,7 @@ func reply_ko(foe, target, target_hp: int, p_energy: float) -> float:
 	if foe == null or target == null:
 		return 0.0
 	var best := p_energy * p_ko(dmg(foe, target, 1), target_hp) + (1.0 - p_energy) * p_ko(dmg(foe, target, 0), target_hp)
-	var fname: String = foe.metadata.get("name", "")
+	var fname: String = ai._pn(foe.metadata.get("name", ""))
 	for c in player_known_next():
 		if c.metadata.get("evolvesFrom", "") == fname and c.metadata.get("supertype", "") == "Pokémon":
 			var ev := p_energy * p_ko(dmg_as(c, foe, target, 1), target_hp) + (1.0 - p_energy) * p_ko(dmg_as(c, foe, target, 0), target_hp)

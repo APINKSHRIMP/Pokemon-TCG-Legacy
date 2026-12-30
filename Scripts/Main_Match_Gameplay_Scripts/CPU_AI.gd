@@ -6487,7 +6487,7 @@ func _cpu_score_professor_oak(card: card_object) -> float:
 		var from := String(c.metadata.get("evolvesFrom", ""))
 		if from != "":
 			for p in get_all_cpu_field_pokemon():
-				if p != null and String(p.metadata.get("name", "")) == from:
+				if p != null and _pn(p.metadata.get("name", "")) == from:
 					return -70.0
 	if hand.size() <= 1: return 90.0 + known_adj
 	if hand.size() <= 3: return 70.0 + known_adj
@@ -7267,7 +7267,7 @@ func _cpu_score_gym1_sabrinas_gaze(card: card_object) -> float:
 	var room: int = main.get_max_bench_size() - main.opponent_bench.size()
 	var in_play: Array = []
 	for p in get_all_cpu_field_pokemon():
-		in_play.append(String(p.metadata.get("name", "")))
+		in_play.append(_pn(p.metadata.get("name", "")))
 	for c in others:
 		if bool(cpu_card_need(c, others).get("urgent", false)):
 			return -60.0                     # it changes this turn's attack or survival - keep it
@@ -9300,13 +9300,13 @@ func _cpu_has_evolution_base(evo: card_object) -> bool:
 	var base := str(evo.metadata.get("evolvesFrom", ""))
 	if base == "":
 		return false
-	if main.opponent_active_pokemon != null and main.opponent_active_pokemon.metadata.get("name", "") == base:
+	if main.opponent_active_pokemon != null and _pn(main.opponent_active_pokemon.metadata.get("name", "")) == base:
 		return true
 	for bp in main.opponent_bench:
-		if bp.metadata.get("name", "") == base:
+		if _pn(bp.metadata.get("name", "")) == base:
 			return true
 	for c in main.opponent_hand:
-		if c.metadata.get("name", "") == base:
+		if _pn(c.metadata.get("name", "")) == base:
 			return true
 	return false
 
@@ -9654,7 +9654,7 @@ func _cpu_score_draw_card(card: card_object) -> float:
 			var in_play: Array = []
 			for p in get_all_cpu_field_pokemon():
 				if p != null:
-					in_play.append(String(p.metadata.get("name", "")))
+					in_play.append(_pn(p.metadata.get("name", "")))
 			for c in main.opponent_hand:
 				if c == card or c.metadata.get("supertype", "") != "Pokémon":
 					continue
@@ -10615,7 +10615,7 @@ func _cpu_score_gym2_rockets_secret_experiment() -> float:
 	var want := 0.0
 	var names: Array = []
 	for p in get_all_cpu_field_pokemon():
-		names.append(p.metadata.get("name", ""))
+		names.append(_pn(p.metadata.get("name", "")))
 	if main.opponent_deck.any(func(c): return c.metadata.get("evolvesFrom", "") in names):
 		want = maxf(want, 30.0)                                   # an evolution for something in play
 	var need := 0
@@ -10967,7 +10967,7 @@ func cpu_next_draws(n: int) -> Array:
 ## Is a card named `card_name` among the next `n` draws the CPU knows about?
 func cpu_coming_soon(card_name: String, n: int) -> bool:
 	for c in cpu_next_draws(n):
-		if c.metadata.get("name", "") == card_name:
+		if _pn(c.metadata.get("name", "")) == _pn(card_name):
 			return true
 	return false
 
@@ -11040,7 +11040,7 @@ func _cpu_attack_scales_with_energy(attack: Dictionary, pokemon: card_object, en
 
 ## 2 = an evolution in hand would get closer to an attack with this Energy, 1 = one still in the deck, 0 = neither.
 func _cpu_energy_helps_evolution(pokemon: card_object, energy: card_object) -> int:
-	var names := [String(pokemon.metadata.get("name", ""))]
+	var names := [_pn(pokemon.metadata.get("name", ""))]
 	var best := 0
 	for depth in 2:   # Stage 1, then Stage 2
 		var next_names: Array = []
@@ -11048,7 +11048,7 @@ func _cpu_energy_helps_evolution(pokemon: card_object, energy: card_object) -> i
 			for evo in src:
 				if not (String(evo.metadata.get("evolvesFrom", "")) in names):
 					continue
-				next_names.append(String(evo.metadata.get("name", "")))
+				next_names.append(_pn(evo.metadata.get("name", "")))
 				var saved: Array = evo.attached_energies
 				evo.attached_energies = pokemon.attached_energies.duplicate()
 				var helps := false
@@ -11608,7 +11608,7 @@ func _cpu_score_professor_oak_v2(card: card_object) -> float:
 		return 90.0
 	var in_play: Array = []
 	for p in get_all_cpu_field_pokemon():
-		in_play.append(String(p.metadata.get("name", "")))
+		in_play.append(_pn(p.metadata.get("name", "")))
 	var loss := 0.0
 	var copies := 0
 	for c in others:

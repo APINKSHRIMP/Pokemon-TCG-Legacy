@@ -1,0 +1,92 @@
+{
+ "map": "Holon_Guest_House",
+ "code": "HolonGuest",
+ "coin": "Holon Guest",
+ "emblems": [
+  "cup",
+  "fan"
+ ],
+ "area": "village",
+ "sets": [
+  "ex11",
+  "ex12",
+  "ex13",
+  "ex14",
+  "ex15"
+ ],
+ "waves": [
+  0,
+  3,
+  6,
+  10,
+  15,
+  0,
+  22
+ ],
+ "npcs": [
+  {
+   "name": "Guest House Keeper Egbert",
+   "look": "m 4 white|vest black|formal black|light||mug 11",
+   "colour": "orange",
+   "at": "Host",
+   "move": "idle_down",
+   "says": {
+    "meet": "Welcome! Any bed you like. The blue one's yours. The red one bites. It's only a bit.\nBreakfast's at eight. It's salad. It's the stove.",
+    "repeat": "The blue bed. Honestly. The blue one."
+   },
+   "times": "M,A,E,N"
+  },
+  {
+   "name": "Long Stay Guest Hephzibah",
+   "look": "f 2 white|collared black|long skirt pink|light|bonnet|teapot 10",
+   "colour": "dark_red",
+   "at": "Spot_1",
+   "move": "idle_down",
+   "says": {
+    "meet": "I came for a weekend. I haven't been able to find anything wrong with it. It's driving me mad.",
+    "repeat": "The pillow's perfect. I'm going to write in."
+   },
+   "times": "M,A,E"
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Sleepwalker Endymion",
+   "look": "m 3 blue|t-shirt green|shorts white|light|sun hat|lantern 3",
+   "colour": "dark_blue",
+   "at": "Spot_2",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Not Even Awake",
+   "core": "3 ex11-23, 4 ex11-67, 3 ex11-28, 4 ex11-83, 3 ex11-36, 2 ex11-92",
+   "says": {
+    "meet": "Zzz... no, YOU'RE the wardrobe...\nHm? Cards? I've already started. I've drawn six.",
+    "repeat": "Zzz... tell the badger he can keep it...",
+    "first_win": "I lost? I dreamt that I won. Mine had a badger in it.",
+    "rematch_win": "The badger won that one.",
+    "loss": "Zzz... is it finished? Did I do the dishes?"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Duvet Reviewer Eugenie",
+   "look": "f 4 brown|scarf blue|jeans navy|pale|beret|notebook 10",
+   "colour": "aqua",
+   "at": "Spot_3",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Four And A Half Pillows",
+   "core": "4 ex11-114, 4 ex11-76, 3 ex11-20, 2 ex11-19, 3 ex11-26, 2 ex11-101, 4 ex13-98",
+   "says": {
+    "meet": "I review beds. That one's a four. That one's a nine. I've had to stop. I've got no reason to get up.",
+    "repeat": "I'm doing the floor today. It's a two. It's got a nice view of the beds.",
+    "first_win": "Three out of ten. For me. You're a nine.",
+    "rematch_win": "Two out of ten. I've slid.",
+    "loss": "TEN! I've given myself a ten! I'll have to lie down."
+   },
+   "wave": 3
+  }
+ ]
+}

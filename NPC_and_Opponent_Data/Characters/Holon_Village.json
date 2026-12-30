@@ -1,0 +1,650 @@
+{
+  "map": "Holon_Village",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "MR.DEBUG": {
+      "at": [
+        1590,
+        1440
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I AM MR.DEBUG",
+        "repeat": "I AM MR.DEBUG"
+      },
+      "times": "M,A,E,N"
+    },
+    "Holon Greeter Tansy": {
+      "at": "Spot_1",
+      "move": "idle_down",
+      "says": {
+        "meet": "Welcome to Holon! The grass is pink. We know. Please don't tell us, it's all anybody ever says.",
+        "repeat": "You said it, didn't you? In your head. I saw your face."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "report",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_village"
+            }
+          ],
+          "first": "Welcome to Holon! It was a transmitter! We're all very proud. The grass is staying.",
+          "after": "People are asking if it'll go green again. I've had these curtains made to MATCH."
+        }
+      ]
+    },
+    "Holon Farmer Godric": {
+      "at": "Spot_17",
+      "move": "idle_down",
+      "says": {
+        "meet": "It's blue wheat. You get blue flour, and you get blue bread. It tastes of bread. Everybody's disappointed.",
+        "repeat": "I've planted some yellow. It's come up tartan."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "t",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_village"
+            }
+          ],
+          "first": "So it was a transmitter the whole time? I've been apologising to that field for eleven years.",
+          "after": "I've gone back to being rude to the wheat. We're both happier."
+        }
+      ]
+    },
+    "Milk Monitor Clover": {
+      "at": "Spot_34",
+      "move": "idle_down",
+      "says": {
+        "meet": "The Miltank's Water type now. You don't milk her. You turn her on.",
+        "repeat": "Left for cold. Don't ask about right."
+      },
+      "times": "M,A"
+    },
+    "Apple Labeller Quillon": {
+      "at": "Spot_20",
+      "move": "idle_down",
+      "says": {
+        "meet": "I do the labels. \"Red Apples, 100% Red.\" Look at them. LOOK at them.",
+        "repeat": "I've run out of red ink. It came out blue."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "t",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_village"
+            }
+          ],
+          "first": "If they switch it off, the apples go red, and I've just printed four thousand labels that say blue.",
+          "after": "I've asked for a day's warning. That's all I want."
+        }
+      ]
+    },
+    "Dome Inspector Eglantine": {
+      "at": "Spot_8",
+      "move": "idle_down",
+      "says": {
+        "meet": "I inspect the domes. There are three. I've got a key for one of them. It's got the other two keys in it.",
+        "repeat": "It's locked. Yes. From the inside. I've been told that's \"interesting\"."
+      },
+      "times": "M,A,E"
+    },
+    "Telescope Keeper Crispian": {
+      "at": "Spot_5",
+      "move": "idle_down",
+      "says": {
+        "meet": "We can see right across the lake with this. There's a lady with a stick. She's looking at us.",
+        "repeat": "She's waved. She's written it down."
+      },
+      "times": "E,N"
+    },
+    "Hum Tuner Melisande": {
+      "at": "Spot_9",
+      "move": "idle_down",
+      "says": {
+        "meet": "The tower's humming in B flat. The kettle's in B. I've had to move out of my own kitchen.",
+        "repeat": "The choir's lovely. There are nine of us, and it's ten."
+      },
+      "times": "A,E",
+      "reactions": [
+        {
+          "id": "t",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_village"
+            }
+          ],
+          "first": "He wrote B flat in his notebook! Underlined! Nobody's ever underlined me before.",
+          "after": "I've joined the report. I'm page six. I'm \"see also\"."
+        }
+      ]
+    },
+    "Postman Hezekiah": {
+      "at": "Spot_3",
+      "move": "idle_down",
+      "says": {
+        "meet": "Half the post is for the institute. The other half's FROM the institute, to the institute, about who took whose mug.",
+        "repeat": "It's always the brown mug."
+      },
+      "times": "M,A"
+    },
+    "Lawn Painter Ethelred": {
+      "at": "Spot_37",
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm painting the grass green. For the visitors. I've done this bit.\nNo, that bit. No. It's gone back.",
+        "repeat": "It waits till I turn round. I've started walking backwards."
+      },
+      "times": "M,A",
+      "reactions": [
+        {
+          "id": "t",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_village"
+            }
+          ],
+          "first": "They've told me why it's pink. It doesn't help. I've got nine tins of green.",
+          "after": "I'm doing my front door. It's started to go pink. I haven't told my wife."
+        }
+      ]
+    },
+    "Gate Keeper Leofric": {
+      "at": "Spot_31",
+      "move": "idle_down",
+      "says": {
+        "meet": "The gate to the lake opens when the report's done. The Head Researcher does the report when somebody beats her. It's a very simple system. It's been shut since spring.",
+        "repeat": "She plays in the circle. You've got to beat a good few of the others first. She says it's \"peer review\"."
+      },
+      "times": "M,A,E,N",
+      "reactions": [
+        {
+          "id": "t",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_village"
+            }
+          ],
+          "first": "It's open! I've oiled it and everything. Mind the lake. It's quiet. They'll tell you.",
+          "after": "I'm still the gate keeper. It's just open. I stand here and it's open."
+        }
+      ]
+    }
+  },
+  "opponents": {
+    "Holon Lass Mirabel": {
+      "at": [
+        "Spot_2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "My Gardevoir's half Metal. I found out when I went to hug her.\nDo you want a game? My arms still hurt.",
+        "repeat": "She's magnetic too. I've lost all of my hair grips.",
+        "first_win": "You won! I'd clap, but she's holding my bracelet.",
+        "rematch_win": "She's got the other bracelet.",
+        "loss": "We won! Group hug! Ow."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Pikachu"
+    },
+    "Bee Keeper Dunstan": {
+      "at": [
+        "Spot_33"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "My bees went Metal in March. They're very loud, and they can't get off the ground. They walk to the flowers.",
+        "repeat": "There's a queue at the lavender. They take it in turns. It's like a very small car park.",
+        "first_win": "Beaten! They'd be angry, but they're all in the shed. It's raining. They rust.",
+        "rematch_win": "I'm getting them little umbrellas.",
+        "loss": "The queen says well done. It sounds like a fork in a drawer."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Pikachu_Kzzzap_White"
+    },
+    "Cat Sitter Petronella": {
+      "at": [
+        "Spot_35"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm looking after eleven Persian. I started with ten. I haven't said anything.",
+        "repeat": "Twelve. One of them's got a briefcase.",
+        "first_win": "Well played! They're all looking at you. They do that. It isn't about you.",
+        "rematch_win": "It might be about you.",
+        "loss": "They're purring! All thirteen of them!"
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Plushies"
+    },
+    "Kite Flyer Corwin": {
+      "at": [
+        "Spot_4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I had a kite. It went over the tower and it came back a Crobat. It's still on the string.",
+        "repeat": "He takes ME out now. It's good exercise.",
+        "first_win": "He's sulking on the roof. I'll put the kettle on. He likes the whistle.",
+        "rematch_win": "Still on the roof. He's got the string.",
+        "loss": "Good boy! Down! DOWN! He's never been good at down."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Pokeball_3"
+    },
+    "Potholer Gudrun": {
+      "at": [
+        "Spot_16"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm digging a hole to see how far down the pink goes. It's pink all the way so far.",
+        "repeat": "I've come out in somebody's kitchen. It's very nice. It's pink.",
+        "first_win": "You dug deeper than I did! That's a saying. I dug the furthest. It's nine metres.",
+        "rematch_win": "Ten metres. I've met somebody coming up.",
+        "loss": "Down you go! Mind the ladder. There isn't one."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Porygon"
+    },
+    "Ice Cream Seller Fidelma": {
+      "at": [
+        "Spot_10"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've got a Castform for every kind of weather. It's sunny now. No. Now. No.\nWould you like a hot ice cream?",
+        "repeat": "It's snowing on my left arm. Only the left.",
+        "first_win": "You won, and it stopped raining! Was that you?",
+        "rematch_win": "It's raining again. That WAS you.",
+        "loss": "Clear skies! For about a minute. Quick, eat that."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Rayquaza"
+    },
+    "Bell Ringer Aldwin": {
+      "at": [
+        "Spot_38"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I used to ring the bell at nine. The tower's humming so loudly that I hold a card up now. It says \"DONG\".",
+        "repeat": "It's ten. I've got another card. It's the same card twice.",
+        "first_win": "Good game! I'd ring for you. Hang on.\nDong.",
+        "rematch_win": "Dong.",
+        "loss": "Victory! DONG! Sorry. I get carried away with the big one."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Small_Fellas"
+    },
+    "Window Cleaner Blodwen": {
+      "at": [
+        "Spot_39"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "The institute's got sixty-two windows. They all look in at people pointing at a board. It's been the same board since I started.",
+        "repeat": "They've turned the board over! There's another board on the back.",
+        "first_win": "You've wiped the floor with me. I do floors as well. It's extra.",
+        "rematch_win": "Streaky, but it's a win.",
+        "loss": "Spotless! You can see your face in that. It's a losing one, sorry."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Starter_Charizard"
+    },
+    "Holon Mentor Augustin": {
+      "at": [
+        "Spot_7"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "My theory is that it's the ALTITUDE. We're four metres up. It makes everybody light on their feet.\nLet me show you. Nobody pays to retreat.",
+        "repeat": "Four metres. I measured it with a ladder. I was on the ladder, so it may be five.",
+        "first_win": "So the altitude's working for you as well. I'll write that down as a win.",
+        "rematch_win": "Another data point! I'm running out of my kind.",
+        "loss": "There! Altitude! I'd dance, but I get dizzy up here."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 3
+      },
+      "sleeve": "Totodile",
+      "match_effects": [
+        {
+          "type": "free_retreat"
+        }
+      ]
+    },
+    "Crossword Setter Sophronia": {
+      "at": [
+        "Spot_11"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Nine letters. \"It hums and nobody knows why.\"\nI've got \"TOWERTOWE\".",
+        "repeat": "Four letters. \"Loser.\" It's got an L in it. No, no reason.",
+        "first_win": "Six down. \"BEATEN\". Fits perfectly. I hate that.",
+        "rematch_win": "Seven letters this time. \"BEATENN\".",
+        "loss": "\"VICTORY\"! It's one letter too long. I've drawn another box."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 3
+      },
+      "sleeve": "Umbreon_Timeless"
+    },
+    "Trampolinist Ludo": {
+      "at": [
+        "Spot_12"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "My Azumarill's Metal on the inside. She bounces once, and then you've got a hole.",
+        "repeat": "Two holes. We're calling it golf.",
+        "first_win": "We've come down with a bump! Mind the bump. It's quite deep.",
+        "rematch_win": "Another bump. That one's mine.",
+        "loss": "BOING! ...She's still up there. Give her a minute."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 3
+      },
+      "sleeve": "Vulpixes"
+    },
+    "Dog Groomer Hildegard": {
+      "at": [
+        "Spot_14"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "It says \"wash, trim and polish\". He's half Metal. I do the front with shampoo and the back with a chamois.",
+        "repeat": "He's shiny! He's seen himself in his own tail. He's barking at it.",
+        "first_win": "You win. He'd fetch your prize, but he's stuck to the gate.",
+        "rematch_win": "Still stuck to the gate. We've put a letterbox in him.",
+        "loss": "WALKIES! That's how he wins. I just hold the lead."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 3
+      },
+      "sleeve": "1_Default_Japanese_New"
+    },
+    "Fire Marshal Ragnar": {
+      "at": [
+        "Spot_19"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm in charge of fires. Nobody's told me if I'm for or against.",
+        "repeat": "I've found the leaflet. I'm against. I've got a lot of apologising to do.",
+        "first_win": "Out! You've put me right out. That's how you do it. Take notes, me.",
+        "rematch_win": "Out again. I'm getting quite damp.",
+        "loss": "It's under control! It's bigger. But it's under control."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 3
+      },
+      "sleeve": "Articuno_Zapdos_Moltres_ETB"
+    },
+    "Holon Adventurer Zenobia": {
+      "at": [
+        "Spot_6"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "My theory is that it's the BREAKFASTS. They're enormous. Everybody's stronger here. I've had nine sausages, and I hit like a train.",
+        "repeat": "I've dropped to seven sausages. The data was getting tight round the waist.",
+        "first_win": "You've had the eggs as well, haven't you? I can tell.",
+        "rematch_win": "Tomorrow I'm having the whole pig.",
+        "loss": "Sausages! It's science! It's sausages!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 6
+      },
+      "sleeve": "Charizard_Black",
+      "match_effects": [
+        {
+          "type": "attack_damage_bonus",
+          "amount": 10
+        }
+      ]
+    },
+    "Lightning Counter Antigone": {
+      "at": [
+        "Spot_36"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "You count between the flash and the bang, and that's how far away it is. I've been counting since Sunday. It's SO far away.",
+        "repeat": "Two hundred thousand and four. Two hundred and... what comes next? Oh, no.",
+        "first_win": "A flash! That was you! One... there we are. You're very close.",
+        "rematch_win": "You're still very close.",
+        "loss": "BANG! ...That was me. I got bored."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 6
+      },
+      "sleeve": "Cleffa"
+    },
+    "Balloon Pilot Aurelius": {
+      "at": [
+        "Spot_21"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I came by balloon. It turned Metal halfway. We came the rest of the way much faster.",
+        "repeat": "I'm waiting for it to go back to Colourless. It's a good balloon. It's a very good anvil.",
+        "first_win": "Down I go again! I'm used to it. I've got a special hat.",
+        "rematch_win": "The hat's got a dent in it.",
+        "loss": "Up, up and... I'll say it when I've got the balloon."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 6
+      },
+      "sleeve": "Eeveelutions_2"
+    },
+    "Lamp Collector Clothilde": {
+      "at": [
+        "Spot_15"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've got a sun one and a moon one. They won't share a shelf. I've had to put a plant between them.",
+        "repeat": "The plant's picked a side.",
+        "first_win": "Lights out for me. All of them. I'll be a while. There are ninety.",
+        "rematch_win": "Eighty-nine. I've sat on one.",
+        "loss": "Bright as a button! I've got a button one as well. It's very small."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 6
+      },
+      "sleeve": "Eeveelutions_ETB_4"
+    },
+    "Holon Researcher Octavian": {
+      "at": [
+        "Spot_27"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "My theory is that ENERGY's leaking out of the ground. There's twice as much as there should be. Help yourself. Two a turn!",
+        "repeat": "I've put a bucket under it. It's full. I don't know what of.",
+        "first_win": "You've used my own leak against me. That's going in the report. Under \"rude\".",
+        "rematch_win": "The bucket's gone. The leak took it.",
+        "loss": "Energy everywhere! I'll sleep tonight. No, I won't. I'm FULL of it."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 10
+      },
+      "sleeve": "Energy_Darkness",
+      "match_effects": [
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        }
+      ]
+    },
+    "Dragon Barber Evander": {
+      "at": [
+        "Spot_28"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Salamence comes in every six weeks. He hasn't got any hair. I haven't liked to say.",
+        "repeat": "I gave him a mint and turned the chair round. He cried. He LOVED it.",
+        "first_win": "Beaten! Something for the weekend? It's a comb. I've got hundreds. Nobody's got hair.",
+        "rematch_win": "Here's another comb.",
+        "loss": "And that's how you do a fringe!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 10
+      },
+      "sleeve": "Energy_Psychic"
+    },
+    "Holon Head Researcher": {
+      "at": [
+        "Boss"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've read four hundred reports. They all say \"we don't know\". They just take longer about it.\nSo I play for it. Whoever wins gets the last word. My theory's simple. It's METAL. Nothing in Holon resists it, and it's got my number.\nReady? I've had the last word since 1987.",
+        "repeat": "Back for the last word? You've had it once. I've been thinking up a better one.",
+        "first_win": "Hm. Well, it's yours. Go on, then. What's the word?\n...\"Transmitter\". No. It's a good word. I just wish I'd got there first.",
+        "rematch_win": "You've had the last word twice. That's just talking.",
+        "loss": "And that's that. That's my last word. I've had it framed."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 15
+      },
+      "sleeve": "Gardevoir",
+      "match_effects": [
+        {
+          "type": "ignore_resistance",
+          "applies_to": "opponent"
+        },
+        {
+          "type": "starting_stadium",
+          "card_id": "ex11-94",
+          "locked": true
+        }
+      ]
+    },
+    "Holon Scientist Alphonsus": {
+      "at": [
+        "Spot_29"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "They've proved it was the transmitter. I still say that it's the MILK. Everybody here's a bit bigger than they should be. Look at my Tyranitar. He has it on his cereal.",
+        "repeat": "He's on two pints. I've had to raise the door.",
+        "first_win": "It's not the milk, is it? Eleven years. ELEVEN YEARS I've been drinking that milk.",
+        "rematch_win": "It might be the yoghurt.",
+        "loss": "MILK! I'm going to put it on a T-shirt. A big one."
+      },
+      "requires": "flag: ex_boss_village",
+      "times": "M,A,E,N",
+      "sleeve": "Jigglypuff",
+      "match_effects": [
+        {
+          "type": "max_hp_modifier",
+          "amount": 20
+        }
+      ]
+    },
+    "Tide Table Printer Hermia": {
+      "at": [
+        "Spot_30"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I print the tide tables for the canal. It goes round in a circle. It hasn't got a tide. They've never sold.",
+        "repeat": "I've brought out a pocket edition. It says \"no\".",
+        "first_win": "Well, that's a low tide for me. I'll put that in! That's NEW!",
+        "rematch_win": "Low tide again. I'm going to need a bigger table.",
+        "loss": "High tide! At last! Page one!"
+      },
+      "requires": "flag: ex_boss_village",
+      "times": "M,A,E,N",
+      "sleeve": "Latias_Latios_3"
+    },
+    "Spare Key Cutter Zachariah": {
+      "at": [
+        "Spot_26"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I cut spare keys. Then I cut spares for the spares. I've got a Ditto who does the rest. He's a key at the moment.",
+        "repeat": "I've locked myself out. I've got nine hundred keys, and I'm out.",
+        "first_win": "You've unlocked me. That's what they say when I lose. I made them say it.",
+        "rematch_win": "That's the back door as well.",
+        "loss": "Click! Oh, I love that noise."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_boss_village"
+          },
+          {
+            "type": "area_wins",
+            "area": "village",
+            "min": 22
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Machamp"
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "map": "Holon_Card_Shop",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "Pack Seller Peregrine": {
+      "at": "Pack_Seller",
+      "move": "idle_down",
+      "says": {
+        "meet": "Packs! Delta Species! What's a delta? It's a little triangle. It means \"don't ask\".",
+        "repeat": "I opened one at home, and the fire went out. It's a good pack."
+      },
+      "times": "M,A,E,N"
+    },
+    "Deck Seller Hyacinth": {
+      "at": "Deck_Seller",
+      "move": "idle_down",
+      "says": {
+        "meet": "I do whole decks. They're ready to play. The Water one's Fire. The Fire one's fine. It's just a bit embarrassed.",
+        "repeat": "Sixty cards in every one. I count them. It's mostly to hear the noise."
+      },
+      "times": "M,A,E,N"
+    },
+    "Card Buyer Fitzwilliam": {
+      "at": "Spot_4",
+      "move": "idle_down",
+      "says": {
+        "meet": "I buy cards that you've got too many of. I've got too many of them as well. It's not a good business. It's a nice one.",
+        "repeat": "I've bought one back off myself. I got a good price."
+      },
+      "times": "M,A,E"
+    }
+  },
+  "opponents": {
+    "Binder Polisher Seraphim": {
+      "at": [
+        "Spot_1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've never touched a card with my fingers. I've got tongs. It makes shuffling quite a long evening.",
+        "repeat": "I've got smaller tongs. It's going to be an even longer evening.",
+        "first_win": "You BENT it! No. It's a hair. It's my hair. Good game.",
+        "rematch_win": "I've found another hair. I'm losing them. It's the tongs.",
+        "loss": "Not a mark on them! There's a mark on me. I dropped the tongs."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Wobuffet"
+    },
+    "Rule Reader Eugenia": {
+      "at": [
+        "Spot_2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've read the whole rule book. There's a joke on page nine. I'm not going to spoil it. It's about Paralysis.",
+        "repeat": "It doesn't move! Do you see? It's PARALYSED! I've waited all week.",
+        "first_win": "That's allowed. I checked. I checked twice, because I was hoping.",
+        "rematch_win": "Still allowed. Page twelve. There's no joke on page twelve.",
+        "loss": "Page one! \"The winner is...\" I just like saying it out loud."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 6
+      },
+      "sleeve": "24_Slowpoke"
+    }
+  }
+}

@@ -1,0 +1,180 @@
+{
+ "map": "Holon_Lab",
+ "code": "HolonLab",
+ "coin": "Holon Lab",
+ "emblems": [
+  "crystal",
+  "dome"
+ ],
+ "area": "village",
+ "sets": [
+  "ex11",
+  "ex12",
+  "ex13",
+  "ex14",
+  "ex15"
+ ],
+ "waves": [
+  0,
+  3,
+  6,
+  10,
+  15,
+  0,
+  22
+ ],
+ "npcs": [
+  {
+   "name": "Tea Maker Griselda",
+   "look": "f 4 white|collared wine|long skirt black|pale|glasses red|teapot 20",
+   "colour": "purple",
+   "at": "Spot_5",
+   "move": "idle_down",
+   "says": {
+    "meet": "Eleven scientists, and not one of them can tell me why the tea's gone Lightning type. It's very nice. It wakes you up. It woke Gerald up through a wall.",
+    "repeat": "Milk goes in first, or it sparks."
+   },
+   "times": "M,A,E,N",
+   "reactions": [
+    {
+     "id": "t",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_village"
+      }
+     ],
+     "first": "That young man measured my kettle. He said \"thank you\". Eleven years, and nobody's ever said thank you to that kettle.",
+     "after": "It's still Dragon. I'm keeping it."
+    }
+   ]
+  },
+  {
+   "name": "Mug Washer Llewellyn",
+   "look": "m 3 cyan|jumpsuit green|jumpsuit green|light||mug 15",
+   "colour": "green",
+   "at": "Spot_6",
+   "move": "idle_down",
+   "says": {
+    "meet": "Every mug here says \"World's Best Scientist\". There's been a lot of shouting.",
+    "repeat": "I've washed the brown one. I shouldn't have washed the brown one."
+   },
+   "times": "M,A,E"
+  },
+  {
+   "name": "Report Writer Millicent-Jane",
+   "look": "f 1 black|collared navy|pencil skirt navy|light||laptop 14",
+   "colour": "light_pink",
+   "at": "Spot_7",
+   "move": "idle_down",
+   "says": {
+    "meet": "I'm typing up the report. It's got a beginning. It's got four hundred middles.",
+    "repeat": "Have you got an end? Anybody? I'd take a nice picture."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "t",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_village"
+      }
+     ],
+     "first": "\"It was the transmitter.\" That's it! That's the END! Eleven years, and it's four words long!",
+     "after": "I've sent it. It came back. It wants a cover."
+    }
+   ]
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Statistician Maximilian",
+   "look": "m 4 blond|formal black|formal black|light|glasses blue|scales 21",
+   "colour": "grey",
+   "at": "Spot_1",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Seven Out Of Ten",
+   "core": "4 ex11-18, 4 ex11-68, 2 ex11-64, 2 ex11-40, 3 ex11-29, 4 ex13-98",
+   "says": {
+    "meet": "My theory is that it's CHANCE. I've flipped a coin nine thousand times here. It's heads far too often. Seven in ten. Go on. You'll see.",
+    "repeat": "The other three landed on their edge. I had to leave the room.",
+    "first_win": "You won. There was a chance of that. I had it at four per cent. I'm going to lie down.",
+    "rematch_win": "Four per cent TWICE. I'm not getting up.",
+    "loss": "Exactly as predicted. I also predicted the other thing. I cover myself."
+   },
+   "wave": 1,
+   "effects": [
+    {
+     "type": "heads_chance",
+     "percent": 70
+    }
+   ]
+  },
+  {
+   "name": "Goggle Tester Thomasina",
+   "look": "f 3 green|jumpsuit blue|jumpsuit blue|medium|ribbon|goggles 40",
+   "colour": "aqua",
+   "at": "Spot_2",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Safety Third",
+   "core": "3 ex11-109, 3 ex11-7, 4 ex11-68, 3 ex11-69, 2 ex11-61, 2 ex11-36, 4 ex13-98",
+   "says": {
+    "meet": "I test the goggles. I put them on, and somebody throws something. Usually it's Gary.",
+    "repeat": "Gary's got a bucket today.",
+    "first_win": "I didn't see that coming! It's the goggles. They're for swimming.",
+    "rematch_win": "I've got the right ones on now. Same again. It's not the goggles.",
+    "loss": "Tested! They work! GARY, STOP!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Night Shift Researcher Balthazar",
+   "look": "m 4 purple|formal blue|formal blue|pale|glasses red|flask 31",
+   "colour": "dark_blue",
+   "at": "Spot_3",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Four In The Morning",
+   "core": "3 ex11-17, 4 ex11-68, 3 ex11-24, 4 ex11-79, 3 ex11-38, 3 ex11-103, 4 ex13-98",
+   "says": {
+    "meet": "My theory is that it's the DAMP. It gets into everything. It's very good for you. Everybody feels a bit better at the end of a turn.",
+    "repeat": "I've been up for three days. The machine asked if I was all right.",
+    "first_win": "I'd be upset, but I feel a bit better already. That'll be the damp.",
+    "rematch_win": "It's in my socks. My socks have never felt so good.",
+    "loss": "The damp wins! I'd like that on a certificate. It'll curl."
+   },
+   "wave": 3,
+   "effects": [
+    {
+     "type": "end_of_turn_heal",
+     "amount": 10
+    }
+   ]
+  },
+  {
+   "name": "Fossil Cataloguer Eudora",
+   "look": "f 3 ginger|trench red|pants and boots grey|dark|glasses blue|clipboard 14",
+   "colour": "orange",
+   "at": "Spot_4",
+   "move": "idle_down",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Filed Under Miscellaneous",
+   "core": "3 ex11-11, 4 ex11-49, 4 ex11-59, 3 ex11-22, 4 ex11-70, 2 ex11-55, 4 ex11-107, 4 ex13-98",
+   "says": {
+    "meet": "I file things under what they are. In HOLON. I've got one drawer. It says \"Hm\".",
+    "repeat": "It's full. I've had to open \"Hm 2\".",
+    "first_win": "I'll file that under \"L\". It's for \"lovely game\". It's not the other thing.",
+    "rematch_win": "\"L\" is getting quite thick.",
+    "loss": "\"W\"! I've never opened that drawer before! It's got a sandwich in it."
+   },
+   "wave": 4
+  }
+ ]
+}

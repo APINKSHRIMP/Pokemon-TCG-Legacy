@@ -781,6 +781,7 @@ static func _ex(fam: String, which: String) -> void:
 	GameState.set_clock(12, {"Morning": 11.0, "Afternoon": 13.0, "Evening": 18.0, "Night": 21.0}[scene.get("times", ["Morning"])[0]])
 	if id != "arrive":
 		GameState.set_flag(ExDays.SEEN % "arrive")
+		GameState.set_flag(ExDays.SEEN % "hotel", id != "hotel")
 	var before: String = scene.get("after", "")
 	while before != "":
 		GameState.set_flag(ExDays.SEEN % before)

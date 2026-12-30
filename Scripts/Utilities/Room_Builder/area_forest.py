@@ -153,7 +153,7 @@ def lantern(t, x, base):
     """A mossy lantern of stone."""
     im, night = drawn(LAMPS, 4, 26), drawn(LAMPS, 8, 26)
     t.stand(im, x, base, depth=10, glow=lit_up(im, night), inset=5)
-    t.light(x, base - 16, 3.4, 0.95)
+    t.light(x, base - 16, 2.8, 0.95)
 
 
 def mushrooms(t, *spots):
@@ -220,7 +220,7 @@ def forest():
     walls(t)
     marks(t)
     glows(t)
-    t.person("MR.DEBUG", 116, 1500)
+    t.person("MR.DEBUG", 140, 1506)
     return t
 
 
@@ -272,12 +272,22 @@ def ice_sheet(t, coarse):
     px[t.rink & ((xs * 2 + ys * 3 + (noise(t, 30, 45) * 50).astype(int)) % 97 < 9)] = (194, 230, 246, 255)
     px[rocks.edge_of(t.rink, 2)] = (244, 250, 255, 255)
     px[shift(rocks.edge_of(t.rink), 0, 2) & t.rink] = (122, 176, 212, 255)
+    prints(px)
     hole = ellipse(t, *HOLE)
     px[hole] = (40, 108, 160, 255)
     px[hole & ~shift(hole, 0, 5)] = (24, 76, 124, 255)
     px[rocks.edge_of(hole)] = (244, 250, 255, 255)
     t.ground = Image.fromarray(px)
     t.snow = snow
+
+
+def prints(px):
+    """Somebody has been round and round the hole, and it was the man from the igloo."""
+    x, y, a, b = HOLE
+    steps = [(x + (a + 26) * math.cos(k), y + (b + 24) * math.sin(k)) for k in np.linspace(0.5, 6.6, 30)] + [(x + a + 24 + i * 13, y + 24 + i * 2) for i in range(1, 9)]
+    for i, (u, v) in enumerate(steps):
+        u, v = round(u), round(v) + (3 if i % 2 else -3)
+        px[v:v + 3, u:u + 5] = (112, 160, 200, 255)
 
 
 def fallen_leaves(t, near):
@@ -298,13 +308,15 @@ def power_tree(t):
     for u, v in ((62, 142), (112, 166), (252, 168), (306, 144), (90, 86), (164, 112), (222, 104), (284, 84), (186, 52)):
         im.alpha_composite(pod, (u, v))
         glow.alpha_composite(lit_up(pod, shining), (u, v))
-        t.light(x - im.width / 2 + u + 10, y + 78 - im.height + v + 14, 1.3, 0.42)
-    t.stand(im, x, y + 78, depth=44, glow=glow, inset=110)
+    t.stand(im, x, y + 78, depth=44, glow=glow, inset=110, shadow=False)
     t.solid(x - 176, y - 128, 352, 170)
-    t.light(x, y + 60, 3.4, 0.5)
+    t.light(x, y + 60, 3.4, 0.6)
+    t.light(x, y - 90, 4.0, 0.5)
     t.read("Power_Tree", "The Power Tree. If you've dropped any Energy, it hands it back. It's never once asked where you found it.", x, y + 80, 120)
     for n, wide, u, v in ((8, 66, -150, 92), (9, 56, 156, 86), (10, 34, 92, 108)):
         low(t, GIANT, n, wide, x + u, y + v, MIDDLE)
+    for u, v in ((-316, -110), (316, -110), (-300, 146), (300, 146)):
+        lantern(t, x + u, y + v)
     mushrooms(t, (7, 30, x - 108, y + 104), (3, 18, x - 84, y + 112), (6, 24, x + 122, y + 116), (2, 15, x + 142, y + 108), (3, 17, x - 200, y + 34), (2, 15, x + 204, y + 26))
     for n, u, v in ((10, -176, 66), (9, 184, 62), (11, 30, 122), (12, -30, 126)):
         low(t, FAIRY, n, 26, x + u, y + v)
@@ -496,7 +508,7 @@ def dressing(t):
     mushrooms(t, (10, 44, 690, 726), (6, 22, 664, 742), (2, 14, 712, 742), (7, 38, 1262, 676), (3, 18, 1288, 688), (6, 26, 1240, 938), (7, 26, 700, 960), (3, 16, 722, 970),
               (10, 40, 420, 1216), (2, 15, 444, 1226), (3, 18, 396, 1230), (7, 32, 1080, 1130), (2, 16, 1104, 1138), (6, 24, 862, 1120), (7, 30, 470, 740), (3, 16, 492, 748), (6, 24, 180, 720),
               (10, 38, 1180, 442), (2, 16, 1206, 452), (3, 17, 1158, 456), (7, 30, 760, 474), (6, 20, 1046, 480), (7, 34, 1720, 1090), (2, 16, 1696, 1100), (6, 26, 1500, 1090), (3, 16, 1520, 1098),
-              (7, 30, 1244, 1440), (2, 15, 1266, 1448), (6, 24, 740, 1540), (3, 18, 88, 1330), (7, 28, 122, 980), (6, 22, 1400, 620), (3, 16, 1420, 628))
+              (7, 30, 1244, 1440), (2, 15, 1266, 1448), (6, 24, 740, 1540), (3, 18, 88, 1330), (7, 28, 122, 980), (6, 22, 1306, 640), (3, 16, 1326, 648))
     t.ground.alpha_composite(drawn(FAIRY, 3, 74), (1180, 1496 - 40))
     for n, wide, x, base in ((8, 74, 560, 720), (7, 58, 1390, 1020), (6, 46, 800, 540), (8, 70, 520, 1160), (6, 44, 1130, 530), (7, 56, 700, 1220), (6, 44, 1790, 1010), (7, 54, 1350, 690)):
         low(t, FAIRY, n, wide, x, base, MIDDLE)
@@ -559,8 +571,8 @@ PEOPLE = {
 
 def marks(t):
     x, y = PLANE
-    for name, at in {"Plane_Blue": PLANE, "Plane_Arrival": (x + 81, y + 196), "Pilot": (x + 40, y + 192), "Packs": (648, 1502), "Cloakroom_Front": (696, 1400), "Tree_Front": (960, 966), "Tree_West": (684, 800), "Tree_East": (1236, 800),
-                     "Algernon": (1450, 392), "Edge": (1640, 346), "Way_On": (1860, 334), "Map_Spot": (372, 1508), "Ice_Spot": (400, 430)}.items():
+    for name, at in {"Plane_Blue": PLANE, "Plane_Arrival": (x + 81, y + 196), "Pilot": (x + 40, y + 192), "Packs": (648, 1502), "Cloakroom_Front": (696, 1400), "Power_Tree_Middle": CROWN, "Tree_Front": (960, 990),
+                     "Algernon": (1450, 392), "Algernon_Front": (1412, 396), "Edge": (1640, 346), "Way_On": (1860, 334), "Map_Spot": (372, 1508), "Ice_Spot": (400, 430), "Hole": (330, 402)}.items():
         t.marker(name, *at)
     for name, at in PEOPLE.items():
         t.marker(name, *at)

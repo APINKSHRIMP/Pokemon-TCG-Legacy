@@ -1,0 +1,155 @@
+{
+  "map": "Holon_Lab",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "Tea Maker Griselda": {
+      "at": "Spot_5",
+      "move": "idle_down",
+      "says": {
+        "meet": "Eleven scientists, and not one of them can tell me why the tea's gone Lightning type. It's very nice. It wakes you up. It woke Gerald up through a wall.",
+        "repeat": "Milk goes in first, or it sparks."
+      },
+      "times": "M,A,E,N",
+      "reactions": [
+        {
+          "id": "t",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_village"
+            }
+          ],
+          "first": "That young man measured my kettle. He said \"thank you\". Eleven years, and nobody's ever said thank you to that kettle.",
+          "after": "It's still Dragon. I'm keeping it."
+        }
+      ]
+    },
+    "Mug Washer Llewellyn": {
+      "at": "Spot_6",
+      "move": "idle_down",
+      "says": {
+        "meet": "Every mug here says \"World's Best Scientist\". There's been a lot of shouting.",
+        "repeat": "I've washed the brown one. I shouldn't have washed the brown one."
+      },
+      "times": "M,A,E"
+    },
+    "Report Writer Millicent-Jane": {
+      "at": "Spot_7",
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm typing up the report. It's got a beginning. It's got four hundred middles.",
+        "repeat": "Have you got an end? Anybody? I'd take a nice picture."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "t",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_village"
+            }
+          ],
+          "first": "\"It was the transmitter.\" That's it! That's the END! Eleven years, and it's four words long!",
+          "after": "I've sent it. It came back. It wants a cover."
+        }
+      ]
+    }
+  },
+  "opponents": {
+    "Statistician Maximilian": {
+      "at": [
+        "Spot_1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "My theory is that it's CHANCE. I've flipped a coin nine thousand times here. It's heads far too often. Seven in ten. Go on. You'll see.",
+        "repeat": "The other three landed on their edge. I had to leave the room.",
+        "first_win": "You won. There was a chance of that. I had it at four per cent. I'm going to lie down.",
+        "rematch_win": "Four per cent TWICE. I'm not getting up.",
+        "loss": "Exactly as predicted. I also predicted the other thing. I cover myself."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Energy_Fighting",
+      "match_effects": [
+        {
+          "type": "heads_chance",
+          "percent": 70
+        }
+      ]
+    },
+    "Goggle Tester Thomasina": {
+      "at": [
+        "Spot_2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I test the goggles. I put them on, and somebody throws something. Usually it's Gary.",
+        "repeat": "Gary's got a bucket today.",
+        "first_win": "I didn't see that coming! It's the goggles. They're for swimming.",
+        "rematch_win": "I've got the right ones on now. Same again. It's not the goggles.",
+        "loss": "Tested! They work! GARY, STOP!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 3
+      },
+      "sleeve": "Espeon_Timeless"
+    },
+    "Night Shift Researcher Balthazar": {
+      "at": [
+        "Spot_3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "My theory is that it's the DAMP. It gets into everything. It's very good for you. Everybody feels a bit better at the end of a turn.",
+        "repeat": "I've been up for three days. The machine asked if I was all right.",
+        "first_win": "I'd be upset, but I feel a bit better already. That'll be the damp.",
+        "rematch_win": "It's in my socks. My socks have never felt so good.",
+        "loss": "The damp wins! I'd like that on a certificate. It'll curl."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 6
+      },
+      "sleeve": "Gengar_Flowers",
+      "match_effects": [
+        {
+          "type": "end_of_turn_heal",
+          "amount": 10
+        }
+      ]
+    },
+    "Fossil Cataloguer Eudora": {
+      "at": [
+        "Spot_4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I file things under what they are. In HOLON. I've got one drawer. It says \"Hm\".",
+        "repeat": "It's full. I've had to open \"Hm 2\".",
+        "first_win": "I'll file that under \"L\". It's for \"lovely game\". It's not the other thing.",
+        "rematch_win": "\"L\" is getting quite thick.",
+        "loss": "\"W\"! I've never opened that drawer before! It's got a sandwich in it."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "village",
+        "min": 10
+      },
+      "sleeve": "Karp"
+    }
+  }
+}
