@@ -14,8 +14,8 @@ SAND, DUNE = (246, 212, 146), (232, 188, 118)
 ROCK, ROCK_TOP, TERRACE = (206, 88, 66), (240, 168, 118), (228, 216, 192)
 ROAD, ROAD_EDGE = (252, 238, 206), (196, 156, 108)
 GREEN, POOL = (128, 196, 96), (92, 176, 224)
-ICONS = (("basket", 368, 440, None), ("pick", 396, 810, None),
-         ("stall", 560, 980, None), ("stall", 848, 980, None), ("oars", 170, 980, None))
+ICONS = (("basket", 368, 440, None), ("pick", 396, 780, None),
+         ("stall", 1020, 480, None), ("oars", 170, 930, None))
 TOMB_COLOURS = {"EX_Tomb_Rock": (196, 132, 74), "EX_Tomb_Steel": (120, 128, 148), "EX_Tomb_Ice": (110, 186, 232)}
 
 

@@ -99,7 +99,7 @@
 			"id": "static_2",
 			"template": "static",
 			"group": "static_2",
-			"at": [840, 344],
+			"at": [840, 304],
 			"pattern": "idle_random",
 			"tables": {
 				"Morning": {
@@ -144,7 +144,7 @@
 			"id": "static_3",
 			"template": "static",
 			"group": "static_3",
-			"at": [360, 1120],
+			"at": [360, 1012],
 			"pattern": "idle_random",
 			"tables": {
 				"Morning": {
@@ -234,7 +234,7 @@
 			"id": "static_5",
 			"template": "static",
 			"group": "static_5",
-			"at": [620, 1050],
+			"at": [560, 1000],
 			"pattern": "idle_random",
 			"tables": {
 				"Morning": {
@@ -279,7 +279,7 @@
 			"id": "skittish_1",
 			"template": "skittish",
 			"group": "skittish_1",
-			"at": [1000, 1110],
+			"at": [1000, 1000],
 			"flee": [
 				"left",
 				"right",
@@ -379,7 +379,7 @@
 			"id": "skittish_3",
 			"template": "skittish",
 			"group": "skittish_3",
-			"at": [230, 1090],
+			"at": [180, 1010],
 			"flee": [
 				"left",
 				"right",
@@ -429,7 +429,7 @@
 			"id": "burying_1",
 			"template": "burying",
 			"group": "burying_1",
-			"at": [1290, 960],
+			"at": [1270, 920],
 			"up_time": 8,
 			"tables": {
 				"Morning": {

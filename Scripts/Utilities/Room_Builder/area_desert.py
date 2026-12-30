@@ -11,18 +11,18 @@ import numpy as np
 from PIL import ImageDraw, ImageFilter
 
 import rocks
-from city_kit import City, drawn, picture_of, shift
+from city_kit import drawn, picture_of, shift
 from drawn import WHERE, reduce
 from halls import MATS, Hall
 from map_goldridge import night_glow
 from map_silver_lake import noise
 from map_southern_island import SAND
 from room_kit import T, Image, carpet, flip
-from tile_kit import INK
+from tile_kit import INK, PALMS, Kit
 from town_kit import art, ramp, recolour
 
 ROOT = Path(__file__).resolve().parents[3]
-COLS, ROWS = 88, 81
+COLS, ROWS = 88, 74
 W, H = COLS * T, ROWS * T
 CX = 704
 TOWER = (CX, 548)
@@ -35,22 +35,23 @@ WALL = 18                           # how high the terrace is
 # The roads and squares, in tiles: from column, from row, to column, to row.
 SQUARE = (32, 24, 56, 42)
 CAMP_SQUARE = (18, 27, 28, 36)
-PAVED = (SQUARE, CAMP_SQUARE, (28, 13, 76, 16), (42, 16, 46, 24), (56, 32, COLS, 36), (28, 32, 32, 36), (42, 42, 46, 63), (14, 63, 76, 67), (72, 13, 76, 67))
+PAVED = (SQUARE, CAMP_SQUARE, (28, 13, 76, 16), (42, 16, 46, 24), (56, 32, COLS, 36), (28, 32, 32, 36), (42, 42, 46, 56), (14, 56, 76, 60), (72, 13, 76, 60))
 # The cliffs, step by step from the front to the back; and how much taller than one tile each step's face is.
 CLIFFS = (
-    ((6, 0, COLS, 6), (6, 0, 24, 9), (26, 0, 63, 8), (6, 0, 14, 12), (69, 0, COLS, 9), (75, 0, COLS, 11), (81, 0, COLS, 25), (84, 0, COLS, 28), (84, 40, COLS, 72), (82, 43, COLS, 58)),
-    ((6, 0, 20, 5), (28, 0, 60, 4), (22, 0, COLS, 2), (6, 0, 11, 8), (77, 0, COLS, 7), (84, 0, COLS, 20), (85, 46, COLS, 55)),
+    ((6, 0, COLS, 6), (6, 0, 24, 9), (26, 0, 63, 8), (6, 0, 14, 12), (69, 0, COLS, 9), (75, 0, COLS, 11), (81, 0, COLS, 25), (84, 0, COLS, 28), (84, 40, COLS, 65), (82, 43, COLS, 54)),
+    ((6, 0, 20, 5), (28, 0, 60, 4), (22, 0, COLS, 2), (6, 0, 11, 8), (77, 0, COLS, 7), (84, 0, COLS, 20), (85, 45, COLS, 51)),
     ((6, 0, 16, 1), (34, 0, 52, 1), (81, 0, COLS, 3), (86, 0, COLS, 14)))
 FACES = (32, 16, 8)
-OASIS = (960, 830, 118, 62)
+OASIS = (962, 768, 118, 58)
 URN = (368, 474)
-PITS = tuple((x, y) for y in (700, 786, 872) for x in (240, 360, 480))
+PITS = tuple((x, y) for y in (700, 786) for x in (240, 360, 480))
 PIT = (72, 48)
 FINDS, HELMETS = (616, 750), (616, 846)
-STALLS = ((448, 1, "red"), (560, 7, "blue"), (848, 6, "red"), (960, 4, "blue"))
-STREET_FEET = 1002                  # where everything along the north side of the bazaar street stands
+STALLS = ((932, 1), (988, 7), (1108, 6))
+RUG = 1048
+STALL_FEET = 506                    # they stand along the north side of the road that comes in from the plaza
 SHADES, PARASOLS = (170, 470), ((150, 610), (150, 710), (150, 810))
-CASTLE, BOAT = (148, 905), (150, 992)
+CASTLE, BOAT = (148, 876), (150, 940)
 SAND_TONES = ramp((0, (150, 110, 60)), (200, (226, 190, 120)), (232, (238, 206, 138)), (246, (247, 220, 156)), (255, (252, 230, 172)))
 HIGH_TONES = ramp((0, (150, 96, 60)), (200, (226, 168, 110)), (232, (236, 186, 126)), (246, (244, 200, 142)), (255, (250, 212, 158)))
 STONE_TONES = ramp((0, (120, 84, 52)), (150, (176, 134, 82)), (185, (212, 184, 136)), (205, (230, 208, 166)), (225, (244, 228, 192)), (255, (255, 246, 220)))
@@ -150,7 +151,7 @@ def tiled(block, inner, grid, middle=True, taller=0):
 
 
 # -- the ground --------------------------------------------------------------------------------------------
-SHORE = ((0, 5), (17, 6), (25, 7), (33, 6), (47, 7), (58, 6), (64, 7), (69, 8), (74, 10), (78, 12))
+SHORE = ((0, 5), (17, 6), (25, 7), (33, 6), (47, 7), (52, 6), (57, 7), (62, 8), (67, 10), (71, 12))
 
 
 def coast(off=0.0, slip=0):
@@ -222,10 +223,10 @@ def dune(t, left, peak, right, foot):
 
 
 # Each high dune of the south edge, from the back to the front: where it starts, its top, where it ends, how far down its ridge runs.
-DUNES = (((150, 1262), (300, 1168), (470, 1258), 1330), ((560, 1270), (760, 1176), (930, 1262), 1330), ((880, 1266), (1010, 1190), (1130, 1262), 1320),
-         ((380, 1290), (560, 1200), (740, 1290), 1340), ((1070, 1266), (1230, 1168), (1430, 1240), 1330), ((180, 1330), (420, 1236), (600, 1330), 1350), ((990, 1330), (1180, 1232), (1370, 1330), 1350), ((690, 1330), (890, 1226), (1080, 1330), 1350))
-DUNE_LINES = ((250, 400, 1130, 14, 9), (330, 500, 1152, 12, 8), (800, 960, 1118, 14, 9), (890, 1060, 1142, 12, 8), (800, 900, 330, 10, 7), (1240, 1330, 730, 10, 7), (1230, 1312, 754, 8, 6),
-              (590, 650, 330, 8, 6), (1226, 1290, 1000, 8, 6))
+DUNES = (((150, 1150), (300, 1056), (470, 1146), 1218), ((560, 1158), (760, 1064), (930, 1150), 1218), ((880, 1154), (1010, 1078), (1130, 1150), 1208),
+         ((380, 1178), (560, 1088), (740, 1178), 1228), ((1070, 1154), (1230, 1056), (1430, 1128), 1218), ((180, 1218), (420, 1124), (600, 1218), 1238), ((990, 1218), (1180, 1120), (1370, 1218), 1238), ((690, 1218), (890, 1114), (1080, 1218), 1238))
+DUNE_LINES = ((250, 400, 1018, 14, 9), (330, 500, 1040, 12, 8), (800, 960, 1006, 14, 9), (890, 1060, 1030, 12, 8), (800, 900, 330, 10, 7), (1240, 1330, 730, 10, 7), (1230, 1312, 754, 8, 6),
+              (590, 650, 330, 8, 6), (1226, 1290, 888, 8, 6))
 
 
 def cliffs(t, land):
@@ -444,7 +445,7 @@ def camp(t):
 
 
 def dig(t):
-    """Nine squares in three rows, each with a string round it, and at the end of the rows the table with everything that came out."""
+    """Six squares in two rows, each with a string round it, and at the end of the rows the table with everything that came out."""
     d = ImageDraw.Draw(t.ground)
     wide, tall = PIT
     for k, (x, y) in enumerate(PITS):
@@ -459,7 +460,7 @@ def dig(t):
             d.rectangle((u, v, u + 2, v), fill=(206, 160, 104, 255) if i % 2 else (154, 108, 66, 255))
         t.solid(x, y + 2, wide, tall - 6)
         t.take(x - 8, y - 8, x + wide + 8, y + tall + 8)
-    for k, n, wide_, dx, dy in ((1, 9, 34, 36, 38), (3, 1, 34, 38, 40), (8, 10, 24, 36, 40)):
+    for k, n, wide_, dx, dy in ((1, 9, 34, 36, 38), (3, 1, 34, 38, 40), (5, 10, 24, 36, 40)):
         x, y = PITS[k]
         sheet = RUINS if n == 1 else NATURE
         im = drawn(sheet, n, wide_)
@@ -502,9 +503,8 @@ def oasis(t, land):
     lay(t, (196, 240, 240, 255), pool & shift(pool, 0, 4) & ~shift(pool, 0, 6))
     lay(t, (84, 116, 112, 255), rocks.edge_of(pool, 1))
     t.take(x - rx - 12, y - ry - 12, x + rx + 12, y + ry + 12)
-    for dx, dy, name in ((-140, -34, "palm_tall"), (-96, -78, "palm_mid"), (-32, -86, "palm_tall"), (34, -86, "palm_mid"), (98, -78, "palm_tall"), (142, -34, "palm_mid"),
-                         (-146, 40, "palm_mid"), (148, 40, "palm_tall"), (-112, 88, "palm_low"), (114, 88, "palm_low")):
-        t.tree(name, x + dx, y + dy)
+    for dx, dy, n in ((-140, -34, 4), (-96, -74, 2), (-32, -82, 5), (34, -82, 3), (98, -74, 4), (142, -34, 2), (-146, 40, 3), (148, 40, 5), (-108, 88, 1), (110, 88, 2)):
+        t.tree("palm_%d" % n, x + dx, y + dy)
         t.take(x + dx - 14, y + dy - 14, x + dx + 14, y + dy + 4)
     t.read("Oasis", "It's real. You can tell, because there's a sign up that says \"NO DIVING\".", x, y + ry + 4, 100)
     return pool, green
@@ -523,13 +523,12 @@ def pond(x, y, rx, ry):
 
 
 def bazaar(t):
-    """Four stalls on the north side of the street, two on each side of the road from the tower."""
-    for x, n, _ in STALLS:
-        put(t, "98_market", n, 48, x, STREET_FEET, depth=18)
-    t.read("Rock_Stall", "Rocks, a crystal, and a different rock. \"ALL FOUND BY ME, ON THIS TABLE.\"", STALLS[1][0], STREET_FEET - 2, 46)
-    for x in (504, 904):
-        t.ground.alpha_composite(drawn(CARAVAN, 3, 50), (x - 25, STREET_FEET - 32))
-        t.take(x - 26, STREET_FEET - 34, x + 26, STREET_FEET + 2)
+    """Three stalls and a rug for sale on the way in from the plaza."""
+    for x, n in STALLS:
+        put(t, "98_market", n, 48, x, STALL_FEET, depth=18)
+    t.read("Rock_Stall", "Rocks, a crystal, and a different rock. \"ALL FOUND BY ME, ON THIS TABLE.\"", STALLS[1][0], STALL_FEET - 2, 46)
+    t.ground.alpha_composite(drawn(CARAVAN, 3, 50), (RUG - 25, STALL_FEET - 32))
+    t.take(RUG - 26, STALL_FEET - 34, RUG + 26, STALL_FEET + 2)
 
 
 def beach(t):
@@ -556,26 +555,26 @@ def way_out(t):
     t.door("EX_Hub", W - 10, PLAZA_ROAD, "left", (16, 60))
 
 
-LAMPS = tuple((x, 268) for x in (640, 768, 1096)) + tuple((x, y) for y in (416, 654) for x in (524, 884)) + tuple((x, 504) for x in (960, 1104)) \
-    + tuple((x, y) for y in (740, 860) for x in (662, 746)) + tuple((x, 1084) for x in (320, 464, 608, 800, 944, 1088)) \
-    + tuple((1226, y) for y in (300, 440, 660, 800, 940)) + ((286, 604), (450, 604), (236, 1000))
+LAMPS = tuple((x, 268) for x in (640, 768, 1096)) + tuple((x, y) for y in (416, 654) for x in (524,)) + ((884, 416), (912, 604)) \
+    + tuple((x, y) for y in (740, 850) for x in (662, 746)) + tuple((x, 972) for x in (320, 540, 868, 1088)) \
+    + tuple((1226, y) for y in (300, 440, 660, 800)) + ((286, 604), (450, 604), (236, 888))
 
 
 def growing(t):
     """Small families of cactus and rock along the edges."""
-    nature(t, ("cactus", 252, 1118), ("bloom", 230, 1126), ("ears", 276, 1128), ("rock", 1080, 240), ("stone", 1056, 246), ("cactus", 1282, 330), ("three", 1262, 340), ("rock", 1300, 344),
-           ("cactus", 1300, 850), ("bloom", 1278, 858), ("rocks", 1306, 872), ("rock", 622, 1130), ("cactus", 646, 1122), ("stone", 600, 1136), ("cactus", 156, 330), ("rocks", 178, 338))
+    nature(t, ("cactus", 252, 1006), ("bloom", 230, 1014), ("ears", 276, 1016), ("rock", 1080, 240), ("stone", 1056, 246), ("cactus", 1282, 330), ("three", 1262, 340), ("rock", 1300, 344),
+           ("cactus", 1300, 850), ("bloom", 1278, 858), ("rocks", 1306, 872), ("rock", 622, 1018), ("cactus", 646, 1010), ("stone", 600, 1024), ("cactus", 156, 330), ("rocks", 178, 338))
 
 
 # -- who stands where -----------------------------------------------------------------------------------------
 DEBUG = (1376, 620)
-SPOTS = {1: (206, 616), 2: (216, 716), 3: (120, 640), 4: (1126, 408), 5: (1054, 926), 6: (1132, 470), 7: (336, 772), 8: (196, 900), 9: (604, 240), 10: (1130, 232),
-         11: (976, 470), 12: (420, 1130), 13: (790, 770), 14: (1000, 240), 15: (206, 816), 16: (1040, 478), 17: (216, 768), 18: (120, 760), 19: (290, 1144), 20: (636, 524),
-         21: (420, 1032), 22: (556, 600), 23: (584, 930), 24: (650, 654), 25: (852, 560), 26: (504, 1022), 27: (872, 240), 28: (456, 772), 29: (456, 858), 30: (764, 590),
-         31: (914, 928), 32: (1128, 836), 33: (1244, 232), 34: (218, 500), 35: (1184, 700), 36: (944, 440), 37: (850, 1044), 38: (1138, 880)}
+SPOTS = {1: (206, 616), 2: (216, 716), 3: (120, 640), 4: (1136, 400), 5: (1062, 872), 6: (1124, 330), 7: (336, 772), 8: (196, 872), 9: (604, 240), 10: (1130, 232),
+         11: (900, 330), 12: (420, 1018), 13: (770, 790), 14: (1000, 240), 15: (206, 816), 16: (1040, 330), 17: (216, 768), 18: (120, 760), 19: (290, 1032), 20: (636, 524),
+         21: (932, 528), 22: (556, 600), 23: (584, 884), 24: (650, 654), 25: (852, 560), 26: (1048, 524), 27: (872, 240), 28: (456, 772), 29: (456, 858), 30: (764, 590),
+         31: (916, 868), 32: (1142, 772), 33: (1244, 232), 34: (218, 500), 35: (1184, 700), 36: (936, 392), 37: (850, 932), 38: (1140, 822)}
 MARKS = {"Dig_Leader": (336, 526), "Urn": (326, 508), "Camp": (368, 548), "Dig": (580, 766), "Tea": (424, 500), "Treasurer": (278, 478),
-         "Wind": (1000, 408), "Wind_2": (1024, 500), "Weather": (CX, 716), "Shade": (212, 460), "Sun": (960, 396), "Rain": (1100, 396), "Stall": (596, 1016), "Boat": (206, 1040),
-         "Palms": (882, 928), "Night": (746, 940), "Stars": (756, 654), "Rock_Front": (CX, 246), "Steel_Front": (504, 246), "Tin_Home": (306, 462), "Tin_Dig": (584, 850), "Tin_Rock": (CX + 24, 214)}
+         "Wind": (1000, 408), "Wind_2": (1040, 430), "Weather": (CX, 716), "Shade": (212, 460), "Sun": (960, 396), "Rain": (1100, 396), "Stall": (1016, 522), "Boat": (206, 976),
+         "Palms": (882, 868), "Night": (746, 884), "Stars": (756, 654), "Rock_Front": (CX, 246), "Steel_Front": (504, 246), "Tin_Home": (306, 462), "Tin_Dig": (584, 850), "Tin_Rock": (CX + 24, 214)}
 
 
 def marks(t):
@@ -585,8 +584,12 @@ def marks(t):
         t.marker(name, *at)
 
 
+class Desert(Kit):
+    trees_of = {"palm_%d" % n: (PALMS, n) for n in range(1, 6)}
+
+
 def desert():
-    t = City("EX_Desert", COLS, ROWS, seed=77)
+    t = Desert("EX_Desert", COLS, ROWS, seed=77)
     t.start()
     land = ground(t)
     for line in DUNE_LINES:
