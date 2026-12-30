@@ -25,7 +25,7 @@
  ],
  "npcs": [
   {
-   "name": "Tea Maker Griselda",
+   "name": "Tea Maker Glynis",
    "look": "f 4 white|collared wine|long skirt black|pale|glasses red|teapot 20",
    "colour": "purple",
    "at": "Spot_5",
@@ -62,7 +62,7 @@
    "times": "M,A,E"
   },
   {
-   "name": "Report Writer Millicent-Jane",
+   "name": "Report Writer Mary-Jane",
    "look": "f 1 black|collared navy|pencil skirt navy|light||laptop 14",
    "colour": "light_pink",
    "at": "Spot_7",
@@ -114,7 +114,7 @@
    ]
   },
   {
-   "name": "Goggle Tester Thomasina",
+   "name": "Goggle Tester Willa",
    "look": "f 3 green|jumpsuit blue|jumpsuit blue|medium|ribbon|goggles 40",
    "colour": "aqua",
    "at": "Spot_2",

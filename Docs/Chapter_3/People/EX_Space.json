@@ -149,7 +149,7 @@
    ]
   },
   {
-   "name": "Telescope Cleaner Hildegard",
+   "name": "Telescope Cleaner Queenie",
    "look": "f 4 white|jumpsuit blue|jumpsuit blue|light|hair band|broom 20",
    "colour": "light_blue",
    "at": "Telescope",
@@ -229,7 +229,7 @@
    ]
   },
   {
-   "name": "Stargazer Tabitha",
+   "name": "Stargazer Theresa",
    "look": "f 2 black|turtleneck white|long skirt blue|pale|glasses blue|telescope 16",
    "colour": "dark_blue",
    "at": "Spot_21",
@@ -246,7 +246,7 @@
    }
   },
   {
-   "name": "Ladder Man Norbert",
+   "name": "Ladder Man Niall",
    "look": "m 1 ginger|tank navy|pants and boots grey|light|youngster yellow|rope 9",
    "colour": "orange",
    "at": "Spot_36",
@@ -297,7 +297,7 @@
    }
   },
   {
-   "name": "Sandwich Maker Hortense",
+   "name": "Sandwich Maker Tallulah",
    "look": "f 3 blond|t-shirt red|jeans blue|light|bonnet|bread 34",
    "colour": "light_red",
    "at": "Spot_6",
@@ -315,7 +315,7 @@
    "wave": 2
   },
   {
-   "name": "Countdown Reader Aloysius",
+   "name": "Countdown Reader Andrew",
    "look": "m 4 white|classy navy|classy black|pale|fedora|microphone 17",
    "colour": "white",
    "at": "Spot_2",
@@ -382,7 +382,7 @@
    "wave": 2
   },
   {
-   "name": "Space Tourist Millicent",
+   "name": "Space Tourist Melody",
    "look": "f 3 pink|v-neck yellow|capri aqua|light|sun hat|camera 38",
    "colour": "light_pink",
    "at": "Spot_3",
@@ -749,7 +749,7 @@
    "wave": 4
   },
   {
-   "name": "Ice Lolly Astronaut Kelvin",
+   "name": "Ice Lolly Astronaut Kurt",
    "look": "m 1 blond|jumpsuit green|jumpsuit green|dark|sun hat|bread 19",
    "colour": "aqua",
    "at": "Spot_8",
@@ -935,7 +935,7 @@
    "requires": "flag: ex_minis"
   },
   {
-   "name": "Star Collector Lysander",
+   "name": "Star Collector Xavier",
    "look": "m 1 white|open jacket blue|formal grey|pale|headband|lantern 21",
    "colour": "white",
    "at": "Spot_24",
@@ -954,7 +954,7 @@
    "requires": "flag: ex_minis"
   },
   {
-   "name": "Satellite Repairer Aldous",
+   "name": "Satellite Repairer Albert",
    "look": "m 3 ginger|jumpsuit yellow|jumpsuit yellow|light|mining|rope 13",
    "colour": "grey",
    "at": "Spot_31",
@@ -999,7 +999,7 @@
    "requires": "flag: ex_minis"
   },
   {
-   "name": "Moonlight Dancer Seraphina",
+   "name": "Moonlight Dancer Sadie",
    "look": "f 4 purple|v-neck purple|long skirt purple|dark|flower red|flag 18",
    "colour": "lilac",
    "at": "Spot_25",

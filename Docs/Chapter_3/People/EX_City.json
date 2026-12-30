@@ -471,7 +471,7 @@
    }
   },
   {
-   "name": "Lantern Carrier Lysander",
+   "name": "Lantern Carrier Lloyd",
    "look": "m 3 red|vest wine|jeans black|dark|headband|lantern 21",
    "colour": "dark_red",
    "at": "Spot_8",
@@ -508,7 +508,7 @@
    "wave": 2
   },
   {
-   "name": "Fan Seller Augustin",
+   "name": "Fan Seller Arnold",
    "look": "m 2 black|classy wine|formal black|medium|ribbon|cards 5",
    "colour": "orange",
    "at": "Spot_10",
@@ -736,7 +736,7 @@
    "wave": 4
   },
   {
-   "name": "Hedge Trimmer Hildegard",
+   "name": "Hedge Trimmer Helga",
    "look": "f 2 brown|tank green|capri beige|dark|straw hat|spade 14",
    "colour": "green",
    "at": "Spot_24",
@@ -793,7 +793,7 @@
    "wave": 4
   },
   {
-   "name": "Mime Student Fitzgerald",
+   "name": "Mime Student Frank",
    "look": "m 4 white|t-shirt white|formal black|pale|beret|umbrella 29",
    "colour": "aqua",
    "at": "Spot_20",
@@ -891,7 +891,7 @@
    "requires": "flag: ex_minis"
   },
   {
-   "name": "Herbal Expert Mortimer",
+   "name": "Herbal Expert Marvin",
    "look": "m 3 black|scarf brown|formal brown|medium|glasses blue|flask 23",
    "colour": "green",
    "at": "Spot_30",
@@ -971,7 +971,7 @@
    "requires": "flag: ex_minis"
   },
   {
-   "name": "Portrait Artist Seraphina",
+   "name": "Portrait Artist Salma",
    "look": "f 4 blond|vest blue|jeans aqua|light|beret|notebook 44",
    "colour": "aqua",
    "at": "Spot_3",
@@ -991,7 +991,7 @@
    "requires": "flag: ex_minis"
   },
   {
-   "name": "Slow Walker Egbert",
+   "name": "Slow Walker Eamon",
    "look": "m 2 white|vest grey|formal grey|light|sun hat|stick 11",
    "colour": "orange",
    "at": "Spot_36",
@@ -1051,7 +1051,7 @@
    "requires": "flag: ex_minis"
   },
   {
-   "name": "Bear Spotter Ludovic",
+   "name": "Bear Spotter Lewis",
    "look": "m 3 ginger|open jacket orange|pants and boots navy|light|mining|telescope 23",
    "colour": "lime",
    "at": "Spot_27",
@@ -1091,7 +1091,7 @@
    "requires": "flag: ex_minis"
   },
   {
-   "name": "Karate Teacher Maximilian",
+   "name": "Karate Teacher Marcus",
    "look": "m 4 black|t-shirt white|shorts white|medium|headband|dumbbell 35",
    "colour": "dark_red",
    "at": "Spot_15",
@@ -1211,7 +1211,7 @@
    "requires": "flag: ex_minis"
   },
   {
-   "name": "Riddle Setter Balthazar",
+   "name": "Riddle Setter Bradley",
    "look": "m 3 purple|trench black|formal black|pale|feather hat|book 33",
    "colour": "purple",
    "at": "Spot_32",
@@ -1231,7 +1231,7 @@
    "requires": "flag: ex_minis"
   },
   {
-   "name": "Paper Folder Mirabel",
+   "name": "Paper Folder Madge",
    "look": "f 3 purple|collared navy|pencil skirt navy|light|glasses blue|cards 28",
    "colour": "light_pink",
    "at": "Spot_34",
@@ -1251,7 +1251,7 @@
    "requires": "flag: ex_minis"
   },
   {
-   "name": "Rock Balancer Peregrine",
+   "name": "Rock Balancer Cyprian",
    "look": "m 4 white|tank navy|pants and boots grey|dark|headband|scales 17",
    "colour": "orange",
    "at": "Spot_51",

@@ -15,12 +15,12 @@ const SCENES := {
 }
 
 const EUSTACE := "Rocket Engineer Eustace"
-const ALOYSIUS := "Countdown Reader Aloysius"
+const ALOYSIUS := "Countdown Reader Andrew"
 const PERDITA := "Flag Holder Perdita"
 const RUDYARD := "Ticket Inspector Rudyard"
 const SYBIL := "Late Psychic Sybil"
-const NORBERT := "Ladder Man Norbert"
-const HORTENSE := "Sandwich Maker Hortense"
+const NORBERT := "Ladder Man Niall"
+const HORTENSE := "Sandwich Maker Tallulah"
 const QUIGLEY := "Meteorite Professor Quigley"
 const FENWICK := "Crater Inspector Fenwick"
 const ZEBEDEE := "Home-Made Alien Zebedee"
@@ -29,7 +29,7 @@ const MINERVA := "Flight Commander Minerva"
 const TATE := "Psychic Twin Tate"
 const LIZA := "Psychic Twin Liza"
 const OCTAVIA := "Mission Controller Octavia"
-const IGNATIA := "Navigator Ignatia"
+const IGNATIA := "Navigator Irene"
 const THOMASINA := "Biscuit Arm Operator Thomasina"
 const URSULA := "Button Presser Ursula"
 
@@ -145,7 +145,7 @@ const ROCK_TWO := [
 	[HORTENSE, "Raisins."],
 	[QUIGLEY, "..."],
 	[HORTENSE, "Oh, there it is! Thank you for looking after it."],
-	["", "Hortense eats the early solar system. It takes two bites."],
+	["", "Tallulah eats the early solar system. It takes two bites."],
 	[QUIGLEY, "I've written forty pages about that."],
 	[HORTENSE, "Is there a page about butter? It wanted butter."],
 ]

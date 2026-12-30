@@ -43,7 +43,7 @@
         }
       ]
     },
-    "Club Treasurer Dunstan": {
+    "Club Treasurer Darius": {
       "at": "Treasurer",
       "move": "idle_down",
       "says": {
@@ -69,7 +69,7 @@
       "at": "Dig",
       "move": "idle_down",
       "says": {
-        "meet": "I write the labels. That one's a spoon. That one's a spoon. That one's Dunstan's, he wants it back.",
+        "meet": "I write the labels. That one's a spoon. That one's a spoon. That one's Darius's, he wants it back.",
         "repeat": "We found a very old bit of paper. It said \"SPOON\". So somebody's done this before."
       },
       "times": "M,A",
@@ -197,7 +197,7 @@
         }
       ]
     },
-    "Boat Owner Dudley": {
+    "Boat Owner Damian": {
       "at": "Boat",
       "move": "idle_down",
       "says": {
@@ -365,7 +365,7 @@
         }
       ]
     },
-    "Sandal Wearer Evander": {
+    "Sandal Wearer Elias": {
       "at": [
         "Spot_3"
       ],
@@ -551,7 +551,7 @@
       },
       "sleeve": "Pokeball_R"
     },
-    "Sunburnt Lorcan": {
+    "Sunburnt Lester": {
       "at": [
         "Spot_15"
       ],
@@ -637,7 +637,7 @@
         "Spot_12"
       ],
       "says": {
-        "meet": "Shh! The dunes sing at this time of day. That's a low C. That's Dudley, in his boat.",
+        "meet": "Shh! The dunes sing at this time of day. That's a low C. That's Damian, in his boat.",
         "repeat": "It did a whole chorus last night. I clapped, and it stopped. It's shy.",
         "first_win": "That was a sad song.",
         "rematch_win": "It's gone to a minor key.",

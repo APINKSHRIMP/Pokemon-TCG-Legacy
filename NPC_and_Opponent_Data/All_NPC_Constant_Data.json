@@ -35,7 +35,7 @@
       "friendly_name": "Maud",
       "message_colour": "dark_pink"
     },
-    "Kitchen Porter Ignatius": {
+    "Kitchen Porter Ifor": {
       "sprite": "NPC233",
       "friendly_name": "Ignatius",
       "message_colour": "yellow"
@@ -2029,7 +2029,7 @@
       "friendly_name": "Neighbour",
       "message_colour": "dark_green"
     },
-    "City Jogger Petra": {
+    "City Jogger Ada": {
       "sprite": "NPC176",
       "friendly_name": "Jogger",
       "message_colour": "light_red"
@@ -2186,7 +2186,7 @@
       "friendly_name": "Lucinda",
       "npc_type": "cable_car"
     },
-    "Cable Operator Rupert": {
+    "Cable Operator Raymond": {
       "sprite": "GoldGuest_87",
       "message_colour": "yellow",
       "friendly_name": "Rupert",
@@ -2255,7 +2255,7 @@
       "message_colour": "orange",
       "friendly_name": "Jebediah"
     },
-    "Ticket Seller Winifred": {
+    "Ticket Seller Alberta": {
       "sprite": "GoldGuest_99",
       "message_colour": "aqua",
       "friendly_name": "Winifred"
@@ -2540,7 +2540,7 @@
       "message_colour": "dark_blue",
       "friendly_name": "Rudyard"
     },
-    "Telescope Cleaner Hildegard": {
+    "Telescope Cleaner Queenie": {
       "sprite": "ExSpace_07",
       "message_colour": "light_blue",
       "friendly_name": "Hildegard"
@@ -2550,7 +2550,7 @@
       "message_colour": "light_pink",
       "friendly_name": "Dorabella"
     },
-    "Navigator Ignatia": {
+    "Navigator Irene": {
       "sprite": "ExControl_01",
       "message_colour": "aqua",
       "friendly_name": "Ignatia"
@@ -2642,7 +2642,7 @@
       "message_colour": "green",
       "friendly_name": "Edgar"
     },
-    "Boat Owner Dudley": {
+    "Boat Owner Damian": {
       "sprite": "ExDesert_09",
       "message_colour": "dark_blue",
       "friendly_name": "Dudley"
@@ -2770,7 +2770,7 @@
       "message_colour": "light_pink",
       "friendly_name": "Millicent"
     },
-    "Club Treasurer Dunstan": {
+    "Club Treasurer Darius": {
       "sprite": "ExDesert_02",
       "message_colour": "grey",
       "friendly_name": "Dunstan"
@@ -2886,7 +2886,7 @@
       "friendly_name": "Wystan",
       "npc_type": "pilot"
     },
-    "Pack Seller Celandine": {
+    "Pack Seller Camilla": {
       "sprite": "ExHolonIsland_02",
       "message_colour": "purple",
       "friendly_name": "Celandine",
@@ -3008,7 +3008,7 @@
       "message_colour": "dark_blue",
       "friendly_name": "Leofric"
     },
-    "Tea Maker Griselda": {
+    "Tea Maker Glynis": {
       "sprite": "ExHolonLab_01",
       "message_colour": "purple",
       "friendly_name": "Griselda"
@@ -3018,10 +3018,10 @@
       "message_colour": "green",
       "friendly_name": "Llewellyn"
     },
-    "Report Writer Millicent-Jane": {
+    "Report Writer Mary-Jane": {
       "sprite": "ExHolonLab_03",
       "message_colour": "light_pink",
-      "friendly_name": "Millicent-Jane"
+      "friendly_name": "Mary-Jane"
     },
     "Guest House Keeper Egbert": {
       "sprite": "ExHolonGuest_01",
@@ -3033,7 +3033,7 @@
       "message_colour": "dark_red",
       "friendly_name": "Hephzibah"
     },
-    "Pack Seller Peregrine": {
+    "Pack Seller Declan": {
       "sprite": "ExHolonShop_01",
       "message_colour": "dark_blue",
       "friendly_name": "Peregrine",
@@ -3051,7 +3051,7 @@
       "message_colour": "grey",
       "friendly_name": "Mortimer"
     },
-    "Quiet Enthusiast's Wife Cressida": {
+    "Quiet Enthusiast's Wife Charlotte": {
       "sprite": "ExHolonLake_03",
       "message_colour": "green",
       "friendly_name": "Cressida"
@@ -3083,7 +3083,7 @@
       "message_colour": "yellow",
       "friendly_name": "Ermintrude"
     },
-    "Holiday Neighbour Ptolemy": {
+    "Holiday Neighbour Denzel": {
       "sprite": "ExHolonLake_10",
       "message_colour": "lime",
       "friendly_name": "Ptolemy"
@@ -6223,7 +6223,7 @@
       "coin_reward": "Croconaw Silver",
       "stars": 4
     },
-    "School Kid Alfie": {
+    "School Kid Donald": {
       "sprite": "SchoolKid_M2",
       "deck": "Finders Keepers",
       "card_reward": "basep-35",
@@ -6255,7 +6255,7 @@
       "message_colour": "light_red",
       "music": "normal_battle (PTCG Normal Duel)"
     },
-    "Little Lottie": {
+    "Little Lillian": {
       "sprite": "Preschooler_F3",
       "deck": "Tin Whistle",
       "prize_cards": 2,
@@ -6265,7 +6265,7 @@
       "message_colour": "light_pink",
       "music": "Jolly_battle (Pinball Hi Score Screen)"
     },
-    "Shop Assistant Priya": {
+    "Shop Assistant Adela": {
       "sprite": "Clerk_F",
       "deck": "Small Change",
       "prize_cards": 2,
@@ -6305,7 +6305,7 @@
       "message_colour": "lilac",
       "music": "Jolly_battle 2 (Pinball Catchem Evolution in Red Field)"
     },
-    "Bird Lady Mavis": {
+    "Bird Lady Minnie": {
       "sprite": "Socialite2",
       "deck": "In a Flap",
       "prize_cards": 2,
@@ -6437,7 +6437,7 @@
       "message_colour": "light_blue",
       "music": "Easy_battle (PMDTD Beach Cave)"
     },
-    "Cheeky Kid Ralph": {
+    "Cheeky Kid Radley": {
       "sprite": "Preschooler_M3",
       "deck": "Apple Scrumpers",
       "prize_cards": 4,
@@ -8649,7 +8649,7 @@
       "message_colour": "green",
       "music": "Easy Battle 2 (PMDTD Foggy Forest)"
     },
-    "Student Crispian": {
+    "Student Colm": {
       "sprite": "ExHub_16",
       "deck": "Late Homework",
       "prize_cards": 2,
@@ -8709,7 +8709,7 @@
       "message_colour": "orange",
       "music": "Calm Battle 2 (PMDTD Crystal Cave)"
     },
-    "Office Worker Petronella": {
+    "Office Worker Pamela": {
       "sprite": "ExHub_22",
       "deck": "Lunch Hour",
       "prize_cards": 3,
@@ -8769,7 +8769,7 @@
       "message_colour": "lilac",
       "music": "Fun_battle (Pinball Red Field)"
     },
-    "Lifeguard Octavian": {
+    "Lifeguard Ollivander": {
       "sprite": "ExHub_28",
       "deck": "Nobody Swims Here",
       "prize_cards": 4,
@@ -8942,7 +8942,7 @@
       "message_colour": "yellow",
       "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
     },
-    "Stargazer Tabitha": {
+    "Stargazer Theresa": {
       "sprite": "ExSpace_12",
       "deck": "The Sun Is Also A Star",
       "prize_cards": 4,
@@ -8952,7 +8952,7 @@
       "message_colour": "dark_blue",
       "music": "Calm Battle 2 (PMDTD Crystal Cave)"
     },
-    "Ladder Man Norbert": {
+    "Ladder Man Niall": {
       "sprite": "ExSpace_13",
       "deck": "Who Has The Ladder",
       "prize_cards": 4,
@@ -8982,7 +8982,7 @@
       "message_colour": "purple",
       "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
     },
-    "Sandwich Maker Hortense": {
+    "Sandwich Maker Tallulah": {
       "sprite": "ExSpace_16",
       "deck": "Packed Lunch",
       "prize_cards": 4,
@@ -8992,7 +8992,7 @@
       "message_colour": "light_red",
       "music": "Calm Battle 2 (PMDTD Crystal Cave)"
     },
-    "Countdown Reader Aloysius": {
+    "Countdown Reader Andrew": {
       "sprite": "ExSpace_17",
       "deck": "Ten Nine Lunch",
       "prize_cards": 4,
@@ -9022,7 +9022,7 @@
       "message_colour": "light_blue",
       "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
     },
-    "Space Tourist Millicent": {
+    "Space Tourist Melody": {
       "sprite": "ExSpace_20",
       "deck": "Window Seat",
       "prize_cards": 4,
@@ -9154,7 +9154,7 @@
       "message_colour": "light_blue",
       "music": "Medium Battle 5 (PMDX Mt Steel)"
     },
-    "Backup Astronaut Peregrine": {
+    "Backup Astronaut Craig": {
       "sprite": "ExControl_07",
       "deck": "Second Choice",
       "prize_cards": 6,
@@ -9599,7 +9599,7 @@
       "message_colour": "grey",
       "music": "Serious Battle (PTCG2 GR Rises to Power)"
     },
-    "Sunburnt Lorcan": {
+    "Sunburnt Lester": {
       "sprite": "ExDesert_24",
       "deck": "Don't Touch My Shoulders",
       "prize_cards": 6,
@@ -9609,7 +9609,7 @@
       "message_colour": "dark_red",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
-    "Sandal Wearer Evander": {
+    "Sandal Wearer Elias": {
       "sprite": "ExDesert_16",
       "deck": "Socks And Sandals",
       "prize_cards": 4,
@@ -10179,7 +10179,7 @@
       "message_colour": "orange",
       "music": "jazzy_battle (PTCG Grass Lightning Club)"
     },
-    "Ice Lolly Astronaut Kelvin": {
+    "Ice Lolly Astronaut Kurt": {
       "sprite": "ExSpace_35",
       "deck": "Don't Lick The Rocket",
       "prize_cards": 5,
@@ -10279,7 +10279,7 @@
       "message_colour": "orange",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
-    "Star Collector Lysander": {
+    "Star Collector Xavier": {
       "sprite": "ExSpace_45",
       "deck": "Three Of Them And They're Real",
       "prize_cards": 6,
@@ -10289,7 +10289,7 @@
       "message_colour": "white",
       "music": "Tense Battle 2 (PMDX Buried Relic)"
     },
-    "Satellite Repairer Aldous": {
+    "Satellite Repairer Albert": {
       "sprite": "ExSpace_46",
       "deck": "Have You Tried The Other Way Up",
       "prize_cards": 6,
@@ -10309,7 +10309,7 @@
       "message_colour": "dark_green",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
-    "Moonlight Dancer Seraphina": {
+    "Moonlight Dancer Sadie": {
       "sprite": "ExSpace_48",
       "deck": "One Small Step And Two Back",
       "prize_cards": 6,
@@ -10369,7 +10369,7 @@
       "message_colour": "orange",
       "music": "Jolly_battle (Pinball Hi Score Screen)"
     },
-    "Noodle Judge Algernon": {
+    "Noodle Judge Alec": {
       "sprite": "ExRestaurant_03",
       "deck": "Al Dente",
       "prize_cards": 5,
@@ -10489,7 +10489,7 @@
       "message_colour": "aqua",
       "music": "Calm Battle 2 (PMDTD Crystal Cave)"
     },
-    "Lantern Carrier Lysander": {
+    "Lantern Carrier Lloyd": {
       "sprite": "ExCity_13",
       "deck": "Careful, It's Lit",
       "prize_cards": 4,
@@ -10509,7 +10509,7 @@
       "message_colour": "light_pink",
       "music": "Fun_battle (Pinball Red Field)"
     },
-    "Fan Seller Augustin": {
+    "Fan Seller Arnold": {
       "sprite": "ExCity_15",
       "deck": "Biggest Fan",
       "prize_cards": 4,
@@ -10629,7 +10629,7 @@
       "message_colour": "orange",
       "music": "Medium_battle 2 (PMDTD Amp Plains)"
     },
-    "Hedge Trimmer Hildegard": {
+    "Hedge Trimmer Helga": {
       "sprite": "ExCity_27",
       "deck": "It Was A Swan Yesterday",
       "prize_cards": 5,
@@ -10659,7 +10659,7 @@
       "message_colour": "purple",
       "music": "Medium Battle 5 (PMDX Mt Steel)"
     },
-    "Mime Student Fitzgerald": {
+    "Mime Student Frank": {
       "sprite": "ExCity_30",
       "deck": "I Can't Say",
       "prize_cards": 5,
@@ -10709,7 +10709,7 @@
       "message_colour": "lime",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
     },
-    "Herbal Expert Mortimer": {
+    "Herbal Expert Marvin": {
       "sprite": "ExCity_35",
       "deck": "It Tastes Of Hedge",
       "prize_cards": 6,
@@ -10749,7 +10749,7 @@
       "message_colour": "dark_blue",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
-    "Portrait Artist Seraphina": {
+    "Portrait Artist Salma": {
       "sprite": "ExCity_39",
       "deck": "It's Meant To Look Like That",
       "prize_cards": 6,
@@ -10759,7 +10759,7 @@
       "message_colour": "aqua",
       "music": "Tense Battle 2 (PMDX Buried Relic)"
     },
-    "Slow Walker Egbert": {
+    "Slow Walker Eamon": {
       "sprite": "ExCity_40",
       "deck": "I'll Get There",
       "prize_cards": 6,
@@ -10789,7 +10789,7 @@
       "message_colour": "orange",
       "music": "Tense Battle 2 (PMDX Buried Relic)"
     },
-    "Bear Spotter Ludovic": {
+    "Bear Spotter Lewis": {
       "sprite": "ExCity_43",
       "deck": "It Was Behind Me",
       "prize_cards": 6,
@@ -10809,7 +10809,7 @@
       "message_colour": "light_pink",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
-    "Karate Teacher Maximilian": {
+    "Karate Teacher Marcus": {
       "sprite": "ExCity_45",
       "deck": "Bow First",
       "prize_cards": 6,
@@ -10869,7 +10869,7 @@
       "message_colour": "orange",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
-    "Riddle Setter Balthazar": {
+    "Riddle Setter Bradley": {
       "sprite": "ExCity_51",
       "deck": "Two Wings And A Watch",
       "prize_cards": 6,
@@ -10879,7 +10879,7 @@
       "message_colour": "purple",
       "music": "Tense Battle 2 (PMDX Buried Relic)"
     },
-    "Paper Folder Mirabel": {
+    "Paper Folder Madge": {
       "sprite": "ExCity_52",
       "deck": "Fold Here, Then Here",
       "prize_cards": 6,
@@ -10889,7 +10889,7 @@
       "message_colour": "light_pink",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
     },
-    "Rock Balancer Peregrine": {
+    "Rock Balancer Cyprian": {
       "sprite": "ExCity_53",
       "deck": "Don't Breathe Near It",
       "prize_cards": 6,
@@ -10969,7 +10969,7 @@
       "message_colour": "green",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
-    "Theatre Critic Octavius": {
+    "Theatre Critic Atticus": {
       "sprite": "ExTheatre_07",
       "deck": "Two Stars, Good Cushions",
       "prize_cards": 6,
@@ -11049,7 +11049,7 @@
       "message_colour": "light_blue",
       "music": "Jolly_battle (Pinball Hi Score Screen)"
     },
-    "Lost Tourist Millicent": {
+    "Lost Tourist Maeve": {
       "sprite": "ExAir_10",
       "deck": "Wrong Continent",
       "prize_cards": 4,
@@ -11069,7 +11069,7 @@
       "message_colour": "lime",
       "music": "Medium Battle 6 (PMDTD Cave and Side Path)"
     },
-    "Pigeon Counter Blodwen": {
+    "Pigeon Counter Beatrice": {
       "sprite": "ExAir_12",
       "deck": "Bird Six Hundred And Twelve",
       "prize_cards": 4,
@@ -11079,7 +11079,7 @@
       "message_colour": "grey",
       "music": "Fun_battle (Pinball Red Field)"
     },
-    "Deckhand Osbert": {
+    "Deckhand Brian": {
       "sprite": "ExAir_13",
       "deck": "Wrong Kind Of Port",
       "prize_cards": 4,
@@ -11129,7 +11129,7 @@
       "message_colour": "purple",
       "music": "Medium_Battle 3 (PMDX Thunderwave Cave)"
     },
-    "Customs Officer Hyacinth": {
+    "Customs Officer Katya": {
       "sprite": "ExAir_18",
       "deck": "Anything To Declare",
       "prize_cards": 4,
@@ -11239,7 +11239,7 @@
       "message_colour": "light_red",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
     },
-    "Lost Luggage Keeper Eudora": {
+    "Lost Luggage Keeper Eileen": {
       "sprite": "ExAir_29",
       "deck": "Nine Hundred Umbrellas",
       "prize_cards": 6,
@@ -11619,7 +11619,7 @@
       "message_colour": "green",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
     },
-    "Stargazer Zenobia": {
+    "Stargazer Zuleika": {
       "sprite": "ExHolonIsland_19",
       "deck": "Nine Lives Not Out",
       "prize_cards": 6,
@@ -11699,7 +11699,7 @@
       "message_colour": "light_pink",
       "music": "Serious Battle (PTCG2 GR Rises to Power)"
     },
-    "Twin Rosalba": {
+    "Twin Rita": {
       "sprite": "ExHolonIsland_27",
       "deck": "My Sister Started It",
       "prize_cards": 6,
@@ -11740,7 +11740,7 @@
       "message_colour": "grey",
       "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
     },
-    "Gossip Eulalia": {
+    "Gossip Evelyn": {
       "sprite": "ExHolonIsland_31",
       "deck": "You Didn't Hear It From Me",
       "prize_cards": 6,
@@ -11830,7 +11830,7 @@
       "message_colour": "yellow",
       "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
     },
-    "Rubber Duck Owner Ghislaine": {
+    "Rubber Duck Owner Geraldine": {
       "sprite": "ExHolonCave_11",
       "deck": "Quackers",
       "prize_cards": 6,
@@ -12011,7 +12011,7 @@
       "message_colour": "dark_blue",
       "music": "Gym Hero Battle 2 (PTCG Grand Master Battle)"
     },
-    "Wizard Ichabod": {
+    "Wizard Ian": {
       "sprite": "ExHolonCave_29",
       "deck": "Is This Your Card",
       "prize_cards": 6,
@@ -12181,7 +12181,7 @@
       "message_colour": "orange",
       "music": "Tense Battle 2 (PMDX Buried Relic)"
     },
-    "Lamp Collector Clothilde": {
+    "Lamp Collector Celia": {
       "sprite": "ExHolonVillage_27",
       "deck": "Leave The Light On",
       "prize_cards": 6,
@@ -12252,7 +12252,7 @@
       "message_colour": "grey",
       "music": "Tense Battle 2 (PMDX Buried Relic)"
     },
-    "Goggle Tester Thomasina": {
+    "Goggle Tester Willa": {
       "sprite": "ExHolonLab_05",
       "deck": "Safety Third",
       "prize_cards": 6,
@@ -12322,7 +12322,7 @@
       "message_colour": "dark_blue",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
     },
-    "Pebble Skimmer Ottilie": {
+    "Pebble Skimmer Nanette": {
       "sprite": "ExHolonLake_11",
       "deck": "Nine Bounces",
       "prize_cards": 6,
@@ -12342,7 +12342,7 @@
       "message_colour": "light_pink",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
     },
-    "Bird Imitator Clementina": {
+    "Bird Imitator Carmen": {
       "sprite": "ExHolonLake_13",
       "deck": "That Was Me Sorry",
       "prize_cards": 6,
@@ -12372,7 +12372,7 @@
       "message_colour": "lime",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
     },
-    "Jetty Measurer Clement": {
+    "Jetty Measurer Christopher": {
       "sprite": "ExHolonLake_16",
       "deck": "Thirty-One Planks",
       "prize_cards": 6,
@@ -12412,7 +12412,7 @@
       "message_colour": "light_pink",
       "music": "Hard Battle 3 (PMDX Mt Blaze Peak)"
     },
-    "Submarine Owner Leander": {
+    "Submarine Owner Laurie": {
       "sprite": "ExHolonLake_20",
       "deck": "It Goes Down",
       "prize_cards": 6,
@@ -12432,7 +12432,7 @@
       "message_colour": "dark_red",
       "music": "Hard Battle 4 (PMDX Magma Cavern)"
     },
-    "Island Hopper Ferdinand": {
+    "Island Hopper Francis": {
       "sprite": "ExHolonLake_22",
       "deck": "One Foot On Each",
       "prize_cards": 6,
@@ -12482,7 +12482,7 @@
       "message_colour": "purple",
       "music": "Tense Battle 2 (PMDX Buried Relic)"
     },
-    "Stilt Walker Lancelot": {
+    "Stilt Walker Lambert": {
       "sprite": "ExHolonLake_27",
       "deck": "Long Way Down",
       "prize_cards": 6,

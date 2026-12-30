@@ -79,7 +79,7 @@
    ]
   },
   {
-   "name": "Quiet Enthusiast's Wife Cressida",
+   "name": "Quiet Enthusiast's Wife Charlotte",
    "look": "f 4 blond|jumpsuit green|jumpsuit green|medium|sun hat|basket 16",
    "colour": "green",
    "at": [
@@ -105,7 +105,7 @@
      "after": "I miss it. Don't tell him."
     }
    ],
-   "friendly": "Cressida"
+   "friendly": "Charlotte"
   },
   {
    "name": "Reed Cutter Osbert",
@@ -182,7 +182,7 @@
    "times": "A,E,N"
   },
   {
-   "name": "Holiday Neighbour Ptolemy",
+   "name": "Holiday Neighbour Denzel",
    "look": "m 2 green|hoodie green|jeans grey|medium|headband|flask 31",
    "colour": "lime",
    "at": "Spot_6",
@@ -196,7 +196,7 @@
  ],
  "opponents": [
   {
-   "name": "Pebble Skimmer Ottilie",
+   "name": "Pebble Skimmer Nanette",
    "look": "f 2 cyan|tank navy|shorts blue|pale|hair band|net 32",
    "colour": "aqua",
    "at": "Spot_4",
@@ -234,7 +234,7 @@
    "wave": 1
   },
   {
-   "name": "Bird Imitator Clementina",
+   "name": "Bird Imitator Carmen",
    "look": "f 4 green|turtleneck green|capri black|dark|feather hat|microphone 34",
    "colour": "orange",
    "at": "Spot_2",
@@ -291,7 +291,7 @@
    "wave": 1
   },
   {
-   "name": "Jetty Measurer Clement",
+   "name": "Jetty Measurer Christopher",
    "look": "m 4 brown|open jacket blue|pants and boots grey|light|fedora|stick 29",
    "colour": "grey",
    "at": "Spot_30",
@@ -367,7 +367,7 @@
    "wave": 2
   },
   {
-   "name": "Submarine Owner Leander",
+   "name": "Submarine Owner Laurie",
    "look": "m 1 black|jumpsuit yellow|jumpsuit yellow|medium|mining|goggles 7",
    "colour": "yellow",
    "at": "Spot_29",
@@ -405,7 +405,7 @@
    "wave": 2
   },
   {
-   "name": "Island Hopper Ferdinand",
+   "name": "Island Hopper Francis",
    "look": "m 1 pink|t-shirt green|shorts blue|dark|sun hat|map 39",
    "colour": "orange",
    "at": "Spot_19",
@@ -500,7 +500,7 @@
    "wave": 4
   },
   {
-   "name": "Stilt Walker Lancelot",
+   "name": "Stilt Walker Lambert",
    "look": "m 4 green|classy black|classy black|dark|fedora|stick 11",
    "colour": "dark_blue",
    "at": "Spot_27",

@@ -217,7 +217,7 @@
         "repeat": "I've put up a sign that says \"NO SCRUMPING\". They've had that as well."
       }
     },
-    "City Jogger Petra": {
+    "City Jogger Ada": {
       "at": [1760, 330],
       "days": "1,3,5-7",
       "times": "M,E",
@@ -271,7 +271,7 @@
     }
   },
   "opponents": {
-    "School Kid Alfie": {
+    "School Kid Donald": {
       "at": [2096, 1150],
       "move": "idle_random",
       "says": {
@@ -371,7 +371,7 @@
       ],
       "sleeve": "Katakana"
     },
-    "Little Lottie": {
+    "Little Lillian": {
       "at": [1720, 1460],
       "move": "idle_random",
       "says": {
@@ -403,7 +403,7 @@
       ],
       "sleeve": "Chibis"
     },
-    "Shop Assistant Priya": {
+    "Shop Assistant Adela": {
       "at": [890, 1048],
       "move": "idle_down",
       "says": {
@@ -524,7 +524,7 @@
       ],
       "sleeve": "PikachuPikachu"
     },
-    "Bird Lady Mavis": {
+    "Bird Lady Minnie": {
       "at": [1888, 894],
       "move": "idle_random",
       "says": {
@@ -849,7 +849,7 @@
       ],
       "sleeve": "Charizard_Comic"
     },
-    "Cheeky Kid Ralph": {
+    "Cheeky Kid Radley": {
       "at": [3200, 1060],
       "move": "idle_random",
       "says": {

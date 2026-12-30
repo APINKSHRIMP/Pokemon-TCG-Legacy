@@ -9,7 +9,7 @@
     }
   },
   "npcs": {
-    "Pack Seller Peregrine": {
+    "Pack Seller Declan": {
       "at": "Pack_Seller",
       "move": "idle_down",
       "says": {

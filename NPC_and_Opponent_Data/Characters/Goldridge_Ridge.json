@@ -9,7 +9,7 @@
     }
   },
   "npcs": {
-    "Cable Operator Rupert": {
+    "Cable Operator Raymond": {
       "at": "Cable_Operator",
       "move": "idle_down",
       "says": {

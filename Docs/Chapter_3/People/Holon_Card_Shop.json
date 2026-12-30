@@ -25,7 +25,7 @@
  ],
  "npcs": [
   {
-   "name": "Pack Seller Peregrine",
+   "name": "Pack Seller Declan",
    "look": "m 3 black|vest blue|formal grey|dark|feather hat|cards 35",
    "colour": "dark_blue",
    "at": "Pack_Seller",

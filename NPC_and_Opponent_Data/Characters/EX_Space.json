@@ -124,7 +124,7 @@
         }
       ]
     },
-    "Telescope Cleaner Hildegard": {
+    "Telescope Cleaner Queenie": {
       "at": "Telescope",
       "move": "idle_down",
       "says": {
@@ -190,7 +190,7 @@
         }
       ]
     },
-    "Stargazer Tabitha": {
+    "Stargazer Theresa": {
       "at": [
         "Spot_21"
       ],
@@ -205,7 +205,7 @@
       "times": "M,A,E,N",
       "sleeve": "Pokeball_R"
     },
-    "Ladder Man Norbert": {
+    "Ladder Man Niall": {
       "at": [
         "Spot_36"
       ],
@@ -250,7 +250,7 @@
       "times": "M,A,E,N",
       "sleeve": "Solrock_Lunatone"
     },
-    "Sandwich Maker Hortense": {
+    "Sandwich Maker Tallulah": {
       "at": [
         "Spot_6"
       ],
@@ -270,7 +270,7 @@
       },
       "sleeve": "Substitute"
     },
-    "Countdown Reader Aloysius": {
+    "Countdown Reader Andrew": {
       "at": [
         "Spot_2"
       ],
@@ -343,7 +343,7 @@
       },
       "sleeve": "Weezing"
     },
-    "Space Tourist Millicent": {
+    "Space Tourist Melody": {
       "at": [
         "Spot_3"
       ],
@@ -739,7 +739,7 @@
       },
       "sleeve": "Pikachu_Face"
     },
-    "Ice Lolly Astronaut Kelvin": {
+    "Ice Lolly Astronaut Kurt": {
       "at": [
         "Spot_8"
       ],
@@ -993,7 +993,7 @@
       "times": "M,A,E,N",
       "sleeve": "151_ETB"
     },
-    "Star Collector Lysander": {
+    "Star Collector Xavier": {
       "at": [
         "Spot_24"
       ],
@@ -1022,7 +1022,7 @@
       "times": "M,A,E,N",
       "sleeve": "Ancient"
     },
-    "Satellite Repairer Aldous": {
+    "Satellite Repairer Albert": {
       "at": [
         "Spot_31"
       ],
@@ -1087,7 +1087,7 @@
       "times": "M,A,E,N",
       "sleeve": "Charmander_ETB"
     },
-    "Moonlight Dancer Seraphina": {
+    "Moonlight Dancer Sadie": {
       "at": [
         "Spot_25"
       ],

@@ -30,7 +30,7 @@
       },
       "times": "M,A,E,N"
     },
-    "Pack Seller Celandine": {
+    "Pack Seller Camilla": {
       "at": "Stall",
       "move": "idle_down",
       "says": {
@@ -274,7 +274,7 @@
       },
       "sleeve": "Espeon_Umbreon_Day_Night"
     },
-    "Stargazer Zenobia": {
+    "Stargazer Zuleika": {
       "at": [
         "o9"
       ],
@@ -434,7 +434,7 @@
       },
       "sleeve": "Pikachu"
     },
-    "Twin Rosalba": {
+    "Twin Rita": {
       "at": [
         "o17"
       ],
@@ -527,7 +527,7 @@
       },
       "sleeve": "Porygon"
     },
-    "Gossip Eulalia": {
+    "Gossip Evelyn": {
       "at": [
         "o21"
       ],

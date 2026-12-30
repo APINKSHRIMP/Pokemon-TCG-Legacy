@@ -206,7 +206,7 @@
    "requires": "flag: ex_minis"
   },
   {
-   "name": "Theatre Critic Octavius",
+   "name": "Theatre Critic Atticus",
    "look": "m 4 black|classy grey|formal grey|pale|glasses blue|notebook 19",
    "colour": "purple",
    "at": "Seat_24",

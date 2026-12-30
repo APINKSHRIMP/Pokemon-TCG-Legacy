@@ -9,7 +9,7 @@
     }
   },
   "npcs": {
-    "Tea Maker Griselda": {
+    "Tea Maker Glynis": {
       "at": "Spot_5",
       "move": "idle_down",
       "says": {
@@ -40,7 +40,7 @@
       },
       "times": "M,A,E"
     },
-    "Report Writer Millicent-Jane": {
+    "Report Writer Mary-Jane": {
       "at": "Spot_7",
       "move": "idle_down",
       "says": {
@@ -85,7 +85,7 @@
         }
       ]
     },
-    "Goggle Tester Thomasina": {
+    "Goggle Tester Willa": {
       "at": [
         "Spot_2"
       ],

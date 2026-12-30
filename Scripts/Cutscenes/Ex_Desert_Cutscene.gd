@@ -17,7 +17,7 @@ const SCENES := {
 
 const CASSANDRA := "Dig Leader Cassandra"
 const HEPZIBAH := "Tea Maker Hepzibah"
-const DUNSTAN := "Club Treasurer Dunstan"
+const DUNSTAN := "Club Treasurer Darius"
 const PHILBERTA := "Finds Labeller Philberta"
 const OSGOOD := "Wind Machine Assistant Osgood"
 const BETTINA := "Wind Machine Operator Bettina"
@@ -63,7 +63,7 @@ const TIN_ONE := [
 	[HEPZIBAH, "I'll put out more cups."],
 ]
 const TIN_ONE_AFTER := [
-	["", "Dunstan walks all the way there, looks in the tin, and walks all the way back with it. He's gone a bit pink."],
+	["", "Darius walks all the way there, looks in the tin, and walks all the way back with it. He's gone a bit pink."],
 	[DUNSTAN, "It was me."],
 	[CASSANDRA, "What was?"],
 	[DUNSTAN, "I hid it last night, so that I wouldn't eat them. I left myself a note to say where. The note was in the tin."],
@@ -135,7 +135,7 @@ const TIN_TWO_CARD := "ex5-84"
 const TIN_TWO_NOTICE := "You received an Ancient Technical Machine [Ice]. Hepzibah had been sitting on it."
 
 const KEYS_ONE := [
-	[CASSANDRA, "Fourteen months, we've been at this door. We've brushed it. We've sung to it. Dunstan read it some of the accounts."],
+	[CASSANDRA, "Fourteen months, we've been at this door. We've brushed it. We've sung to it. Darius read it some of the accounts."],
 	[PHILBERTA, "There's seven dots on it. I think it's a code. I've been pressing them in different orders. I'm on four thousand and six."],
 ]
 const KEYS_TWO := [

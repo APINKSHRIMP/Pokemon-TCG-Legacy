@@ -151,7 +151,7 @@
    "wave": 1
   },
   {
-   "name": "Lost Tourist Millicent",
+   "name": "Lost Tourist Maeve",
    "look": "f 4 white|v-neck yellow|capri aqua|light|sun hat|map 2",
    "colour": "yellow",
    "at": "Spot_24",
@@ -187,7 +187,7 @@
    "wave": 1
   },
   {
-   "name": "Pigeon Counter Blodwen",
+   "name": "Pigeon Counter Beatrice",
    "look": "f 3 white|trench brown|long skirt black|pale|bonnet|notebook 4",
    "colour": "grey",
    "at": "Spot_20",
@@ -205,7 +205,7 @@
    "wave": 1
   },
   {
-   "name": "Deckhand Osbert",
+   "name": "Deckhand Brian",
    "look": "m 3 black|tank navy|jeans navy|dark|beanie black|bucket 5",
    "colour": "dark_blue",
    "at": "Spot_29",
@@ -295,7 +295,7 @@
    "wave": 2
   },
   {
-   "name": "Customs Officer Hyacinth",
+   "name": "Customs Officer Katya",
    "look": "f 3 black|collared navy|formal grey|light|glasses red|clipboard 10",
    "colour": "dark_red",
    "at": "Spot_2",
@@ -495,7 +495,7 @@
    "requires": "flag: ex_minis"
   },
   {
-   "name": "Lost Luggage Keeper Eudora",
+   "name": "Lost Luggage Keeper Eileen",
    "look": "f 3 ginger|collared wine|long skirt blue|pale|glasses red|clipboard 20",
    "colour": "lilac",
    "at": "Spot_7",

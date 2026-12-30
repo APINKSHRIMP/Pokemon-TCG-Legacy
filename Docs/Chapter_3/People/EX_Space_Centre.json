@@ -8,7 +8,7 @@
  ],
  "npcs": [
   {
-   "name": "Navigator Ignatia",
+   "name": "Navigator Irene",
    "look": "f 2 brown|vest blue|jeans navy|light|glasses red|laptop 14",
    "colour": "aqua",
    "at": "Desk_Left",
@@ -149,7 +149,7 @@
    }
   },
   {
-   "name": "Backup Astronaut Peregrine",
+   "name": "Backup Astronaut Craig",
    "look": "m 3 blond|jumpsuit blue|jumpsuit blue|light|headband|dumbbell 19",
    "colour": "yellow",
    "at": "Spot_3",

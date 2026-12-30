@@ -63,7 +63,7 @@
    ]
   },
   {
-   "name": "Club Treasurer Dunstan",
+   "name": "Club Treasurer Darius",
    "look": "m 3 white|vest wine|formal brown|pale|glasses blue|notebook 9",
    "colour": "grey",
    "at": "Treasurer",
@@ -94,7 +94,7 @@
    "at": "Dig",
    "move": "idle_down",
    "says": {
-    "meet": "I write the labels. That one's a spoon. That one's a spoon. That one's Dunstan's, he wants it back.",
+    "meet": "I write the labels. That one's a spoon. That one's a spoon. That one's Darius's, he wants it back.",
     "repeat": "We found a very old bit of paper. It said \"SPOON\". So somebody's done this before."
    },
    "times": "M,A",
@@ -238,7 +238,7 @@
    ]
   },
   {
-   "name": "Boat Owner Dudley",
+   "name": "Boat Owner Damian",
    "look": "m 4 white|turtleneck white|pants and boots navy|light|youngster blue|telescope 23",
    "colour": "dark_blue",
    "at": "Boat",
@@ -416,7 +416,7 @@
    "wave": 3
   },
   {
-   "name": "Sandal Wearer Evander",
+   "name": "Sandal Wearer Elias",
    "look": "m 2 brown|collared blue|shorts white|pale|straw hat|camera 11",
    "colour": "light_blue",
    "at": "Spot_3",
@@ -598,7 +598,7 @@
    "wave": 3
   },
   {
-   "name": "Sunburnt Lorcan",
+   "name": "Sunburnt Lester",
    "look": "m 3 ginger|tank red|shorts red|pale|headband|flask 25",
    "colour": "dark_red",
    "at": "Spot_15",
@@ -684,7 +684,7 @@
    "deck": "It's Singing, Listen",
    "cards": "4 ex3-78, 3 ex3-46, 3 ex3-15, 1 ex3-4, 4 ex3-26, 1 ex3-14, 2 ex3-90, 4 ex16-80, 3 ex16-83, 2 ex15-79, 3 ex14-73, 2 ex14-78, 1 ex10-88, 2 ex15-83, 4 ex13-90, 6 ex16-104, 7 ex1-109, 4 ex16-106, 4 ex14-88",
    "says": {
-    "meet": "Shh! The dunes sing at this time of day. That's a low C. That's Dudley, in his boat.",
+    "meet": "Shh! The dunes sing at this time of day. That's a low C. That's Damian, in his boat.",
     "repeat": "It did a whole chorus last night. I clapped, and it stopped. It's shy.",
     "first_win": "That was a sad song.",
     "rematch_win": "It's gone to a minor key.",

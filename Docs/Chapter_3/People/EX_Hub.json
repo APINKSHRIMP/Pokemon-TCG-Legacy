@@ -380,7 +380,7 @@
    }
   },
   {
-   "name": "Student Crispian",
+   "name": "Student Colm",
    "look": "m 2 black|school|school|pale|glasses blue|notebook 25",
    "colour": "dark_blue",
    "at": "Spot_5",
@@ -487,7 +487,7 @@
    "wave": 2
   },
   {
-   "name": "Office Worker Petronella",
+   "name": "Office Worker Pamela",
    "look": "f 2 blond|collared white|pencil skirt grey|light|glasses red|mug 38",
    "colour": "white",
    "at": "Spot_13",
@@ -595,7 +595,7 @@
    "wave": 4
   },
   {
-   "name": "Lifeguard Octavian",
+   "name": "Lifeguard Ollivander",
    "look": "m 1 blond|tank red|shorts red|dark|sun hat|goggles 39",
    "colour": "dark_red",
    "at": "Spot_32",
