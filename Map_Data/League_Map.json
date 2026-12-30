@@ -1,59 +1,11 @@
 {
 	"_help": "Written by Scripts/Utilities/Room_Builder/phone_league.py",
 	"places": {
-		"EX_Space": {
-			"name": "Space Centre",
-			"label": [
-				1501,
-				704
-			],
-			"scale": 0.44,
-			"offset": [
-				1036,
-				48
-			]
-		},
-		"EX_Camp": {
-			"name": "Camp",
-			"label": [
-				2485,
-				1432
-			],
-			"scale": 0.48,
-			"offset": [
-				2028,
-				600
-			]
-		},
-		"EX_Hub": {
-			"name": "EX League",
-			"label": [
-				1504,
-				1586
-			],
-			"scale": 0.5,
-			"offset": [
-				1064,
-				792
-			]
-		},
-		"EX_Airfield": {
-			"name": "Airfield",
-			"label": [
-				840,
-				2382
-			],
-			"scale": 0.5,
-			"offset": [
-				380,
-				1660
-			]
-		},
 		"EX_Desert": {
 			"name": "Desert",
 			"label": [
-				524,
-				1450
+				400,
+				1242
 			],
 			"scale": 0.5,
 			"offset": [
@@ -61,87 +13,135 @@
 				600
 			]
 		},
-		"EX_City": {
-			"name": "Old City",
+		"EX_Space": {
+			"name": "Space Centre",
 			"label": [
-				2040,
-				2486
+				1181,
+				534
+			],
+			"scale": 0.44,
+			"offset": [
+				850,
+				48
+			]
+		},
+		"EX_Camp": {
+			"name": "Camp",
+			"label": [
+				1974,
+				1056
+			],
+			"scale": 0.48,
+			"offset": [
+				1636,
+				486
+			]
+		},
+		"EX_Hub": {
+			"name": "EX League",
+			"label": [
+				1180,
+				1286
 			],
 			"scale": 0.5,
 			"offset": [
-				1560,
-				1660
+				860,
+				700
+			]
+		},
+		"EX_Airfield": {
+			"name": "Airfield",
+			"label": [
+				596,
+				1946
+			],
+			"scale": 0.5,
+			"offset": [
+				220,
+				1424
+			]
+		},
+		"EX_City": {
+			"name": "Old City",
+			"label": [
+				1740,
+				2022
+			],
+			"scale": 0.5,
+			"offset": [
+				1380,
+				1396
 			]
 		}
 	},
 	"rooms": {
-		"EX_Space_Centre": [
-			1500,
-			298
-		],
-		"EX_Camp_Magma_Tent": [
-			2256,
-			748
-		],
-		"EX_Camp_Aqua_Tent": [
-			2840,
-			812
-		],
-		"EX_Elite_Hall": [
-			1504,
-			932
-		],
-		"EX_Elite_Sidney": [
-			1504,
-			932
-		],
-		"EX_Elite_Phoebe": [
-			1504,
-			932
-		],
-		"EX_Elite_Glacia": [
-			1504,
-			932
-		],
-		"EX_Elite_Drake": [
-			1504,
-			932
-		],
-		"EX_Elite_Final": [
-			1504,
-			932
-		],
-		"EX_Card_Shop": [
-			1228,
-			1148
-		],
-		"EX_Hotel": [
-			1780,
-			1148
-		],
-		"EX_Hotel_Room": [
-			1780,
-			1148
+		"EX_Tomb_Steel": [
+			300,
+			702
 		],
 		"EX_Tomb_Rock": [
-			548,
-			820
-		],
-		"EX_Tomb_Steel": [
-			344,
-			1244
+			400,
+			702
 		],
 		"EX_Tomb_Ice": [
-			758,
-			1244
+			500,
+			702
+		],
+		"EX_Space_Centre": [
+			1180,
+			202
+		],
+		"EX_Camp_Magma_Tent": [
+			1896,
+			588
+		],
+		"EX_Camp_Aqua_Tent": [
+			2236,
+			604
+		],
+		"EX_Elite_Hall": [
+			1180,
+			790
+		],
+		"EX_Elite_Sidney": [
+			1180,
+			790
+		],
+		"EX_Elite_Phoebe": [
+			1180,
+			790
+		],
+		"EX_Elite_Glacia": [
+			1180,
+			790
+		],
+		"EX_Elite_Drake": [
+			1180,
+			790
+		],
+		"EX_Elite_Final": [
+			1180,
+			790
+		],
+		"EX_Card_Shop": [
+			978,
+			956
+		],
+		"EX_Hotel": [
+			1382,
+			956
+		],
+		"EX_Hotel_Room": [
+			1382,
+			956
 		],
 		"EX_City_Theatre": [
-			1836,
-			2010
+			1636,
+			1632
 		],
 		"EX_City_Restaurant": [
-			2050,
-			2016
+			1724,
+			1632
 		]
 	}
 }

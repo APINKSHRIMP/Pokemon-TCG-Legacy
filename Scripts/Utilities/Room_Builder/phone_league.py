@@ -23,7 +23,7 @@ from phone_maps import BLUE, NAVY, ORANGE, RED, WHITE, Image, ImageDraw, Sheet, 
 
 HALF = 0.25
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."))
-W, H = 1500, 1280                    # of the drawing; the picture is twice that
+W, H = 1180, 1040                    # of the drawing; the picture is twice that
 ROAD, ROAD_EDGE = (252, 238, 206), (72, 40, 48)
 phone_maps.DRAWN.update({
     "plane": (BLUE, """
@@ -50,13 +50,13 @@ phone_maps.DRAWN.update({
 ...#####..."""),
 })
 ## map -> where its left top corner lies
-AT = {"EX_Space": (518, 24), "EX_Desert": (24, 300), "EX_Camp": (1014, 300), "EX_Hub": (532, 396), "EX_Airfield": (190, 830), "EX_City": (780, 830)}
+AT = {"EX_Space": (425, 24), "EX_Desert": (24, 300), "EX_Camp": (818, 243), "EX_Hub": (430, 350), "EX_Airfield": (110, 712), "EX_City": (690, 698)}
 NAMES = {"EX_Space": "Space Centre", "EX_Desert": "Desert", "EX_Camp": "Camp", "EX_Hub": "EX League", "EX_Airfield": "Airfield", "EX_City": "Old City"}
 camp, city, desert = phone_camp.real, phone_city.real, phone_desert.real
 ## (map, its door in the world's px), and the same on the other side
-ROADS = [(("EX_Hub", 0, hub.GATES["EX_Desert"][1] - 68), ("EX_Desert", desert.W, desert.PLAZA_ROAD)), (("EX_Hub", hub.W, hub.GATES["EX_Camp"][1] - 68), ("EX_Camp", 0, camp.HUB_ROAD)), (("EX_Hub", hub.GATES["EX_Space"][0], 0), ("EX_Space", 1056, 1504)),
-         (("EX_Hub", hub.AIRFIELD[0], hub.H), ("EX_Airfield", air.HUB_X, 0)), (("EX_Hub", hub.GATES["EX_City"][0], hub.H), ("EX_City", 150, 0)), (("EX_Desert", desert.SPACE_ROAD, 0), ("EX_Space", 296, 1504)),
-         (("EX_Camp", camp.SPACE_X, 0), ("EX_Space", 1812, 1504)), (("EX_Desert", desert.AIR_ROAD, desert.H), ("EX_Airfield", air.DESERT_X, 0)), (("EX_Camp", camp.CITY_X, camp.H), ("EX_City", city.CAMP_X, 0)),
+ROADS = [(("EX_Hub", 0, hub.GATES["EX_Desert"][1] - 68), ("EX_Desert", desert.W, desert.PLAZA_ROAD)), (("EX_Hub", hub.W, hub.GATES["EX_Camp"][1] - 68), ("EX_Camp", 0, camp.HUB_ROAD)), (("EX_Hub", hub.GATES["EX_Space"][0], 0), ("EX_Space", 752, 1120)),
+         (("EX_Hub", hub.AIRFIELD[0], hub.H), ("EX_Airfield", air.HUB_X, 0)), (("EX_Hub", hub.GATES["EX_City"][0], hub.H), ("EX_City", 150, 0)), (("EX_Desert", desert.SPACE_ROAD, 0), ("EX_Space", 208, 1120)),
+         (("EX_Camp", camp.SPACE_X, 0), ("EX_Space", 1296, 1120)), (("EX_Desert", desert.AIR_ROAD, desert.H), ("EX_Airfield", air.DESERT_X, 0)), (("EX_Camp", camp.CITY_X, camp.H), ("EX_City", city.CAMP_X, 0)),
          (("EX_Airfield", air.W, air.CITY_Y), ("EX_City", 0, city.AIR_ROAD))]
 
 
