@@ -2645,7 +2645,7 @@
     "Boat Owner Damian": {
       "sprite": "ExDesert_09",
       "message_colour": "dark_blue",
-      "friendly_name": "Dudley"
+      "friendly_name": "Damian"
     },
     "Duck Minder Thora": {
       "sprite": "ExDesert_10",
@@ -2773,7 +2773,7 @@
     "Club Treasurer Darius": {
       "sprite": "ExDesert_02",
       "message_colour": "grey",
-      "friendly_name": "Dunstan"
+      "friendly_name": "Darius"
     },
     "Cheese Taster Emmeline": {
       "sprite": "ExTombRock_01",
@@ -2855,11 +2855,6 @@
       "message_colour": "dark_blue",
       "friendly_name": "Errol"
     },
-    "Igloo Owner Ramsay": {
-      "sprite": "ExHolonForest_08",
-      "message_colour": "light_blue",
-      "friendly_name": "Ramsay"
-    },
     "Patrol Leader Blanche": {
       "sprite": "ExHolonForest_09",
       "message_colour": "green",
@@ -2889,7 +2884,7 @@
     "Pack Seller Camilla": {
       "sprite": "ExHolonIsland_02",
       "message_colour": "purple",
-      "friendly_name": "Celandine",
+      "friendly_name": "Camilla",
       "npc_type": "shop",
       "shop_id": "crystal_mart"
     },
@@ -3092,6 +3087,11 @@
       "sprite": "ExHolonLake_06",
       "message_colour": "aqua",
       "friendly_name": "Lorcan"
+    },
+    "Mud Bather Ramsay": {
+      "sprite": "ExHolonForest_08",
+      "message_colour": "light_blue",
+      "friendly_name": "Ramsay"
     }
   },
   "opponents": {

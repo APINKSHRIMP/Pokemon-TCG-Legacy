@@ -10,7 +10,7 @@
   },
   "npcs": {
     "MR.DEBUG": {
-      "at": [140, 1506],
+      "at": [60, 1756],
       "move": "idle_down",
       "says": {
         "meet": "I AM MR.DEBUG",
@@ -107,11 +107,11 @@
       },
       "times": "M,A,E,N"
     },
-    "Igloo Owner Ramsay": {
+    "Mud Bather Ramsay": {
       "at": "w5",
       "move": "idle_down",
       "says": {
-        "meet": "I moved here for the weather. It's only this bit. If you take four steps that way, you'll want a sun hat.",
+        "meet": "Welcome to my spa! It's mud. It's very good for your skin. It doesn't come off your skin.",
         "repeat": "Do shut the door on your way out. I know. I KNOW there isn't one."
       },
       "times": "M,A,E,N"
@@ -303,8 +303,8 @@
       ],
       "move": "idle_down",
       "says": {
-        "meet": "I caught a Wailord in that hole. I had to put it back. I couldn't get it back up the hole to put it back.",
-        "repeat": "It's a small hole. It was a big day.",
+        "meet": "I caught a Wailord in that puddle. I had to put it back. It took me until Thursday to get it back in.",
+        "repeat": "It's a small puddle. It was a big day.",
         "first_win": "The one that got away. That's all of them, that is.",
         "rematch_win": "I'm telling everybody that you were THIS big.",
         "loss": "Got you! Hold still. I need a photo, or they'll never believe me."
@@ -445,7 +445,7 @@
       "says": {
         "meet": "I've hunted ghosts for eleven years, and I've never seen one. The tall lady who comes with me hasn't, either.",
         "repeat": "What tall lady? The one behind... oh. She was there a minute ago.",
-        "first_win": "I felt a chill. No, that's the ice. It's just over there.",
+        "first_win": "I felt a chill! No, that's my sock. I stood in the mud bath.",
         "rematch_win": "Even she's laughing at me now.",
         "loss": "Boo! Sorry. I've wanted to do that for eleven years."
       },
@@ -523,9 +523,9 @@
       ],
       "move": "idle_down",
       "says": {
-        "meet": "I can do a spin! Watch! ...I can't stop doing a spin!",
+        "meet": "There's no ice in here, so I'm skating on the mud. I can do a spin! Watch! ...I can't stop!",
         "repeat": "I've stopped! I've been sick, but I've stopped.",
-        "first_win": "I slipped. I'm on ICE. I've got an excuse all day long.",
+        "first_win": "I slipped. I'm on MUD. I've got an excuse all day long.",
         "rematch_win": "I slipped again. I'm getting good at it.",
         "loss": "And she lands it! The crowd goes wild! That's you. Go wild."
       },

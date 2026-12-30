@@ -9,7 +9,7 @@ from phone_maps import BLUE, DRAWN, FOLDER, GOLD, GREEN, NAVY, ORANGE, RED, SLAT
 
 SCALE = 0.24                    # of the sheet; it is saved at twice its size
 WOOD, LAWN = (74, 128, 84), (150, 190, 92)
-SNOW, RINK, PINK = (236, 244, 250), (150, 206, 238), (240, 164, 206)
+WATER, MUD, CONCRETE, PINK = (150, 206, 238), (150, 112, 78), (204, 206, 196), (240, 164, 206)
 TREE_RIM, TREE = (40, 84, 58), (112, 156, 58)
 SIZES = (118, 78)               # half the width and height of the Power Tree's crown
 DRAWN["plane"] = (BLUE, """
@@ -48,18 +48,18 @@ DRAWN["stump"] = (ORANGE, """
 .#########.
 ###.###.###
 ##...#...##""")
-DRAWN["igloo"] = (BLUE, """
-...........
+DRAWN["hollow"] = (GREEN, """
 ...#####...
-..#.###.#..
+..#######..
 .#########.
-.##.###.##.
 ###########
-###.....###
-##.......##
-##.......##
-##.......##
-##.......##""")
+###########
+.###...###.
+..##...##..
+..##...##..
+..##...##..
+.###...###.
+###.....###""")
 DRAWN["cave"] = (SLATE, """
 ...........
 ....###....
@@ -109,25 +109,26 @@ def forest():
     s.grass(shape(everywhere))
     s.im.paste(WOOD, (0, 0), shape(everywhere))
     s.im.paste(LAWN, (0, 0), shape(p["open"]))
-    s.forest(shape(~p["open"] & ~p["pink"] & ~p["pond"] & ~p["ice"]))
+    s.forest(shape(~p["open"] & ~p["pink"] & ~p["pond"] & ~p["mud"]))
     s.im.paste(PINK, (0, 0), shape(p["pink"]))
-    s.im.paste(SNOW, (0, 0), shape(wood.snow))
-    s.im.paste(RINK, (0, 0), shape(p["ice"]))
+    s.im.paste(MUD, (0, 0), shape(p["mud"]))
     s.im.paste(NAVY, (0, 0), grown(shape(p["pond"]), 1))
-    s.im.paste(RINK, (0, 0), shape(p["pond"]))
+    s.im.paste(WATER, (0, 0), shape(p["pond"]))
     s.track(shape(p["path"]))
+    s.im.paste(NAVY, (0, 0), grown(shape(p["strip"]), 1))
+    s.im.paste(CONCRETE, (0, 0), shape(p["strip"]))
     x, y = real.CROWN
     for colour, more in ((TREE_RIM, 8), (TREE, 0)):
         s.d.ellipse(s.at(x - SIZES[0] - more, y - 40 - SIZES[1] - more) + s.at(x + SIZES[0] + more, y - 40 + SIZES[1] + more), fill=colour)
     s.d.line([s.at(*q) for q in real.TRACK], fill=NAVY)
-    s.icon("plane", 340, 1360)
+    s.icon("plane", 224, 1706)
     s.icon("stump", 960, 1290)
     s.icon("stone", 320, 850)
-    s.icon("igloo", 548, 330)
+    s.icon("hollow", 548, 440)
     s.icon("cave", 930, 270)
-    s.icon("tent", 1352, 280)
+    s.icon("tent", 1476, 296)
     s.icon("cart", 1500, 1310)
-    s.icon("basket", 700, 1500, paint=GOLD)
+    s.icon("basket", 800, 1600, paint=GOLD)
     return s
 
 

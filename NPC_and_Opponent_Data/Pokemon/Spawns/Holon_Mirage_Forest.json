@@ -110,7 +110,7 @@
 			"group": "static_2",
 			"at": [
 				1184,
-				880
+				888
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -157,8 +157,8 @@
 			"template": "static",
 			"group": "static_3",
 			"at": [
-				152,
-				1464
+				1720,
+				1640
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -205,8 +205,8 @@
 			"template": "static",
 			"group": "static_4",
 			"at": [
-				1000,
-				1224
+				1090,
+				1300
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -556,8 +556,8 @@
 			"template": "skittish",
 			"group": "skittish_4",
 			"at": [
-				328,
-				512
+				620,
+				500
 			],
 			"flee": [
 				"left",

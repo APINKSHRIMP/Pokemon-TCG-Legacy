@@ -1,12 +1,12 @@
 extends BaseMapScene
 ## Holon's forest: mist that never quite goes, shafts of light by day, mushrooms, carved stones and fireflies after dark, and
-## the blue plane in its clearing.
+## the blue plane at the end of its landing strip.
 
 const GLOWS := "res://Map_Data/Holon_Mirage_Forest_Glows.json"
 const FOG_SHADER := preload("res://Scripts/Shaders/Forest_Fog.gdshader")
 const GLOW_SHADER := preload("res://Scripts/Shaders/Forest_Glow.gdshader")
 const FIREFLY_SHADER := preload("res://Scripts/Shaders/Forest_Fireflies.gdshader")
-const AREA := Vector2(1920.0, 1744.0)
+const AREA := Vector2(1920.0, 1888.0)
 const GLOW_COLOURS := {"gold": Color(0.80, 0.52, 0.10, 0.26), "green": Color(0.26, 0.66, 0.20, 0.24), "violet": Color(0.44, 0.22, 0.80, 0.34), "cyan": Color(0.10, 0.62, 0.66, 0.34)}
 const GLOW_Z := 11
 const MIST_Z := 13
@@ -22,15 +22,15 @@ const DUSK := 16.0
 const DARK := 20.0
 const DAWN := 6.0
 ## Where a shaft of light meets the ground, and how wide it is there.
-const SHAFTS := [Vector3(330, 1500, 90), Vector3(470, 1540, 60), Vector3(860, 960, 80), Vector3(1090, 930, 110), Vector3(1010, 1440, 70), Vector3(360, 980, 100), Vector3(250, 930, 50),
-		Vector3(1480, 880, 90), Vector3(1390, 860, 50), Vector3(1560, 1410, 100), Vector3(1330, 420, 80), Vector3(880, 420, 60), Vector3(640, 760, 60), Vector3(570, 1240, 60), Vector3(1250, 700, 70)]
+const SHAFTS := [Vector3(500, 1500, 80), Vector3(880, 1700, 110), Vector3(1330, 1700, 90), Vector3(860, 960, 80), Vector3(1090, 930, 110), Vector3(1010, 1440, 70), Vector3(360, 980, 100), Vector3(250, 930, 50),
+		Vector3(1480, 880, 90), Vector3(1390, 860, 50), Vector3(1560, 1410, 100), Vector3(1480, 400, 80), Vector3(330, 540, 70), Vector3(880, 420, 60), Vector3(640, 760, 60), Vector3(570, 1240, 60), Vector3(1250, 700, 70)]
 const SHAFT_LEAN := Vector2(150.0, -330.0)
 const SHAFT_LIGHT := Color(1.0, 0.88, 0.46)
 const SHAFT_STRENGTH := 0.20
 const SHAFT_SWELL := 0.45
 const SHAFT_TIME := 5.0
-## The blue plane comes over the trees from this far to the right.
-const COMES_FROM := 560.0
+## The blue plane comes in over the eastern end of the strip.
+const COMES_FROM := 1960.0
 
 var _glow: ShaderMaterial
 var _swarm: ShaderMaterial
@@ -42,7 +42,7 @@ var _plane: LeaguePlane
 func get_scene_path() -> String: return "res://Scenes/Map_Scenes/Holon_Mirage_Forest.tscn"
 func get_map_data_name() -> String: return "Holon_Mirage_Forest"
 func get_bgm_path() -> String: return SoundManagerScript.BGM_HOLON_FOREST
-func get_default_spawn() -> Vector2: return Vector2(300, 1490)
+func get_default_spawn() -> Vector2: return Vector2(540, 1708)
 func uses_time_of_day() -> bool: return true
 func camera_stays_on_map() -> bool: return true
 
@@ -67,10 +67,10 @@ func _plane_stand() -> Vector2:
 	return (get_node("Plane_Blue") as Node2D).position
 
 
-## Down between the trees. Its place in the clearing is empty until it has stopped.
+## Down on the strip. Its place at the end is empty until it has stopped.
 func land() -> void:
 	_plane.visible = false
-	var plane := LeaguePlane.add_to(self, LeaguePlane.BLUE, _plane_stand() + Vector2(COMES_FROM, 0.0), false)
+	var plane := LeaguePlane.add_to(self, LeaguePlane.BLUE, Vector2(COMES_FROM, _plane_stand().y), false)
 	await plane.land(_plane_stand().x)
 	plane.queue_free()
 	_plane.visible = true

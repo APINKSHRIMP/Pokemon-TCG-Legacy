@@ -8,7 +8,7 @@ const SCENES := {
 	"forest_arrival": {"title": "Arrival — the plane and the cloakroom", "map": FOREST, "region": Travel.HOLON},
 	"forest_map": {"title": "The map — which floor are we on?", "map": FOREST, "mark": "Map_Spot", "region": Travel.HOLON, "after": "forest_arrival", "area_wins": 1},
 	"forest_string": {"title": "The string — round the Power Tree", "map": FOREST, "mark": "Tree_Front", "region": Travel.HOLON, "after": "forest_map", "area_wins": 4},
-	"forest_prints": {"title": "The ice — something with two feet", "map": FOREST, "mark": "Ice_Spot", "region": Travel.HOLON, "after": "forest_string", "area_wins": 8},
+	"forest_prints": {"title": "The mud — something with two feet", "map": FOREST, "mark": "Mud_Spot", "region": Travel.HOLON, "after": "forest_string", "area_wins": 8},
 	"forest_algernon": {"title": "Algernon — ten minutes away", "map": FOREST, "talk_to": ALGERNON, "region": Travel.HOLON, "after": "forest_arrival", "area_wins": 15},
 	"forest_end": {"title": "The edge — they knew all along", "map": FOREST, "mark": "Edge", "region": Travel.HOLON, "after": "forest_algernon", "flag": "ex_mini_forest"},
 }
@@ -20,13 +20,13 @@ const PERRY := "Scout Perry"
 const BIRDIE := "Cub Birdie"
 const PATROL := [BLANCHE, PERRY, BIRDIE]
 const OLWYN := "Fieldworker Olwyn"
-const RAMSAY := "Igloo Owner Ramsay"
+const RAMSAY := "Mud Bather Ramsay"
 const ALGERNON := "Nearly There Algernon"
 const STROLL := 110.0
-const ROW_GAP := 38.0
+const ROW_GAP := 62.0
 const HURRY := 160.0
-## From where the player stands on the ice.
-const ROUND_THE_HOLE := [Vector2(20, 34), Vector2(-70, 34), Vector2(-150, 10), Vector2(-150, -100), Vector2(-10, -100)]
+## From where the player stands by the mud.
+const ROUND_THE_PUDDLE := [Vector2(10, 22), Vector2(-70, 22), Vector2(-136, 0), Vector2(-136, -92), Vector2(0, -92)]
 const STRING_RING := Vector2(258.0, 176.0)
 ## Where the patrol walks, and where it comes from, stops and goes to, in degrees.
 const PATROL_RING := Vector2(250.0, 158.0)
@@ -40,14 +40,15 @@ const STRING_WOBBLE := 9.0
 const STRING_WIDTH := 1.0
 const STRING_COLOUR := Color("f2e6c4")
 const TITLE := "Holon"
-## The middle of the clearing, and how much smaller than usual to get the plane and the trees into it.
-const CLEARING := Vector2(520.0, 1370.0)
-const CLEARING_ZOOM := 0.8
+## The view goes along the landing strip with the plane, from its far end to where it stops, a bit smaller than usual.
+const STRIP_FAR := Vector2(1440.0, 1610.0)
+const STRIP_NEAR := Vector2(430.0, 1610.0)
+const STRIP_ZOOM := 0.8
 
 const LANDED := [
 	[BESSIE, "We're down! Is everybody alright? It's only the two of us. Are YOU alright?"],
 	[BESSIE, "You can't land at Holon. The compass goes round and round. So I follow it round until I feel sick, and then I come down."],
-	[BESSIE, "It's very nearly always this forest."],
+	[BESSIE, "It's very nearly always this forest. So somebody built it a runway."],
 	[BESSIE, "Holon's out the other side. It's ten minutes. Everybody says that it's ten minutes."],
 	[BESSIE, "Go and see Hopkin first. He's in the tree."],
 ]
@@ -110,24 +111,24 @@ const STRING_CARDS := ["ex12-82", "ex12-82"]
 const STRING_NOTICE := "You received 2 React Energy. There's a knot in one of them."
 
 const PRINTS_ONE := [
-	[RAMSAY, "Shh! Don't move. Look at the ice."],
-	["", "There are footprints on it. They go round the hole, and round again."],
-	[RAMSAY, "Something's been here in the night. It's big. It's got two feet. It walks round my hole, it stops, and it has a think."],
+	[RAMSAY, "Shh! Don't move. Look at the mud."],
+	["", "There are footprints in it. They go round the puddle, and round again."],
+	[RAMSAY, "Something's been here in the night. It's big. It's got two feet. It walks round my puddle, it stops, and it has a think."],
 	[PERRY, "I've done a badge in tracks! I'll follow them!"],
 ]
 const PRINTS_TWO := [
-	[PERRY, "They're fresh! It came out of your house!"],
-	[RAMSAY, "It's been in my HOUSE?"],
+	[PERRY, "They're fresh! It came out of your tree!"],
+	[RAMSAY, "It's been in my TREE?"],
 	[PERRY, "It put a mug down here. And then it went round again, and it stopped just... there."],
-	["", "Perry points at Ramsay's feet. Ramsay looks at his feet. They're in slippers. The slippers fit."],
+	["", "Perry points at Ramsay's feet. Ramsay looks at his feet. They're in slippers. The slippers are full of mud."],
 	[RAMSAY, "..."],
 	[RAMSAY, "It's had my SLIPPERS on!"],
 	[RAMSAY, "It took them off me, it went for a walk, and it put them back! I never felt a thing!"],
 	[PERRY, "It's still very close, I think."],
 	[RAMSAY, "Take these. They're the only things that it's left me. They were in my pocket."],
 ]
-const PRINTS_CARDS := ["ex12-8", "ex12-43"]
-const PRINTS_NOTICE := "You received Lapras and Sealeo. They'd rather not say what they've seen."
+const PRINTS_CARDS := ["ex12-11", "ex12-54"]
+const PRINTS_NOTICE := "You received Muk and Grimer. They'd rather not say what they've seen."
 
 const NEARLY_ONE := [
 	[ALGERNON, "[!] Hello! Come and sit down. I'm Algernon. I'm not lost, you know. I'm nearly there."],
@@ -135,7 +136,7 @@ const NEARLY_ONE := [
 	[ALGERNON, "Then it was dark, so I put the tent up. Then it was Wednesday. It's been ten minutes the whole time."],
 ]
 const NEARLY_TWO := [
-	["", "Behind the tent, the grass is pink. There's a road. Somebody's got a radio on."],
+	["", "Just down the path, the grass is pink. There's a road. Somebody's got a radio on."],
 	[ALGERNON, "What are you looking at? Is there something behind me? Don't say. I've got a stiff neck. I'll see it when I see it."],
 	[ALGERNON, "It's the best bit, you know, being nearly there. When you ARE there, somebody asks you to carry something upstairs."],
 	[ALGERNON, "Have a game with me when you're ready. If you win, you can go on ahead and tell them to put the kettle on."],
@@ -188,13 +189,16 @@ func run_forest_arrival() -> void:
 	end("forest_arrival")
 
 
-## The whole clearing, with the blue plane coming down into it. Behind a black sheet before and after.
+## The landing strip, with the blue plane coming down on it. Behind a black sheet before and after.
 func _plane_comes_in() -> void:
 	var view: Camera2D = player.camera
 	var zoom := view.zoom
-	view.zoom *= CLEARING_ZOOM
-	view.offset = CLEARING - player.camera_middle(player.global_position)
+	view.zoom *= STRIP_ZOOM
+	var from: Vector2 = player.camera_middle(player.global_position)
+	view.offset = player.camera_middle(STRIP_FAR) - from
 	fade_in()
+	var along := player.create_tween()
+	along.tween_property(view, "offset", player.camera_middle(STRIP_NEAR) - from, LeaguePlane.LANDING_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await map.land()
 	await fade_out()
 	view.zoom = zoom
@@ -279,15 +283,15 @@ func _hide_the_patrol() -> void:
 
 
 func run_forest_prints() -> void:
-	var spot := marker("Ice_Spot")
+	var spot := marker("Mud_Spot")
 	take_over([PERRY])
 	call_on(RAMSAY, marker("w5"), "left")
-	add_person(PERRY, spot + Vector2(150, 40), "left")
-	await come_to(spot, marker("Hole"))
+	add_person(PERRY, spot + Vector2(120, 14), "left")
+	await come_to(spot, marker("Puddle"))
 	await walk_person(PERRY, spot + Vector2(34, 14), STROLL)
 	friend(RAMSAY).face("left")
 	await talk(PRINTS_ONE)
-	await friend(PERRY).glide_path(ROUND_THE_HOLE.map(func(at: Vector2) -> Vector2: return spot + at), HURRY)
+	await friend(PERRY).glide_path(ROUND_THE_PUDDLE.map(func(at: Vector2) -> Vector2: return spot + at), HURRY)
 	await walk_person(PERRY, friend(RAMSAY).global_position + Vector2(-26, 6), HURRY)
 	friend(PERRY).face("right")
 	player_face_position(friend(RAMSAY).global_position)
@@ -310,7 +314,7 @@ func run_forest_end() -> void:
 	add_person(BIRDIE, edge + Vector2(38, 16), "left")
 	await come_to(edge, marker("Way_On"))
 	await talk(EDGE_ONE)
-	add_person(HOPKIN, edge + Vector2(-190, 46), "right")
+	add_person(HOPKIN, edge + Vector2(-190, 34), "right")
 	player_face("left")
 	friend(ALGERNON).face("left")
 	await line(EDGE_TWO[0])
