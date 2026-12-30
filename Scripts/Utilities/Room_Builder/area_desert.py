@@ -14,11 +14,11 @@ import rocks
 from city_kit import City, drawn, picture_of, shift
 from drawn import WHERE, reduce
 from halls import MATS, Hall
-from map_ex_hub import INK
 from map_goldridge import night_glow
 from map_silver_lake import noise
 from map_southern_island import SAND
 from room_kit import T, Image, carpet, flip
+from tile_kit import INK
 from town_kit import art, ramp, recolour
 
 ROOT = Path(__file__).resolve().parents[3]

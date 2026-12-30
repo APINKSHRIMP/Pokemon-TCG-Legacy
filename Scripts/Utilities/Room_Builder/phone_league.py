@@ -14,7 +14,7 @@ room_props.load()
 
 import area_airfield as air
 import area_space as space_area
-import map_ex_hub as hub
+import area_hub as hub
 import phone_camp
 import phone_city
 import phone_desert
@@ -55,8 +55,8 @@ AT = {"EX_Space": (425, 24), "EX_Desert": (24, 300), "EX_Camp": (818, 300), "EX_
 NAMES = {"EX_Space": "Space Centre", "EX_Desert": "Desert", "EX_Camp": "Camp", "EX_Hub": "EX League", "EX_Airfield": "Airfield", "EX_City": "Old City"}
 camp, city, desert = phone_camp.real, phone_city.real, phone_desert.real
 ## (map, its door in the world's px), and the same on the other side
-ROADS = [(("EX_Hub", 0, hub.GATES["EX_Desert"][1] - 68), ("EX_Desert", desert.W, desert.PLAZA_ROAD)), (("EX_Hub", hub.W, hub.GATES["EX_Camp"][1] - 68), ("EX_Camp", 0, camp.ROAD)), (("EX_Hub", hub.GATES["EX_Space"][0], 0), ("EX_Space", space_area.MID, space_area.H)),
-         (("EX_Hub", hub.AIRFIELD[0], hub.H), ("EX_Airfield", air.HUB_X, 0)), (("EX_Hub", hub.GATES["EX_City"][0], hub.H), ("EX_City", 160, 0))]
+ROADS = [(("EX_Hub", 0, hub.SIDE_ROAD), ("EX_Desert", desert.W, desert.PLAZA_ROAD)), (("EX_Hub", hub.W, hub.SIDE_ROAD), ("EX_Camp", 0, camp.ROAD)), (("EX_Hub", hub.SPACE, 0), ("EX_Space", space_area.MID, space_area.H)),
+         (("EX_Hub", hub.AIRFIELD, hub.H), ("EX_Airfield", air.HUB_X, 0)), (("EX_Hub", hub.CITY, hub.H), ("EX_City", 160, 0))]
 
 
 def shapes(town, s):
@@ -76,13 +76,13 @@ def plaza():
     s = Sheet("EX_Hub", round(hub.W * HALF), round(hub.H * HALF), HALF)
     shape = shapes(t, s)
     s.grass(Image.new("L", (s.w, s.h), 255))
-    belts(s, (0, 0, 396, 88), (492, 0, hub.W, 88), (0, 88, 48, 380), (hub.W - 48, 88, hub.W, 380), (0, 470, 48, hub.H), (hub.W - 48, 470, hub.W, hub.H),
+    belts(s, (0, 0, 396, 140), (512, 0, hub.W, 140), (0, 88, 48, 380), (hub.W - 48, 88, hub.W, 380), (0, 470, 48, hub.H), (hub.W - 48, 470, hub.W, hub.H),
           (48, 1110, 340, hub.H), (440, 1110, 840, hub.H), (940, 1110, hub.W - 48, hub.H))
-    for what, edge, paint in (("square", ROAD_EDGE, ROAD), ("wet", NAVY, (92, 176, 224)), ("path", ROAD_EDGE, ROAD)):
+    for what, edge, paint in (("path", ROAD_EDGE, ROAD), ("wet", NAVY, (92, 176, 224))):
         s.im.paste(edge, (0, 0), grown(shape(what), 1))
         s.im.paste(paint, (0, 0), shape(what))
-    top, foot = s.at(hub.TERRACE, hub.TERRACE + hub.WALL)
-    for x0, x1 in ((0, hub.MID - 60), (hub.MID + 60, hub.W)):
+    top, foot = s.at(hub.WALL - 24, hub.WALL)
+    for x0, x1 in ((56, hub.MID - 80), (hub.MID + 80, hub.W - 56)):
         s.d.rectangle((*s.at(x0), top, *s.at(x1), foot), fill=(148, 156, 180), outline=NAVY)
     s.icon("trophy", hub.MID, 180, ("EX_Elite_Hall", "EX_Elite_Sidney", "EX_Elite_Phoebe", "EX_Elite_Glacia", "EX_Elite_Drake", "EX_Elite_Final"))
     for what, (x, base), rooms, paint in (("cards", hub.SHOPS[0], "EX_Card_Shop", None), ("bed", hub.SHOPS[1], ("EX_Hotel", "EX_Hotel_Room"), None), ("fork", hub.SHOPS[2], None, None), ("gift", hub.SHOPS[3], None, RED)):

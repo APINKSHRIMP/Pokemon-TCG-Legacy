@@ -2,13 +2,21 @@
 import numpy as np
 from PIL import ImageDraw
 
-from drawn import drawn
+from drawn import drawn, things
 from halls import MATS, Hall
-from map_ex_hub import tile
 from room_kit import T, Image, beside, carpet, sea_window
+from town_kit import soften
 
 CARDS, LOBBY, ROOM, PLANTS, DOORS, STAGE, FOUR = "43_card_shop", "38_hotel_lobby", "39_hotel_room", "190_plants_inside", "189_doors_inside", "12_tournament_inside", "23_elite_four"
 INK = (44, 36, 66, 255)
+
+
+def tile(n, size=64, soft=0.45):
+    """One of the League's own floor tiles."""
+    im = things("280_ex_ground_tiles")[n - 1]
+    edge = im.width // 14
+    im = im.crop((edge, edge, im.width - edge, im.height - edge)).resize((size, size), Image.BOX)
+    return soften(im.convert("RGB").convert("RGBA"), soft)
 
 
 def tiled(r, n, x0, y0, x1, y1, size=48, soft=0.62):

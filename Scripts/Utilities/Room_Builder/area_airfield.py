@@ -6,8 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import map_southern_island as isl
-from map_ex_hub import paint
-from tile_kit import GREEN, PALMS, Ground, Kit, greener, keep_clear, marks, picture_of, quarter, run_on, shift
+from tile_kit import GREEN, PALMS, Ground, Kit, greener, keep_clear, marks, paint, picture_of, quarter, run_on, shift
 
 W, H = 1504, 928
 HUB_X = 1296

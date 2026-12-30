@@ -17,7 +17,7 @@ import room_props
 room_props.load()
 
 import halls
-import map_ex_hub
+import area_hub
 import map_goldridge
 import map_silver_city
 import map_silver_lake
@@ -32,7 +32,7 @@ import town_kit
 from room_kit import Image
 
 ROOMS = dict(map_goldridge.MAPS)
-ROOMS.update(map_ex_hub.MAPS)
+ROOMS.update(area_hub.MAPS)
 ROOMS.update(map_silver_city.MAPS)
 ROOMS.update(map_silver_lake.MAPS)
 ROOMS.update(map_southern_island.MAPS)

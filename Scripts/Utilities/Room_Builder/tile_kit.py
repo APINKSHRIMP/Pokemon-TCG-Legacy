@@ -1,14 +1,18 @@
 """The art that was drawn for these maps in one style (sheets 701 and up): trees on the fixed tiles, ground laid from
 corner tiles, jetties, and buildings that light up like their own night pictures."""
+import math
+
 import numpy as np
 from PIL import Image, ImageDraw
 
+import rocks
 import town_kit
 from city_kit import City, picture_of, shift
 from drawn import quarter
 from room_kit import T
 from town_kit import recolour
 
+INK = (52, 40, 48, 255)
 SHADE = (40, 32, 64, 80)
 SLOTS = ["pine" + k for k in town_kit.MOUNTAIN] + ["frost" + k for k in town_kit.MOUNTAIN]      # each three tiles wide and five tall
 GREEN, PINES, BLOSSOM, PALMS = "701_trees_green_v2", "702_trees_pine_v2", "703_trees_blossom", "704_trees_palm"
@@ -38,6 +42,24 @@ def paper(im):
 def greener(c):
     """The drawn grass, in the green of the rest of the game."""
     return (c[0] * 0.84, c[1], c[2] * 0.76) if c[1] >= c[0] and c[1] > c[2] + 14 else c
+
+
+def paint(t, mask, pic, rim=(150, 132, 112, 255), light=(250, 242, 224, 255)):
+    px, stone = np.array(t.ground), np.array(t.pattern(pic, t.w, t.h))
+    px[mask] = stone[mask]
+    inner = mask & ~(shift(mask, 3, 0) & shift(mask, -3, 0) & shift(mask, 0, 3) & shift(mask, 0, -3))
+    px[inner] = light
+    px[rocks.edge_of(mask)] = rim
+    t.ground = Image.fromarray(px)
+
+
+def ellipse(t, cx, cy, rx, ry):
+    ys, xs = np.indices((t.h, t.w))
+    return ((xs - cx) / rx) ** 2 + ((ys - cy) / ry) ** 2 < 1
+
+
+def blob(t, cx, cy, rx, ry, seed):
+    return rocks.rough_shape(t, [(cx + rx * math.cos(k), cy + ry * math.sin(k)) for k in np.linspace(0, 6.28, 24)], 0.22, 7, seed)
 
 
 def run_on(t, way):

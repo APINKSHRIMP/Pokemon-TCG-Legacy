@@ -166,10 +166,7 @@
 			"id": "static_3",
 			"template": "static",
 			"group": "static_3",
-			"at": [
-				190,
-				800
-			],
+			"at": [150, 836],
 			"pattern": "idle_random",
 			"tables": {
 				"Morning": {
@@ -222,10 +219,7 @@
 			"id": "static_4",
 			"template": "static",
 			"group": "static_4",
-			"at": [
-				1090,
-				790
-			],
+			"at": [1130, 836],
 			"pattern": "idle_random",
 			"tables": {
 				"Morning": {

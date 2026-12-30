@@ -14,10 +14,10 @@ import map_southern_island as isl
 import rocks
 from city_kit import City, curve, noise, picture_of, shift
 from city_kit import drawn as cut
-from map_ex_hub import INK, ellipse
 from map_goldridge import DIRT, cover
 from map_silver_lake import rough
 from room_kit import PROJECT, Image
+from tile_kit import INK, ellipse
 from town_kit import first_tiles, recolour, soften
 
 W, H = 1920, 1888

@@ -61,7 +61,7 @@ Chapters 1 to 2.5 keep their day system. From chapter 3 on:
 
 ## The map
 - **Shape, size and exits: see THE RING above** (EX League), and for Holon each place is its own map with its own look.
-- Yardstick: Celeste Harbour, and the finished hub (`Docs/Map_Pictures/EX/EX_Hub_Day.png`). Read `map_ex_hub.py` first, then `map_southern_island.py` or `map_goldridge.py`; the helpers there (paint, blob, cover, lit, lantern, bunting, art/drawn/ch, woods, night_glow, City.build/thing/read/door/marker/plant ...) do nearly everything. Rooms: `rooms_ex.py`, `rooms_goldridge.py`, `halls.py`, `room_kit.py`.
+- Yardstick: Celeste Harbour, and the finished hub (`Docs/Map_Pictures/EX/EX_Hub_Day.png`). Read `area_hub.py` first, then `map_southern_island.py` or `map_goldridge.py`; the helpers there (paint, blob, cover, lit, lantern, bunting, art/drawn/ch, woods, night_glow, City.build/thing/read/door/marker/plant ...) do nearly everything. Rooms: `rooms_ex.py`, `rooms_goldridge.py`, `halls.py`, `room_kit.py`.
 - ChatGPT's sheets for your area are named below. `drawn("67_name", n, width)` cuts thing number n out of a sheet and scales it to that width; look at the sheets first (`sheet.py`, `contact.py` in the scratchpad) and use them for nearly everything. The plan pictures show the idea of the area, not the exact layout.
 - EX areas are large, colourful and playful ("this is the desert", "this is space"), each its own shape and colours, never the same layout as the hub. Sizes: THE RING.
 - Every edge ends in something natural (sea, cliffs, thick trees, dunes, rock), you can't walk behind it and never see the end of the drawing. The way back to the hub is a door (`t.door("EX_Hub", ...)`) at the edge, with the gate or a path that visibly goes on.

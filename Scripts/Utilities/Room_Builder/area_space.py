@@ -12,11 +12,10 @@ import rocks
 import town_kit
 from city_kit import drawn, picture_of, shift
 from halls import MATS, Hall
-from map_ex_hub import INK
 from map_southern_island import sea as water
 from room_kit import PROJECT, Image, carpet
 from rooms_ex import floor_of
-from tile_kit import ROCKS, Ground, Kit, marks, quarter, turned
+from tile_kit import INK, ROCKS, Ground, Kit, marks, quarter, turned
 from town_kit import ch, ramp, recolour
 
 W, H = 1120, 832

@@ -18,10 +18,9 @@ import town_kit
 from area_camp import burning
 from city_kit import City, curve, drawn, noise, picture_of, shift
 from drawn import reduce
-from map_ex_hub import INK, blob, ellipse, paint
 from map_silver_lake import rough
 from room_kit import PROJECT, T, Image
-from tile_kit import BUSHES, GREEN, ROCKS as STONE_SHEET, Kit, quarter
+from tile_kit import BUSHES, GREEN, INK, Kit, ROCKS as STONE_SHEET, blob, ellipse, paint, quarter
 from town_kit import SHADOW, ch, ramp, recolour
 
 PICTURES = "Image_Assets/Map_Objects"
