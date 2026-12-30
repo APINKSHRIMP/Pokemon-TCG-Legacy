@@ -91,6 +91,15 @@ def drawn(name, number, width, height=None, colours=28):
     return _cut[key].copy()
 
 
+def quarter(name, number, night=None):
+    """A thing from one of the sheets drawn at exactly four times its size (701 and up), or its night copy."""
+    key = (night or name, number, "quarter")
+    if key not in _cut:
+        im = things(night or name)[number - 1]
+        _cut[key] = im.resize((round(im.width / 4), round(im.height / 4)), Image.NEAREST)
+    return _cut[key].copy()
+
+
 def crop(im, x0=0, y0=0, x1=None, y1=None):
     return im.crop((x0, y0, im.width if x1 is None else x1, im.height if y1 is None else y1))
 

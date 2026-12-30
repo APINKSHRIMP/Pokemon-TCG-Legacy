@@ -702,7 +702,7 @@ def _tree_art_cached():
 
 def picture(town, people=()):
     """The whole map as one picture, with a pink body at every marker and person's spot."""
-    first, places = first_tiles()
+    first = town.first_tiles()
     whole = Image.new("RGBA", (town.w, town.h), (24, 24, 32, 255))
     whole.alpha_composite(town.ground)
     layers = [part for part in town.more_layers() if part[0] != "Grass"]

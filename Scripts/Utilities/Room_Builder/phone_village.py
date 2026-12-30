@@ -5,6 +5,7 @@ picture pixel for each world pixel.
 """
 import numpy as np
 
+import area_lake as water
 import area_village as real
 import phone_space  # noqa: F401  (adds the dish and the eye to the icons)
 from phone_maps import BLUE, DRAWN, FOLDER, GOLD, GREEN, NAVY, ORANGE, PURPLE, RED, SLATE, Image, Sheet, grown
@@ -13,8 +14,8 @@ SCALE = 0.24                    # of the sheet; it is saved at twice its size
 PINK, HILL, CLIFF = (222, 186, 198), (232, 204, 214), (126, 96, 168)
 CANAL, STONE, STONE_RIM = (112, 200, 240), (250, 238, 214), (180, 120, 132)
 AQUA, AQUA_DARK = (92, 188, 184), (36, 116, 128)
-SAGE, SILVER, SPIKES, SPIKE_LIGHT, WOOD = (168, 208, 190), (190, 212, 226), (92, 114, 176), (158, 178, 224), (190, 172, 156)
-FIR, FIR_DARK, GRAVEL = (110, 156, 164), (54, 88, 118), (236, 238, 238)
+SAGE, SILVER, SPIKES, SPIKE_LIGHT, WOOD = (184, 206, 148), (174, 204, 214), (150, 116, 206), (206, 182, 240), (206, 154, 100)
+FIR, FIR_DARK, PATH = (104, 158, 120), (46, 92, 84), (238, 204, 154)
 DRAWN["transmitter"] = (GOLD, """
 ##.......##
 #..#####..#
@@ -136,25 +137,24 @@ def village():
 
 
 def lake():
-    t = real.lake()
+    t = water.lake()
     p = t.phone
-    s = Sheet("Holon_Lake", round(real.LW * SCALE), round(real.LH * SCALE), SCALE)
+    s = Sheet("Holon_Lake", round(water.W * SCALE), round(water.H * SCALE), SCALE)
     s.im.paste(SAGE, (0, 0, s.w, s.h))
     trees(s, t, FIR, FIR_DARK)
-    outlined(s, flat(s, p["way"]), GRAVEL, FIR)
+    outlined(s, flat(s, p["way"], 90), PATH, FIR_DARK)
     outlined(s, flat(s, p["water"]), SILVER, NAVY)
-    s.im.paste(SPIKES, (0, 0), flat(s, p["high"]))
-    for x, y in t.crystals[::3]:
+    for x, y in t.crystals:
         u, v = s.at(x, y)
-        s.d.polygon(((u - 6, v), (u, v - 20), (u + 6, v)), fill=SPIKES, outline=NAVY)
-        s.d.polygon(((u - 4, v - 1), (u - 1, v - 16), (u, v - 1)), fill=SPIKE_LIGHT)
+        s.d.polygon(((u - 5, v), (u, v - 15), (u + 5, v)), fill=SPIKES, outline=NAVY)
+        s.d.polygon(((u - 3, v - 1), (u - 1, v - 12), (u, v - 1)), fill=SPIKE_LIGHT)
     outlined(s, flat(s, p["decks"]), WOOD, NAVY)
-    s.icon("orb", real.ISLE_AT[0], real.ISLE_AT[1] - 10)
-    s.icon("sail", real.FERRY_AT[0] + 10, real.FERRY_AT[1] - 40)
-    s.icon("oars", 930, 1060)
-    s.icon("hush", 476, 560)
-    s.icon("fork", 1208, 560)
-    s.icon("rod", *real.FISH_UP[:2])
+    s.icon("orb", water.ISLE[0], water.ISLE[1] - 14)
+    s.icon("sail", water.FERRY_AT[0] + 20, water.FERRY_AT[1] - 10)
+    s.icon("oars", water.BOATHOUSE[0], water.BOATHOUSE[1] - 40)
+    s.icon("home", water.HOLIDAY[0], water.HOLIDAY[1] - 40, paint=BLUE)
+    s.icon("fork", water.TEA_HOUSE[0], water.TEA_HOUSE[1] - 40)
+    s.icon("rod", *water.FISH[:2])
     return s
 
 

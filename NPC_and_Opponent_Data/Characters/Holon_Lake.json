@@ -10,7 +10,7 @@
   },
   "npcs": {
     "MR.DEBUG": {
-      "at": [1372, 1000],
+      "at": [1216, 992],
       "move": "idle_down",
       "says": {
         "meet": "I AM MR.DEBUG",
@@ -51,8 +51,8 @@
     },
     "Quiet Enthusiast's Wife Charlotte": {
       "at": [
-        560,
-        204
+        474,
+        276
       ],
       "move": "idle_down",
       "says": {
@@ -92,7 +92,7 @@
       },
       "times": "M,A,E"
     },
-    "Swan Boat Captain Lorcan": {
+    "Rowing Boat Captain Lorcan": {
       "at": "Spot_18",
       "move": "idle_down",
       "says": {
@@ -430,7 +430,7 @@
       ],
       "move": "idle_down",
       "says": {
-        "meet": "The huts are on stilts. I'm on stilts. I felt left out.",
+        "meet": "The jetty's on stilts. I'm on stilts. I felt left out.",
         "repeat": "I can see the whole lake from up here! I can't see my shoes. I don't think I've got them on.",
         "first_win": "TIMBER! That's what you say, isn't it? I'm saying it from the floor.",
         "rematch_win": "Timber. I've left a dent. It's got a hat in it.",

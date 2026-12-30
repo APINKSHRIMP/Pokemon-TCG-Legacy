@@ -1,0 +1,221 @@
+"""The art that was drawn for these maps in one style (sheets 701 and up): trees on the fixed tiles, ground laid from
+corner tiles, jetties, and buildings that light up like their own night pictures."""
+import numpy as np
+from PIL import Image, ImageDraw
+
+import town_kit
+from area_village import glass, keep_clear, marks, run_on
+from city_kit import City, picture_of, shift
+from drawn import quarter
+from room_kit import T
+from town_kit import recolour
+
+SHADE = (40, 32, 64, 80)
+SLOTS = ["pine" + k for k in town_kit.MOUNTAIN] + ["frost" + k for k in town_kit.MOUNTAIN]      # each three tiles wide and five tall
+GREEN, PINES, BLOSSOM, PALMS = "701_trees_green", "702_trees_pine", "703_trees_blossom", "704_trees_palm"
+BUSHES, ROCKS, LAMPS, BENCHES = "706_bushes_hedges", "707_rocks", "708_lamps", "709_benches"
+LAMP = {"city": 1, "harbour": 2, "camp": 3, "paper": 4, "modern": 5}
+BENCH = {"front": 1, "back": 2, "right": 3, "left": 4, "stone": 5, "stone_back": 6, "stone_right": 7, "stone_left": 8}
+
+
+def corners_of(tile, a, b):
+    """Which corners of a tile (top left, top right, bottom left, bottom right) are of the second ground."""
+    px = np.asarray(tile.convert("RGB")).astype(int)
+    found = []
+    for ys, xs in ((0, 0), (0, 1), (1, 0), (1, 1)):
+        part = px[ys * 13:ys * 13 + 3, xs * 13:xs * 13 + 3].reshape(-1, 3).mean(axis=0)
+        found.append(bool(abs(part - b).sum() < abs(part - a).sum()))
+    return tuple(found)
+
+
+class Ground:
+    """One row of sixteen tiles: the first ground, the second, and every way they meet."""
+    def __init__(self, sheet, row, change=None):
+        tiles = [quarter(sheet, (row - 1) * 16 + n) for n in range(1, 17)]
+        self.tiles = [recolour(im, change) if change else im for im in tiles]
+        a, b = (np.asarray(im.convert("RGB")).reshape(-1, 3).mean(axis=0) for im in self.tiles[:2])
+        self.by_corner = {corners_of(im, a, b): im for im in self.tiles[2:]}
+        self.colours = a, b
+
+    def second(self, tile):
+        """The part of a tile that is the second ground."""
+        px = np.asarray(tile.convert("RGB")).astype(int)
+        a, b = self.colours
+        return abs(px - b).sum(axis=2) < abs(px - a).sum(axis=2)
+
+
+def turned(tile):
+    """Four ways to lay the same tile, two of them with fewer specks, so that no pattern shows."""
+    out = Image.new("RGBA", (32, 32))
+    plain = max(tile.getcolors())[1]
+    for i, im in enumerate((tile, tile.transpose(Image.ROTATE_180), tile.transpose(Image.FLIP_LEFT_RIGHT), tile.transpose(Image.FLIP_TOP_BOTTOM))):
+        im = im.copy()
+        if i > 1:
+            for y in range(4 if i == 2 else 0, 16, 8):
+                im.paste(plain, (0, y, 16, y + 5))
+        out.paste(im, (i % 2 * T, i // 2 * T))
+    return out
+
+
+class Kit(City):
+    """A map made from the 701 sheets. `trees`: name -> (sheet, number); `lays`: fixed ground -> Ground, and which of its two."""
+    trees_of, lays, tint = {}, {}, {}
+
+    def __init__(self, *args, **more):
+        super().__init__(*args, **more)
+        first, places = town_kit.first_tiles()
+        self.bank, self.slot, self.wood = first.copy(), {}, {}
+        for name, (ground, which) in self.lays.items():
+            x, y, _, _ = places[name]
+            self.bank.paste(turned(ground.tiles[which]), (x * T, y * T))
+        for slot, (name, what) in zip(SLOTS, self.trees_of.items()):
+            x, y, w, h = (v * T for v in places[slot])
+            im = quarter(*what)
+            im = recolour(im, self.tint[name]) if name in self.tint else im
+            art = Image.new("RGBA", (w, h))
+            ImageDraw.Draw(art).ellipse((w // 2 - im.width // 2 + 5, h - 13, w // 2 + im.width // 2 - 5, h - 1), fill=SHADE)
+            art.alpha_composite(im, ((w - im.width) // 2, h - 4 - im.height))
+            self.bank.paste(art, (x, y))
+            self.slot[name], self.wood[name] = slot, im.size
+
+    def _ours(self, do, *args):
+        theirs = town_kit._first["picture"]
+        town_kit._first["picture"] = self.bank
+        try:
+            return do(*args)
+        finally:
+            town_kit._first["picture"] = theirs
+
+    def fill(self, *args):
+        self._ours(super().fill, *args)
+
+    def peel(self):
+        return self._ours(super().peel)
+
+    def more_layers(self):
+        return self._ours(super().more_layers)
+
+    def first_tiles(self):
+        return self.bank
+
+    # -- things ----------------------------------------------------------------------------------------------
+    def tree(self, name, cx, base, behind=False, solid=True):
+        col, row = round((cx - 24) / T), round((base - 76) / T)
+        self.trees.append((self.slot[name], col, row, behind))
+        if solid:
+            self.solid(col * T + 24 - 9, row * T + 76 - 11, 18, 9)
+
+    def wood_of(self, kinds, where, across=34, down=26, gap=0.0, start=(6, 30)):
+        """A wood in rows that lean into each other, wherever `where` says and no crown would hang over something."""
+        for n, y in enumerate(range(start[1], self.h + 70, down)):
+            for x in range(start[0] + (across // 2 if n % 2 else 0), self.w + 20, across):
+                u, v = x + self.rng.randint(-3, 3), y + self.rng.randint(-3, 3)
+                name = kinds[(n * 3 + x // across) % len(kinds)]
+                wide, tall = self.wood[name]
+                if where[min(self.h - 1, v), min(self.w - 1, max(0, u))] and self.rng.random() >= gap and self.free(u - wide // 2 + 4, v - tall, u + wide // 2 - 4, v + 6):
+                    self.tree(name, u, v)
+
+    def stand(self, sheet, n, x, base, depth=None, solid=True, change=None):
+        """A thing with its shadow, and room kept round it."""
+        im = quarter(sheet, n)
+        im = change(im) if change else im
+        self.shadow(im.width, x, base)
+        self.build(im, x, base, depth=depth or max(8, round(im.height * 0.42)), inset=2, solid=solid)
+        self.take(x - im.width / 2 - 2, base - im.height * 0.7, x + im.width / 2 + 2, base + 4)
+        return im
+
+    def shadow(self, wide, cx, base):
+        self.ground.alpha_composite(Image.new("RGBA", (max(4, round(wide) - 4), 6), SHADE), (round(cx - wide / 2) + 4, round(base) - 3))
+
+    def home(self, sheet, n, cx, base, night=None, target=None, share=0.6, size=(20, 12)):
+        """A building, lit after dark the way its night picture is. Its door is in the middle."""
+        im = quarter(sheet, n)
+        glow = night_panes(im, quarter(sheet, n, night)) if night else None
+        self.shadow(im.width, cx, base)
+        self.build(im, cx, base, depth=round(im.height * share), inset=3, glow=glow)
+        self.take(cx - im.width / 2 - 4, base - im.height, cx + im.width / 2 + 4, base + 14)
+        if target:
+            self.door(target, cx, base - 6, "below", size)
+        return im
+
+    def lamp_post(self, x, base, kind="camp", reach=2.0, energy=0.6):
+        im = quarter(LAMPS, LAMP[kind])
+        self.shadow(im.width, x, base)
+        self.build(im, x, base, depth=7, inset=1, glow=glass(im))
+        self.take(x - 8, base - 12, x + 8, base + 4)
+        self.light(x, base - im.height + 12, reach, energy)
+
+    def bench(self, x, base, way="front"):
+        self.stand(BENCHES, BENCH[way], x, base, depth=10)
+
+    # -- ground ----------------------------------------------------------------------------------------------
+    def lay_ground(self, ground, mask):
+        """Lay the second ground of a row wherever `mask` says, with the tiles where it meets the first. Gives back where it lies."""
+        rows, cols = self.h // T, self.w // T
+        big = np.pad(mask, T, mode="edge")
+        at = big[T // 2 + T // 2::T, T // 2 + T // 2::T][:rows + 1, :cols + 1]
+        lies = np.zeros((self.h, self.w), dtype=bool)
+        for r in range(rows):
+            for c in range(cols):
+                key = (bool(at[r, c]), bool(at[r, c + 1]), bool(at[r + 1, c]), bool(at[r + 1, c + 1]))
+                if not any(key):
+                    continue
+                if all(key):
+                    k = self.rng.randrange(4)
+                    if not hasattr(ground, "whole"):
+                        ground.whole = turned(ground.tiles[1])
+                    tile, part = ground.whole.crop((k % 2 * T, k // 2 * T, k % 2 * T + T, k // 2 * T + T)), True
+                else:
+                    tile = ground.by_corner[key]
+                    part = ground.second(tile)
+                self.ground.paste(tile, (c * T, r * T))
+                lies[r * T:r * T + T, c * T:c * T + T] = part
+        return lies
+
+    def jetty(self, boxes, posts=()):
+        """Planks on legs over the water: across the way you walk, posts along both sides."""
+        whole = np.zeros((self.h, self.w), dtype=bool)
+        for x0, y0, x1, y1 in boxes:
+            whole[y0:y1, x0:x1] = True
+        px, xs = np.array(self.ground), np.indices(whole.shape)[1]
+        under = shift(whole, 0, 14) & ~whole
+        px[under, :3] = np.round(px[under, :3] * 0.7 + np.array((40, 50, 80)) * 0.3)
+        front = shift(whole, 0, 6) & ~whole
+        px[front] = (134, 88, 56, 255)
+        px[front & ~shift(whole, 0, 5) | front & (xs % 16 == 0)] = (72, 46, 40, 255)
+        across, along = planks()
+        for x0, y0, x1, y1 in boxes:
+            tile = np.array(self.pattern(across if y1 - y0 > x1 - x0 else along, x1 - x0, y1 - y0))
+            px[y0:y1, x0:x1] = tile
+        rim = whole & ~(shift(whole, 1, 0) & shift(whole, -1, 0) & shift(whole, 0, 1) & shift(whole, 0, -1))
+        px[rim] = (72, 46, 40, 255)
+        self.ground = Image.fromarray(px)
+        self.decks = whole
+        pole = quarter("713_lake_jetty_v2", 7)
+        for x, base in posts:
+            self.build(pole, x, base, depth=6, inset=1)
+        for x0, y0, x1, y1 in boxes:
+            self.take(x0 - 4, y0 - 6, x1 + 4, y1 + 14)
+        return whole
+
+
+def planks():
+    """The boards of the drawn jetty without its posts: for walking up and down, and for walking left and right."""
+    im = quarter("713_lake_jetty_v2", 1).crop((7, 16, 25, 31))       # three boards, five high
+    wide = Image.new("RGBA", (36, 15))
+    wide.paste(im, (0, 0))
+    wide.paste(im.crop((0, 5, 18, 15)), (18, 0))
+    wide.paste(im.crop((0, 0, 18, 5)), (18, 10))
+    return wide, wide.transpose(Image.TRANSPOSE)
+
+
+def night_panes(day, night):
+    """What shines in the night picture of a building: warm and brighter than anything dark about it."""
+    px = np.asarray(night).astype(int)
+    warm = (px[:, :, 3] > 200) & (px[:, :, 0] > 190) & (px[:, :, 1] > 140) & (px[:, :, 0] > px[:, :, 2] + 40)
+    out = np.zeros(px.shape, dtype=np.uint8)
+    out[warm] = px[warm]
+    return Image.fromarray(out)
+
+
+__all__ = ["BENCHES", "BLOSSOM", "BUSHES", "GREEN", "Ground", "Kit", "LAMPS", "PALMS", "PINES", "ROCKS", "glass", "keep_clear", "marks", "picture_of", "quarter", "recolour", "run_on", "shift"]

@@ -2876,7 +2876,7 @@
       "friendly_name": "Vesper"
     },
     "Ferryman Wystan": {
-      "sprite": "ExHolonIsland_01",
+      "sprite": "ExHolonLake_01",
       "message_colour": "dark_blue",
       "friendly_name": "Wystan",
       "npc_type": "pilot"
@@ -3083,7 +3083,7 @@
       "message_colour": "lime",
       "friendly_name": "Denzel"
     },
-    "Swan Boat Captain Lorcan": {
+    "Rowing Boat Captain Lorcan": {
       "sprite": "ExHolonLake_06",
       "message_colour": "aqua",
       "friendly_name": "Lorcan"

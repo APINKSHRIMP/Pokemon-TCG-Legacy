@@ -29,8 +29,8 @@
   {
    "name": "MR.DEBUG",
    "at": [
-    1372,
-    1000
+    1216,
+    992
    ],
    "move": "idle_down",
    "times": "M,A,E,N",
@@ -83,8 +83,8 @@
    "look": "f 4 blond|jumpsuit green|jumpsuit green|medium|sun hat|basket 16",
    "colour": "green",
    "at": [
-    560,
-    204
+    474,
+    276
    ],
    "move": "idle_down",
    "says": {
@@ -134,7 +134,7 @@
    "shop_id": "beach_desserts"
   },
   {
-   "name": "Swan Boat Captain Lorcan",
+   "name": "Rowing Boat Captain Lorcan",
    "look": "m 3 brown|vest blue|shorts white|medium|feather hat|stick 53",
    "colour": "aqua",
    "at": "Spot_18",
@@ -510,7 +510,7 @@
    "deck": "Long Way Down",
    "core": "4 ex13-7, 4 ex13-54, 4 ex13-84, 3 ex13-41, 4 ex13-65, 2 ex13-98, 2 ex13-96, 1 ex13-44",
    "says": {
-    "meet": "The huts are on stilts. I'm on stilts. I felt left out.",
+    "meet": "The jetty's on stilts. I'm on stilts. I felt left out.",
     "repeat": "I can see the whole lake from up here! I can't see my shoes. I don't think I've got them on.",
     "first_win": "TIMBER! That's what you say, isn't it? I'm saying it from the floor.",
     "rematch_win": "Timber. I've left a dent. It's got a hat in it.",

@@ -317,14 +317,11 @@
 		"Card_Table": "Cards by type. There's a Bulbasaur in every pile."
 	},
 	"Holon_Lake": {
-		"Quiet_Hut": "A hut for listening to the quiet. There's a queue. You can hear it from here.",
-		"Holiday_Hut": "Somebody's holiday hut. The bell's got a sock on it.",
-		"Tea_Stall": "A tea stall. The kettle's not allowed to whistle, so it just looks at you.",
-		"Optimists": "A hut on legs, forty steps from the water. They're optimists.",
+		"Oar_Hut": "The Warden's boathouse. It's full of oars. There's a list of who's sorry.",
+		"Tea_Stall": "A tea house. The kettle's not allowed to whistle, so it just looks at you.",
+		"Holiday_Hut": "Somebody's holiday house. The bell's got a sock on it.",
 		"Sphere": "Three old stones and a ball that floats. It's warm. People dry their socks on it.",
-		"Carved_Dome": "An old stone with a pattern on it. Some people see a face. Some people see the other people.",
-		"Picnic": "A picnic table. Somebody's carved \"SHHH\" in it. It must have taken hours, and made a terrible noise.",
-		"Oar_Hut": "The Warden's hut. It's full of oars. There's a list of who's sorry.",
+		"Shrine": "A little stone house for whoever lived in the lake first. Somebody's left it a biscuit.",
 		"Water_Mark": "It says how high the lake is. Same as yesterday. There's four hundred pages of yesterday.",
 		"Bench": "A bench with a view. The view's looking back. It doesn't mean anything by it."
 	},
