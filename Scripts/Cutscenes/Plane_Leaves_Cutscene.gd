@@ -3,7 +3,7 @@ extends Cutscene
 ## The player gets on one of the League's planes and it takes off. Then `next` happens.
 
 ## The middle of the runway, and how much smaller than usual to get all of it in.
-const VIEW := Vector2(930.0, 930.0)
+const VIEW := Vector2(752.0, 690.0)
 const VIEW_ZOOM := 0.66
 
 
@@ -28,4 +28,5 @@ func run(colour: String, next: Callable) -> void:
 static func look_at_runway(scene: Cutscene) -> void:
 	var view: Camera2D = scene.player.camera
 	view.zoom *= VIEW_ZOOM
-	view.offset = VIEW - scene.player.camera_middle(scene.player.global_position)
+	view.limit_enabled = false
+	view.offset = VIEW - scene.player.global_position

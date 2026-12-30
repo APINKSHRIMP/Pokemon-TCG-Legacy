@@ -60,10 +60,7 @@
    "name": "Toffee Apple Seller Ramona",
    "look": "f 4 red|v-neck green|long skirt blue|light|bonnet|basket 26",
    "colour": "light_red",
-   "at": [
-    700,
-    868
-   ],
+   "at": [600, 586],
    "move": "idle_down",
    "says": {
     "meet": "Toffee apples! They're good for you. The middle is, anyway.",

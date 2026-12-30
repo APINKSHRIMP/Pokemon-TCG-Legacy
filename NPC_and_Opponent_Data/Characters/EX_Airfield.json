@@ -36,8 +36,8 @@
     },
     "Toffee Apple Seller Ramona": {
       "at": [
-        700,
-        868
+        600,
+        586
       ],
       "move": "idle_down",
       "says": {

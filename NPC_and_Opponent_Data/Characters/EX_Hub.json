@@ -10,10 +10,7 @@
   },
   "npcs": {
     "MR.DEBUG": {
-      "at": [
-        970,
-        1360
-      ],
+      "at": [1188, 850],
       "move": "idle_down",
       "says": {
         "meet": "I AM MR.DEBUG",
@@ -31,8 +28,8 @@
     },
     "Scorekeeper Phineas": {
       "at": [
-        1100,
-        1430
+        772,
+        1020
       ],
       "move": "idle_down",
       "says": {
@@ -177,8 +174,8 @@
     },
     "Candyfloss Seller Dilbert": {
       "at": [
-        740,
-        758
+        596,
+        548
       ],
       "move": "idle_down",
       "says": {
@@ -189,8 +186,8 @@
     },
     "Bun Seller Gertrude": {
       "at": [
-        1020,
-        758
+        684,
+        548
       ],
       "move": "idle_down",
       "says": {
@@ -200,10 +197,7 @@
       "times": "M,A,E"
     },
     "Radio Commentator Lysander": {
-      "at": [
-        1000,
-        1290
-      ],
+      "at": "Spot_14",
       "move": "idle_down",
       "says": {
         "meet": "\"And it's the final! And the crowd goes...\" Sorry, I'm practising. I've never done one before. What does a crowd go?",
@@ -247,10 +241,7 @@
       ]
     },
     "Gate Guide Seraphina": {
-      "at": [
-        790,
-        1230
-      ],
+      "at": "Spot_28",
       "move": "idle_down",
       "says": {
         "meet": "Desert's on the left, the camp's on the right. Space is up past the big hall. The old city's down on the right, and the planes are down on the left. They're all joined up at the back, too. I point at them all day. My arm's enormous.",
@@ -307,7 +298,7 @@
     },
     "Gardener Lavender": {
       "at": [
-        "Spot_1"
+        "Spot_13"
       ],
       "says": {
         "meet": "I do the flower boxes. One of them's got a tree in it. I'm keeping an eye on it.",
@@ -357,7 +348,7 @@
     },
     "Red Scarf Augusta": {
       "at": [
-        "Spot_11"
+        "Spot_23"
       ],
       "says": {
         "meet": "There's a red side and a blue side at the camp. I'm red. I've been told it's not a personality. It's going very well.",
@@ -377,7 +368,7 @@
     },
     "Blue Scarf Meredith": {
       "at": [
-        "Spot_12"
+        "Spot_24"
       ],
       "says": {
         "meet": "The blue side's the calm side. We don't push in. We flow.",
@@ -437,7 +428,7 @@
     },
     "Office Worker Pamela": {
       "at": [
-        "Spot_13"
+        "Spot_1"
       ],
       "says": {
         "meet": "I've got fifty minutes and a sandwich. Deal.",
@@ -497,7 +488,7 @@
     },
     "Archaeologist Erasmus": {
       "at": [
-        "Spot_9"
+        "Spot_11"
       ],
       "says": {
         "meet": "I dug this up in the desert. It's a deck. It's from last week.",
@@ -517,7 +508,7 @@
     },
     "Cactus Collector Dolores": {
       "at": [
-        "Spot_33"
+        "Spot_21"
       ],
       "says": {
         "meet": "Don't touch that one. Or that one. Did you touch that one?",

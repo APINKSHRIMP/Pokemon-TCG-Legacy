@@ -6,9 +6,9 @@ extends Node2D
 const RED := "Red"
 const BLUE := "Blue"
 const PICTURE := "res://Image_Assets/Map_Objects/Plane/%s.png"
-const SIZE := Vector2(332.0, 198.0)
+const SIZE := Vector2(166.0, 99.0)
 ## Whoever stands below the hull is in front of the plane, everybody else behind it.
-const HULL_FOOT := 138.0
+const HULL_FOOT := 69.0
 const OVER_PEOPLE := 9
 const UNDER_PEOPLE := -1
 const IN_THE_AIR := 45
@@ -16,7 +16,7 @@ const SHADOW := Color(0.0, 0.0, 0.08, 0.3)
 const NOSE_UP := 0.13
 const TAKE_OFF_TIME := 4.2
 const LANDING_TIME := 4.6
-const HEIGHT := 330.0
+const HEIGHT := 260.0
 const ENGINE := "res://Audio/SFX/Plane_Engine.ogg"
 const ENGINE_DB := -9.0
 const QUIET_DB := -50.0
@@ -69,7 +69,7 @@ func _rise(to: float) -> void:
 	altitude = to
 	_body.position.y = SIZE.y * 0.5 - to
 	var high := clampf(to / HEIGHT, 0.0, 1.0)
-	_shadow.position.y = SIZE.y * 0.5 + 6.0
+	_shadow.position.y = SIZE.y * 0.5 + 3.0
 	_shadow.scale = Vector2(1.0, 0.55) * (1.0 - 0.3 * high)
 	_shadow.modulate.a = SHADOW.a * (1.0 - 0.6 * high)
 

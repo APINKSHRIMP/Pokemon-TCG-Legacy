@@ -1,15 +1,15 @@
 extends BaseMapScene
 ## The two planes on the apron, whoever is flying in or out of the League, and now and then one going over.
 
-const RUNWAY_FROM := 1880.0
-const RUNWAY_TO := -420.0
-const LANDS_AT := 620.0
-const ROLLS_FROM := 1330.0
+const RUNWAY_FROM := 1560.0
+const RUNWAY_TO := -260.0
+const LANDS_AT := 440.0
+const ROLLS_FROM := 1040.0
 ## The plane's corner that puts its wheels on the middle of the runway.
-const RUNWAY_Y := 926.0
+const RUNWAY_Y := 662.0
 const OVERHEAD_GAP := Vector2(50.0, 130.0)
 const OVERHEAD_TIME := 7.0
-const OVERHEAD_Y := Vector2(420.0, 1150.0)
+const OVERHEAD_Y := Vector2(300.0, 860.0)
 
 var planes := {}
 
@@ -17,7 +17,7 @@ var planes := {}
 func get_scene_path() -> String: return "res://Scenes/Map_Scenes/EX_Airfield.tscn"
 func get_map_data_name() -> String: return "EX_Airfield"
 func get_bgm_path() -> String: return SoundManagerScript.BGM_EX_AIRFIELD
-func get_default_spawn() -> Vector2: return Vector2(1500, 120)
+func get_default_spawn() -> Vector2: return Vector2(1296, 100)
 func uses_time_of_day() -> bool: return true
 func camera_stays_on_map() -> bool: return true
 

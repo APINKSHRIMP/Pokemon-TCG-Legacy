@@ -22,10 +22,7 @@
  "npcs": [
   {
    "name": "MR.DEBUG",
-   "at": [
-    970,
-    1360
-   ],
+   "at": [1188, 850],
    "move": "idle_down",
    "times": "M,A,E,N",
    "says": {
@@ -50,10 +47,7 @@
    "name": "Scorekeeper Phineas",
    "look": "m 1 ginger|t-shirt white|shorts red|pale|headband|clipboard 13",
    "colour": "lime",
-   "at": [
-    1100,
-    1430
-   ],
+   "at": [772, 1020],
    "move": "idle_down",
    "says": {
     "meet": "I do the scoreboard. All of it. By hand. Somebody wins in the desert, I run there, I ask who won, and I run back.",
@@ -214,10 +208,7 @@
    "name": "Candyfloss Seller Dilbert",
    "look": "m 1 pink|t-shirt white|jeans aqua|pale|youngster red|ice cream 21",
    "colour": "dark_pink",
-   "at": [
-    740,
-    758
-   ],
+   "at": [596, 548],
    "move": "idle_down",
    "says": {
     "meet": "Candyfloss! It's mostly air. I'm selling you coloured air on a stick. Want some?",
@@ -231,10 +222,7 @@
    "name": "Bun Seller Gertrude",
    "look": "f 3 blond|v-neck yellow|capri aqua|light|sun hat|tray 20",
    "colour": "yellow",
-   "at": [
-    1020,
-    758
-   ],
+   "at": [684, 548],
    "move": "idle_down",
    "says": {
     "meet": "Hot buns! Well, buns. They were hot in the desert. I'm not allowed back in the desert.",
@@ -248,10 +236,7 @@
    "name": "Radio Commentator Lysander",
    "look": "m 4 brown|classy navy|formal black|light|glasses red|microphone 17",
    "colour": "dark_blue",
-   "at": [
-    1000,
-    1290
-   ],
+   "at": "Spot_14",
    "move": "idle_down",
    "says": {
     "meet": "\"And it's the final! And the crowd goes...\" Sorry, I'm practising. I've never done one before. What does a crowd go?",
@@ -298,10 +283,7 @@
    "name": "Gate Guide Seraphina",
    "look": "f 4 ginger|collared navy|pencil skirt navy|medium|beret|flag 14",
    "colour": "aqua",
-   "at": [
-    790,
-    1230
-   ],
+   "at": "Spot_28",
    "move": "idle_down",
    "says": {
     "meet": "Desert's on the left, the camp's on the right. Space is up past the big hall. The old city's down on the right, and the planes are down on the left. They're all joined up at the back, too. I point at them all day. My arm's enormous.",
@@ -366,7 +348,7 @@
    "name": "Gardener Lavender",
    "look": "f 3 green|t-shirt green|jumpsuit alt blue|light|straw hat|flowers 18",
    "colour": "green",
-   "at": "Spot_1",
+   "at": "Spot_13",
    "stars": 1,
    "prizes": 2,
    "deck": "Window Box",
@@ -418,7 +400,7 @@
    "name": "Red Scarf Augusta",
    "look": "f 1 red|hoodie red|jeans black|pale|hair band|cards 32",
    "colour": "light_red",
-   "at": "Spot_11",
+   "at": "Spot_23",
    "stars": 2,
    "prizes": 3,
    "deck": "Wrong End of the Queue",
@@ -436,7 +418,7 @@
    "name": "Blue Scarf Meredith",
    "look": "f 4 blue|hoodie blue|jeans navy|light|ribbon|cards 34",
    "colour": "light_blue",
-   "at": "Spot_12",
+   "at": "Spot_24",
    "stars": 2,
    "prizes": 3,
    "deck": "Pushing In",
@@ -490,7 +472,7 @@
    "name": "Office Worker Pamela",
    "look": "f 2 blond|collared white|pencil skirt grey|light|glasses red|mug 38",
    "colour": "white",
-   "at": "Spot_13",
+   "at": "Spot_1",
    "stars": 2,
    "prizes": 3,
    "deck": "Lunch Hour",
@@ -544,7 +526,7 @@
    "name": "Archaeologist Erasmus",
    "look": "m 3 white|vest beige|pants and boots beige|light|straw hat|map 37",
    "colour": "orange",
-   "at": "Spot_9",
+   "at": "Spot_11",
    "stars": 3,
    "prizes": 4,
    "deck": "Found in the Park",
@@ -562,7 +544,7 @@
    "name": "Cactus Collector Dolores",
    "look": "f 3 black|v-neck green|long skirt black|medium|sun hat|flowers 42",
    "colour": "dark_green",
-   "at": "Spot_33",
+   "at": "Spot_21",
    "stars": 2,
    "prizes": 3,
    "deck": "Don't Touch",

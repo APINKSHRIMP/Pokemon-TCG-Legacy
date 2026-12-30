@@ -196,12 +196,14 @@ func run_arrive() -> void:
 ## All of the runway, with the red plane landing on it. Behind a black sheet before and after.
 func _plane_comes_in() -> void:
 	var zoom: Vector2 = player.camera.zoom
+	var limited: bool = player.camera.limit_enabled
 	PlaneLeavesCutscene.look_at_runway(self)
 	fade_in()
 	await map.land(LeaguePlane.RED)
 	await fade_out()
 	player.camera.zoom = zoom
 	player.camera.offset = Vector2.ZERO
+	player.camera.limit_enabled = limited
 
 
 func run_hotel() -> void:
