@@ -1,6 +1,7 @@
-"""The EX League's desert: golden sand between red cliffs and the sea, a broken tower on its rock in the middle, three tombs evenly
-round it, a hot side in the west behind a gorge and a wet one in the east. Its three roads go to the plaza (east), to space (north, where
-the sand turns to moon dust) and to the airfield (south, where it turns to grass). And the tombs from the inside.
+"""The EX League's desert: calm golden sand between red cliffs, the sea and high dunes. Straight sandstone roads join a handful of
+places: the broken tower on its terrace in the middle, three tombs in the cliff behind it, the digging club's camp and its dig, the
+oasis, the weather machines, the bazaar and the beach. Its three roads go to the plaza (east), to space (north, where the sand turns
+to moon dust) and to the airfield (south, where it turns to grass). And the tombs from the inside.
 
     python area_desert.py        the loose pictures that the map's script and its movement use, into Image_Assets/Map_Objects
 """
@@ -8,36 +9,57 @@ import math
 from pathlib import Path
 
 import numpy as np
-from PIL import ImageDraw
+from PIL import ImageDraw, ImageFilter
 
-import map_southern_island as isl
 import rocks
 from city_kit import City, drawn, picture_of, shift
-from drawn import WHERE, reduce, things
+from drawn import WHERE, reduce
 from halls import MATS, Hall
-from map_ex_hub import INK, ellipse, lantern
+from map_ex_hub import INK
 from map_goldridge import night_glow
 from map_silver_lake import noise
-from map_southern_island import away
+from map_southern_island import SAND
 from room_kit import T, Image, carpet, flip
+from town_kit import art, ramp, recolour
 
 ROOT = Path(__file__).resolve().parents[3]
-W, H = 1904, 1712
-CX, CY = 1000, 850
-TOWER = (CX, 822)
-TOMBS = {"EX_Tomb_Rock": (CX, 440), "EX_Tomb_Steel": (590, 1290), "EX_Tomb_Ice": (1420, 1290)}
-GATE = (1716, 1010)
-PLAZA_ROAD = 1100          # how far down the road to the plaza leaves the map
-SPACE_ROAD, AIR_ROAD = 1640, 1620
-GORGE = [(360, 190), (346, 330), (366, 470), (330, 640), (350, 840), (330, 980), (250, 1090), (130, 1150), (-40, 1180)]
-URN = (742, 618)
-BRIDGE = (280, 416, 880)
-OASIS = (1610, 640, 168, 92)
-SPRING = (1742, 1490, 66, 32)
-SUN, RAIN = (206, 560), (1690, 1290)
-STEP = 40
-SANDS = ((214, 152, 88), (232, 176, 104), (244, 194, 122), (251, 208, 140), (255, 224, 164))
-STONE = (238, 214, 174)
+COLS, ROWS = 88, 81
+W, H = COLS * T, ROWS * T
+CX = 704
+TOWER = (CX, 548)
+TOMB_BASE = 204
+TOMBS = {"EX_Tomb_Steel": (504, TOMB_BASE), "EX_Tomb_Rock": (CX, TOMB_BASE), "EX_Tomb_Ice": (904, TOMB_BASE)}
+PLAZA_ROAD = 544                    # how far down the road to the plaza leaves the map
+SPACE_ROAD = AIR_ROAD = 1184        # the street in the east, from the top of the map to the bottom
+TERRACE = (592, 432, 816, 608)
+STEPS = 56
+WALL = 18                           # how high the terrace is
+# The roads and squares, in tiles: from column, from row, to column, to row.
+SQUARE = (32, 24, 56, 42)
+CAMP_SQUARE = (18, 27, 28, 36)
+PAVED = (SQUARE, CAMP_SQUARE, (28, 13, 76, 16), (42, 16, 46, 24), (56, 32, COLS, 36), (28, 32, 32, 36), (42, 42, 46, 63), (14, 63, 76, 67), (72, 0, 76, ROWS))
+# The cliffs, step by step from the front to the back; and how much taller than one tile each step's face is.
+CLIFFS = (
+    ((6, 0, 71, 6), (6, 0, 24, 9), (26, 0, 63, 8), (6, 0, 14, 12), (77, 0, COLS, 11), (81, 0, COLS, 25), (84, 0, COLS, 28), (84, 40, COLS, 65), (82, 43, COLS, 58)),
+    ((6, 0, 20, 5), (28, 0, 60, 4), (22, 0, 66, 2), (6, 0, 11, 8), (79, 0, COLS, 7), (84, 0, COLS, 20), (85, 46, COLS, 55)),
+    ((6, 0, 16, 1), (34, 0, 52, 1), (81, 0, COLS, 3), (86, 0, COLS, 14)))
+FACES = (32, 16, 8)
+OASIS = (960, 830, 118, 62)
+URN = (368, 474)
+SUN, FAN, RAIN = (944, 380), (1024, 380), (1104, 380)
+PITS = tuple((x, y) for y in (700, 786, 872) for x in (240, 360, 480))
+PIT = (72, 48)
+FINDS, HELMETS = (616, 750), (616, 846)
+STALLS = ((448, 1, "red"), (560, 7, "blue"), (848, 6, "red"), (960, 4, "blue"))
+STREET_FEET = 1002                  # where everything along the north side of the bazaar street stands
+SHADES, PARASOLS = (170, 470), ((150, 610), (150, 710), (150, 810))
+CASTLE, BOAT = (148, 905), (150, 992)
+FAN_SIZE = (66, 76)
+SAND_TONES = ramp((0, (150, 110, 60)), (200, (226, 190, 120)), (232, (238, 206, 138)), (246, (247, 220, 156)), (255, (252, 230, 172)))
+HIGH_TONES = ramp((0, (150, 96, 60)), (200, (226, 168, 110)), (232, (236, 186, 126)), (246, (244, 200, 142)), (255, (250, 212, 158)))
+STONE_TONES = ramp((0, (120, 84, 52)), (150, (176, 134, 82)), (185, (212, 184, 136)), (205, (230, 208, 166)), (225, (244, 228, 192)), (255, (255, 246, 220)))
+PALE_TONES = ramp((0, (120, 96, 72)), (150, (170, 142, 108)), (185, (218, 200, 168)), (205, (234, 220, 190)), (225, (246, 236, 210)), (255, (255, 250, 232)))
+LIT, LEE, CREST, UNDER = (250, 226, 164, 255), (228, 188, 120, 255), (255, 240, 192, 255), (196, 148, 88, 255)
 PLAN = "146_plan_desert"
 CLOSE = 4
 _cut = {}
@@ -86,333 +108,267 @@ def biggest(im):
     return im.crop(im.getbbox())
 
 
+def biggest(im):
+    """Only the largest of the separate things in a picture."""
+    from drawn import _parts
+    px = np.array(im)
+    labels, boxes = _parts(px[:, :, 3] > 0)
+    k = max(boxes, key=lambda b: (labels[b[1]] == b[0]).sum())[0]
+    px[labels != k] = 0
+    im = Image.fromarray(px)
+    return im.crop(im.getbbox())
+
+
 def tower():
-    return from_plan(655, 300, 880, 640, 168)
+    return from_plan(655, 300, 880, 640, 104)
 
 
 def tomb(name):
     box = {"EX_Tomb_Rock": (640, 24, 890, 246), "EX_Tomb_Steel": (200, 790, 420, 980), "EX_Tomb_Ice": (1106, 780, 1350, 984)}[name]
-    return from_plan(*box, 142, cold=name == "EX_Tomb_Ice")
+    return from_plan(*box, 96, cold=name == "EX_Tomb_Ice")
 
 
-def red_face():
-    """One step of the red cliffs: its scalloped lip, then the stones."""
-    if "face" not in _cut:
-        whole = things("68_canyon_set")[0]
-        part = whole.crop((28, 98, whole.width - 28, whole.height - 6))
-        small = reduce(part, (round(part.width * STEP / part.height), STEP), 14)
-        out = Image.new("RGBA", (small.width * 2, STEP))
-        out.paste(small, (0, 0))
-        out.paste(flip(small), (small.width, 0))
-        _cut["face"] = out
-    return _cut["face"]
+def halved(im):
+    return im.resize((im.width // 2, im.height // 2), Image.NEAREST)
 
 
-def cliff_top(t, seed):
-    """The pale orange of the cliffs' tops, with lighter flecks."""
-    grain = noise(t, 26, seed) + noise(t, 9, seed + 1) * 0.35
-    out = np.zeros((t.h, t.w, 4), dtype=np.uint8)
-    out[:] = (247, 190, 138, 255)
-    out[grain > 0.62] = (255, 212, 160, 255)
-    out[grain < -0.72] = (238, 174, 122, 255)
+def cells(*boxes):
+    out = np.zeros((ROWS, COLS), dtype=bool)
+    for x0, y0, x1, y1 in boxes:
+        out[y0:y1, x0:x1] = True
     return out
 
 
-def cliff_grain(t):
-    return noise(t, 7, 55)
-
-
-def rim_of(m, by=1):
-    """The edge of a shape, but not where the map cuts it off."""
-    big = np.pad(m, by, mode="edge")
-    return m & ~(shift(big, by, 0) & shift(big, -by, 0) & shift(big, 0, by) & shift(big, 0, -by))[by:-by, by:-by]
-
-
-def raise_red(t, top, tall=STEP, paint_top=True, shade=True):
-    """`top` becomes high ground `tall` above what is south of it. Gives back where its face is."""
-    px, face = np.array(t.ground), np.array(red_face())
-    if paint_top:
-        flat = cliff_top(t, 71)
-        px[top] = flat[top]
-    if shade:
-        dark = (shift(top, 6, tall + 6) | shift(top, 0, tall + 5) | shift(top, 6, tall // 2)) & ~top
-        px[dark] = np.round(px[dark] * 0.72 + np.array((96, 44, 60, 255)) * 0.28)
-    done, steps = np.zeros_like(top), max(1, round(tall / STEP))
-    for k in range(1, tall + 1):
-        here = shift(top, 0, k) & ~top & ~done
-        ys, xs = np.nonzero(here)
-        band = min(steps - 1, (k - 1) * steps // tall)
-        row = (k - 1 - band * tall // steps) * STEP // max(1, tall // steps)
-        px[ys, xs] = face[min(STEP - 1, row), (xs + band * 53) % face.shape[1]]
-        done |= here
-    whole = top | done
-    if paint_top:
-        big = np.pad(whole, 8, mode="edge")
-        sides = (~shift(big, 7, 0) | ~shift(big, -7, 0))[8:-8, 8:-8] & top
-        px[rim_of(top, 5) & ~shift(done, 0, -5)] = (255, 222, 176, 255)
-        px[sides] = (196, 62, 52, 255)
-        px[sides & (cliff_grain(t) > 0.1)] = (222, 92, 66, 255)
-        px[sides & (cliff_grain(t) < -0.45)] = (140, 34, 46, 255)
-    px[rim_of(whole, 2)] = (66, 22, 38, 255)
-    t.ground = Image.fromarray(px)
-    return done
-
-
-def slabs(t, seed):
-    """The old road: long sandstone blocks, each its own shade."""
-    out = Image.new("RGBA", (t.w, t.h), STONE + (255,))
-    d, rng = ImageDraw.Draw(out), np.random.default_rng(seed)
-    for row, y in enumerate(range(0, t.h, 14)):
-        x = -int(rng.integers(0, 30))
-        while x < t.w:
-            wide, lift = int(rng.integers(22, 38)), int(rng.integers(-3, 4)) * 3
-            c = tuple(int(v + lift) for v in STONE)
-            d.rectangle((x, y, x + wide - 1, y + 13), fill=c + (255,))
-            d.line((x, y + 13, x + wide - 1, y + 13), fill=(206, 176, 134, 255))
-            d.line((x + wide - 1, y, x + wide - 1, y + 13), fill=(212, 184, 142, 255))
-            d.line((x, y, x + wide - 2, y), fill=(248, 230, 196, 255))
-            x += wide
-    return np.array(out)
+def tiled(block, inner, grid, middle=True, taller=0):
+    """A shape laid with its own edges: `block` is three by three tiles, `inner` two by two with the inside corners.
+    taller: how much is let into the lowest row of a cliff, so that its face is higher. Gives back the picture."""
+    out = Image.new("RGBA", (W, H + taller))
+    big = np.pad(grid, 1, mode="edge")
+    for r, c in zip(*np.nonzero(grid)):
+        n, s, w, e = big[r, c + 1], big[r + 2, c + 1], big[r + 1, c], big[r + 1, c + 2]
+        i, j = (0 if not w else 2 if not e else 1), (0 if not n else 2 if not s else 1)
+        im = block.crop((i * T, j * T, i * T + T, j * T + T))
+        if i == j == 1:
+            if not middle:
+                im = Image.new("RGBA", (T, T))
+            for di, dj in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                if not big[r + 2 - 2 * dj, c + 2 - 2 * di]:
+                    corner = inner.crop((di * T, dj * T, di * T + T, dj * T + T))
+                    quarter = (T // 2 * (1 - di), T // 2 * (1 - dj))
+                    box = (*quarter, quarter[0] + T // 2, quarter[1] + T // 2)
+                    im.paste(corner.crop(box), box[:2])
+        if j == 2 and taller:
+            px = np.array(im)
+            im = Image.fromarray(px[list(range(13)) + [5 + k % 8 for k in range(taller)] + [13, 14, 15]])
+        out.paste(im, (c * T, r * T))
+    return out.crop((0, 0, W, H))
 
 
 # -- the ground --------------------------------------------------------------------------------------------
-def sand(t, dunes):
-    """Golden sand, rising to dunes with a sharp crest where `dunes` (0 to 1) says so."""
-    ys, xs = np.indices((t.h, t.w)).astype(float)
-    big, mid, fine = noise(t, 120, 21), noise(t, 38, 22), noise(t, 5, 23)
-    wave = (ys + xs * 0.34 + big * 46 + mid * 9) / 92
-    k = wave - np.floor(wave)                                        # 0 just under a crest, 1 on the next one
-    height = np.where(k < 0.16, -1.5 + k * 3.0, (k - 0.16) * 2.1 - 0.62) * dunes
-    wide = np.where(k > 0.965, 0.9, 0) * (dunes > 0.35)
-    ripple = np.sin((ys + np.sin(xs / 31) * 4 + mid * 7) / 3.1) * 0.10 * (0.4 + dunes)
-    tone = 3.0 + height * 1.5 + wide + ripple + noise(t, 60, 24) * 0.20 + fine * 0.10
-    pick = np.clip(np.round(tone), 0, 4).astype(int)
-    out = np.zeros((t.h, t.w, 4), dtype=np.uint8)
-    out[:, :, :3] = np.array(SANDS)[pick]
-    out[:, :, 3] = 255
-    return out
+SHORE = ((0, 5), (17, 6), (25, 7), (33, 6), (47, 7), (58, 6), (64, 7), (69, 8), (74, 10), (78, 12))
 
 
-def edge_line(t, base, bumps, seed):
-    """A cliff's front edge across the map: y for every x."""
-    xs = np.arange(t.w)
-    rng = np.random.default_rng(seed)
-    y = np.full(t.w, float(base))
-    for _ in range(7):
-        y += np.sin(xs / rng.uniform(46, 190) + rng.uniform(0, 6)) * rng.uniform(3, 9)
-    for x, drop, wide in bumps:
-        y += drop * np.exp(-((xs - x) / wide) ** 2)
-    return y
+def coast(off=0.0, slip=0):
+    """The land from the shore on, with the corners of its steps cut and rounded; `off` tiles further out."""
+    points, last = [], None
+    for row, col in SHORE:
+        x, y = (col - off) * T, (row + slip) * T
+        if last is not None:
+            points += [(last, y - T), (x, y)]
+        else:
+            points.append((x, -T))
+        last = x
+    im = Image.new("L", (W, H))
+    ImageDraw.Draw(im).polygon(points + [(last, H + T), (W + T, H + T), (W + T, -T)], fill=255)
+    return np.asarray(im.filter(ImageFilter.GaussianBlur(3))) > 127
 
 
-def oval(t, cx, cy, rx, ry, seed, by=0.2, bend=0.0):
-    """A rough oval; `bend`: how far its outline wanders."""
-    rng = np.random.default_rng(seed)
-    turns = [(n, rng.uniform(0, 6.28), rng.uniform(0.5, 1.0) / n) for n in (2, 3, 5)]
-    points = []
-    for k in np.linspace(0, 6.28, 48):
-        far = 1 + bend * sum(much * math.sin(n * k + start) for n, start, much in turns)
-        points.append((cx + rx * far * math.cos(k), cy + ry * far * math.sin(k)))
-    return rocks.rough_shape(t, points, by, 5, seed)
-
-
-# Where the sand piles up: x, y, across, down, how much.
-DUNES = ((200, 1420, 300, 200, 1.0), (520, 1560, 300, 120, 0.95), (220, 420, 150, 160, 0.6), (1060, 1600, 260, 110, 0.85), (1840, 1620, 150, 150, 0.7), (1560, 1010, 120, 90, 0.5), (1240, 330, 160, 70, 0.35))
-# The mesas behind: x, y, across, down, seed.
-MESAS = ((250, 60, 190, 96, 1), (620, 30, 240, 92, 2), (1010, 60, 190, 90, 3), (1380, 20, 170, 84, 4), (1850, 70, 130, 110, 5))
-PEAKS = ((210, 10, 110, 60, 6), (560, -16, 130, 58, 7), (1040, 0, 104, 54, 8), (1360, -20, 100, 56, 9), (1880, 10, 90, 70, 10))
-ROADS = (([(CX, 500), (CX, 700)], 58), ([(CX, 1080), (CX, 1420)], 60), ([(590, 1346), (780, 1372), (CX, 1384), (1220, 1372), (1420, 1346)], 54),
-         ([(SPACE_ROAD, -20), (SPACE_ROAD - 8, 190), (1560, 330), (1400, 450), (1290, 600), (1230, 740)], 56), ([(1270, 890), (1500, 868), (1660, 890), (GATE[0], 950), (GATE[0], PLAZA_ROAD), (W + 20, PLAZA_ROAD)], 60),
-         ([(GATE[0], PLAZA_ROAD), (1580, 1140), (1540, 1300), (1440, 1356)], 46), ([(1420, 1360), (1540, 1440), (AIR_ROAD, 1540), (AIR_ROAD, H + 20)], 56),
-         ([(400, 880), (720, 886)], 50), ([(200, 660), (220, 800), (290, 880)], 46), ([(752, 760), (672, 690), (640, 640)], 48))
-def smooth(v):
-    v = np.clip(v, 0, 1)
-    return v * v * (3 - 2 * v)
-
-
-def terrain(t):
-    ys, xs = np.indices((H, W))
-    rough = noise(t, 24, 41) * 9 + noise(t, 7, 42) * 2.4
-    shore = 74 + 250 * np.clip(np.abs(ys - 760) / 900, 0, 1) ** 2.4 + 9 * np.sin(ys / 61) + 6 * np.sin(ys / 23 + 1)
-    land = xs + rough * 0.5 > shore
-    back = ys + rough * 0.6 < edge_line(t, 158, ((560, -34, 110), (820, 26, 90), (1240, -30, 110), (W, 90, 120)), 1)[None, :]
-    east = xs + rough > W - 34 - 14 * np.sin(ys / 67 + 1) - 120 * np.exp(-((ys - 880) / 70) ** 2) - 60 * np.exp(-((ys - 1250) / 90) ** 2)
-    front = ys + rough > H - 40 - 14 * np.sin(xs / 71) - 40 * np.exp(-((xs - 800) / 150) ** 2) - 60 * np.exp(-((xs - 1860) / 110) ** 2)
-    to_space = (np.abs(xs - SPACE_ROAD - 6 * np.sin(ys / 30)) < 66) & (ys < 400)
-    to_air = (np.abs(xs - AIR_ROAD - 5 * np.sin(ys / 26)) < 74) & (ys > 1400)
-    to_plaza = (ys > PLAZA_ROAD - 142) & (ys < PLAZA_ROAD + 52) & (xs > GATE[0])
-    rim = (back | east | front) & land & ~to_space & ~to_air & ~to_plaza
-    mesas = np.logical_or.reduce([oval(t, x, y, a, b, n, 0.3, 0.16) for x, y, a, b, n in MESAS]) & rim
-    peaks = np.logical_or.reduce([oval(t, x, y, a, b, n, 0.3, 0.16) for x, y, a, b, n in PEAKS]) & mesas
-    pool = oval(t, *OASIS, 13, 0.3, 0.16) | oval(t, *SPRING, 15, 0.3, 0.14)
-    green = oval(t, OASIS[0] + 2, OASIS[1] + 10, OASIS[2] + 62, OASIS[3] + 58, 14, 0.4, 0.1) | oval(t, SPRING[0], SPRING[1] + 8, SPRING[2] + 54, SPRING[3] + 46, 16, 0.4, 0.1)
-    green &= ~rim & ~shift(rim, 0, STEP * 2)
-    piles = np.zeros((H, W))
-    for x, y, rx, ry, much in DUNES:
-        piles = np.maximum(piles, much * np.clip(1.35 - ((xs - x) / rx) ** 2 - ((ys - y) / ry) ** 2, 0, 1))
-    px = sand(t, piles).astype(float)
-    hot = smooth((420 - xs + noise(t, 60, 31) * 50) / 300)[:, :, None] * 0.2 * (ys < 1150)[:, :, None]
-    damp = smooth(1.5 - np.hypot((xs - 1640) / 330, (ys - 1220) / 260))[:, :, None] * 0.24
-    px[:, :, :3] = px[:, :, :3] * (1 - hot) + np.array((236, 136, 74)) * hot
-    px[:, :, :3] = px[:, :, :3] * (1 - damp) + np.array((206, 186, 120)) * damp
-    seaside(t, land, np.round(px).astype(np.uint8))
-    ring = ellipse(t, CX, CY + 26, 292, 226) & ~ellipse(t, CX, CY + 22, 226, 164)
-    roads = ring | t.drawing(*[("line", *r) for r in ROADS], *[("box", x - 84, base - 4, x + 84, base + 58) for x, base in TOMBS.values()])
-    ragged = noise(t, 17, 61) + noise(t, 5, 62) * 0.5
-    worn = roads & ~(rocks.edge_of(roads, 8) & (ragged > 0.12)) & ~(rocks.edge_of(roads, 3) & (ragged > -0.3)) & ~(ragged > 0.98)
+def lay(t, colour, mask):
     px = np.array(t.ground)
-    px[shift(worn, 0, 2) & ~worn] = (222, 168, 104, 255)
-    stone = slabs(t, 5)
-    px[worn] = stone[worn]
-    px[rocks.edge_of(worn)] = (196, 158, 112, 255)
-    t.ground = Image.fromarray(px)
-    meadow = meadow_of(t, xs, ys) & land & ~rim & ~worn
-    water(t, pool, green)
-    puddles(t)
-    grow_over(t, meadow & ~green)
-    faces = [raise_red(t, rim, STEP * 2)]
-    hole = rocks.rough_shape(t, [(x - 38, y) for x, y in GORGE] + [(x + 38, y + 24) for x, y in reversed(GORGE)], 0.34, 5, 47) & ~rim & ~faces[0] & land
-    chasm(t, hole)
-    faces.append(raise_red(t, mesas, STEP * 2))
-    faces.append(raise_red(t, peaks, STEP))
-    t.mesa, t.crown = oval(t, CX, CY - 4, 186, 116, 7, 0.24, 0.05), oval(t, CX, CY - 32, 120, 62, 8, 0.24, 0.05)
-    faces.append(raise_red(t, t.mesa, STEP))
-    faces.append(raise_red(t, t.crown, STEP))
-    moon_dust(t, land)
-    t.rim, t.hole, t.pool, t.green_ring, t.piles, t.roads, t.land = rim, hole, pool, green, piles, roads, land
-    t.face = np.logical_or.reduce(faces)
-    t.grass = green & ~pool & ~t.face
-    t.bare = land & ~(rim | t.face | hole | pool | green | roads | t.mesa | meadow)
-    t.phone = {"land": land, "rim": rim, "mesas": mesas | t.mesa, "hole": hole, "pool": pool, "green": green | meadow, "road": roads, "crown": t.crown | peaks}
-
-
-def seaside(t, land, dry):
-    """The sea along the west, and a strip of paler sand with a wet edge where it stops."""
-    t.where, t.shoals = {"land": land}, []
-    isl.sea(t)
-    px, far = np.array(t.ground), away(~land, 46)
-    px[land] = dry[land]
-    fade = np.clip(1.2 - far / 40, 0, 1)[:, :, None] * 0.5
-    pale = np.round(px * (1 - fade) + np.array((255, 236, 190, 255)) * fade).astype(np.uint8)
-    px[land] = pale[land]
-    px[land & (far < 9)] = (222, 186, 128, 255)
-    px[land & (far < 3)] = (190, 158, 112, 255)
-    foam = ~land & shift(land, -4, 0)
-    px[foam] = (236, 250, 252, 255)
+    px[mask] = colour
     t.ground = Image.fromarray(px)
 
 
-def meadow_of(t, xs, ys):
-    """The grass that creeps in from the airfield: a few tufts first, then all of it."""
-    near = 1 - np.hypot((xs - AIR_ROAD) / 330, (ys - H) / 190)
-    return near * 2.4 + noise(t, 34, 81) * 0.7 + noise(t, 9, 82) * 0.3 > 0.75
+def ground(t):
+    """The sea in four flat steps, the wet line of the shore, and the sand."""
+    land = coast()
+    t.fill("ocean", 0, 0, W, H)
+    for name, off, slip in (("reef", 3.6, 3), ("shallows", 2.2, 1), ("lagoon", 1.0, 0)):
+        t.fill(name, 0, 0, W, H, picture_of(coast(off, slip)))
+    t.ground.paste(t.pattern(recolour(SAND.convert("RGBA"), SAND_TONES), W, H), (0, 0), picture_of(land))
+    lay(t, (232, 248, 250, 255), ~land & shift(land, -2, 0))
+    lay(t, (214, 176, 112, 255), land & ~shift(land, 5, 0))
+    lay(t, (184, 142, 88, 255), land & ~shift(land, 2, 0))
+    return land
 
 
-def grow_over(t, mask):
-    t.fill("grass", 0, 0, W, H, picture_of(mask))
-    px = np.array(t.ground)
-    px[rocks.edge_of(mask)] = (150, 156, 74, 255)
-    px[shift(mask, 0, 2) & ~mask] = (206, 160, 98, 255)
-    t.ground = Image.fromarray(px)
+def dune_line(t, x0, x1, y, tall, thick):
+    """The crest of a low dune across open sand: light along the top, its steep side in the shade underneath."""
+    xs = np.arange(W)
+    u = np.clip((xs - x0) / (x1 - x0), 0, 1)
+    crest = y - tall * np.sin(u * math.pi) ** 1.3 + 5 * np.sin(u * 6.28)
+    deep = thick * np.sin(u * math.pi) ** 0.8 * (1 - 0.35 * u)
+    ys = np.arange(H)[:, None]
+    along = (xs > x0) & (xs < x1) & (deep >= 2)
+    lay(t, LEE, (ys >= crest) & (ys < crest + deep) & along)
+    lay(t, (238, 204, 136, 255), (ys >= crest + deep) & (ys < crest + deep * 1.35) & along)
+    lay(t, CREST, (ys >= crest - 2) & (ys < crest) & along)
 
 
-MOON = np.array((186, 190, 208))
+def dune(t, left, peak, right, foot):
+    """One high dune: its windward side in the light, its lee side in the shade, a sharp ridge between them."""
+    (x0, y0), (px, py), (x1, y1) = left, peak, right
+    xs, ys = np.arange(W), np.arange(H)[:, None]
+    up, down = np.clip((xs - x0) / (px - x0), 0, 1), np.clip((xs - px) / (x1 - px), 0, 1)
+    top = np.where(xs <= px, y0 + (py - y0) * np.sin(up * math.pi / 2) ** 1.5, py + (y1 - py) * (1 - np.cos(down * math.pi / 2)) ** 0.9)
+    body = (ys >= top) & (xs >= x0) & (xs <= x1)
+    fall = np.clip((np.arange(H) - py) / (foot - py), 0, 1)
+    ridge = (px + (x1 - px) * 0.16 * np.sin(fall * 6.28) + (x1 - px) * 0.34 * fall)[:, None]
+    light = np.array(t.pattern(recolour(SAND.convert("RGBA"), lambda c: tuple(v + 4 for v in SAND_TONES(c))), W, H))
+    ground = np.array(t.ground)
+    ground[body] = light[body]
+    ground[body & (xs > ridge)] = LEE
+    ground[body & (xs > ridge) & (xs < ridge + 7)] = (214, 170, 104, 255)
+    ground[body & (xs <= ridge) & (xs > ridge - 3)] = CREST
+    ground[(ys >= top) & (ys < top + 3) & (xs >= x0) & (xs <= x1)] = CREST
+    ground[(ys >= top - 1) & (ys < top) & (xs >= x0) & (xs <= x1)] = UNDER
+    t.ground = Image.fromarray(ground)
+    return body
 
 
-def moon_dust(t, land):
-    """Towards space the colour goes out of the sand and the cliffs."""
+# Each high dune of the south edge, from the back to the front: where it starts, its top, where it ends, how far down its ridge runs.
+DUNES = (((150, 1262), (300, 1168), (470, 1258), 1330), ((560, 1270), (760, 1176), (930, 1262), 1330), ((880, 1266), (1010, 1190), (1130, 1262), 1320),
+         ((380, 1290), (560, 1200), (740, 1290), 1340), ((180, 1330), (420, 1236), (600, 1330), 1350), ((690, 1330), (890, 1226), (1080, 1330), 1350))
+DUNE_LINES = ((250, 400, 1130, 14, 9), (330, 500, 1152, 12, 8), (800, 960, 1118, 14, 9), (890, 1060, 1142, 12, 8), (800, 900, 330, 10, 7), (1240, 1330, 730, 10, 7), (1230, 1312, 754, 8, 6),
+              (590, 650, 330, 8, 6), (1226, 1290, 1000, 8, 6))
+
+
+def cliffs(t, land):
+    block, inner = art("gen4").crop((48, 9328, 96, 9376)), art("gen4").crop((96, 9344, 128, 9376))
+    high = t.pattern(recolour(SAND.convert("RGBA"), HIGH_TONES), W, H)
+    shut = np.zeros((H, W), dtype=bool)
+    t.levels = []
+    for boxes, taller in zip(CLIFFS, FACES):
+        grid = cells(*boxes)
+        rim = tiled(block, inner, grid, False, taller)
+        top = grid.repeat(T, 0).repeat(T, 1)
+        body = np.asarray(rim)[:, :, 3] > 200
+        inside = top & ~body & ~outside(top, body)
+        whole = body | inside
+        shade = (shift(whole, 0, 5) | shift(whole, 4, 4)) & ~whole
+        px = np.array(t.ground)
+        px[shade] = np.round(px[shade] * 0.76 + np.array((96, 44, 60, 255)) * 0.24)
+        t.ground = Image.fromarray(px)
+        t.ground.paste(high, (0, 0), picture_of(whole))
+        t.ground.paste(rim, (0, 0), picture_of(body))
+        shut |= whole
+        t.levels.append(whole)
+    return shut
+
+
+def outside(top, body):
+    """What of a shape's own tiles lies beyond its drawn edge."""
+    out = ~top
+    while True:
+        more = out | (shift(out, 1, 0) | shift(out, -1, 0) | shift(out, 0, 1) | shift(out, 0, -1)) & ~body & top
+        if (more == out).all():
+            return out
+        out = more
+
+
+def roads(t):
+    """Straight roads of sandstone with a kerb of border stones."""
+    sheet = art("gen5tiles")
+    block, inner = (recolour(halved(sheet.crop(box)), STONE_TONES) for box in ((0, 4992, 96, 5088), (0, 5088, 64, 5152)))
+    grid = cells(*PAVED)
+    pic = tiled(block, inner, grid)
+    paved = grid.repeat(T, 0).repeat(T, 1)
+    lay(t, (204, 164, 104, 255), shift(paved, 0, 3) & ~paved)
+    t.ground.paste(pic, (0, 0), pic)
+    return paved
+
+
+def terrace(t):
+    """The low square terrace under the tower, with steps in front and a broken column on each corner."""
+    x0, y0, x1, y1 = TERRACE
+    t.ground.alpha_composite(Image.new("RGBA", (x1 - x0 + 6, y1 - y0 + WALL + 4), (96, 56, 48, 80)), (x0, y0 + 4))
+    sheet = art("gen5tiles")
+    block = recolour(halved(sheet.crop((0, 4992, 96, 5088))), PALE_TONES)
+    for y in range(y0, y1, T):
+        for x in range(x0, x1, T):
+            i, j = (0 if x == x0 else 2 if x + T == x1 else 1), (0 if y == y0 else 2 if y + T == y1 else 1)
+            t.ground.paste(block.crop((i * T, j * T, i * T + T, j * T + T)), (x, y))
+    t.ground.paste(masonry(x1 - x0, WALL, (206, 184, 146), 22, 9, 3), (x0, y1))
+    d = ImageDraw.Draw(t.ground)
+    d.rectangle((x0, y0, x1 - 1, y1 + WALL - 1), outline=(112, 84, 62, 255))
+    left = CX - STEPS // 2
+    for k in range(5):
+        y = y1 - 4 + k * 6
+        d.rectangle((left, y, left + STEPS - 1, y + 5), fill=(246, 236, 210, 255))
+        d.rectangle((left, y + 4, left + STEPS - 1, y + 5), fill=(190, 164, 126, 255))
+    for x in (left - 5, left + STEPS):
+        d.rectangle((x, y1 - 6, x + 4, y1 + WALL + 8), fill=(228, 210, 176, 255), outline=(112, 84, 62, 255))
+    for box in ((x0 - 2, y0 - 2, x1 - x0 + 4, 6), (x0 - 2, y0, 6, y1 - y0 + WALL), (x1 - 4, y0, 6, y1 - y0 + WALL), (x0, y1, left - x0, WALL), (left + STEPS, y1, x1 - left - STEPS, WALL)):
+        t.solid(*box)
+    for x, y, n in ((x0 + 20, y0 + 30, 2), (x1 - 20, y0 + 30, 1), (x0 + 20, y1 - 8, 1), (x1 - 20, y1 - 8, 2)):
+        put(t, OLD, n, 26, x, y, depth=12)
+    im = tower()
+    dark = lit_inside(im, 0.4, 0.75, 0.6, 0.95)
+    t.build(im, *TOWER, depth=36, inset=8, glow=dark)
+    t.take(x0, y0 - 40, x1, y1 + WALL + 12)
+    t.light(TOWER[0], TOWER[1] - 8, 1.2, 0.5)
+    t.read("Tower", "Forty-one steps up, and then no more tower. Somebody's put a cushion on the last one.", TOWER[0], TOWER[1] - 2, 44)
+
+
+def patches(t, seed, near, rough=0.34):
+    """Rough patches where `near` is high, with hard edges and nothing smaller than a footprint."""
+    grain = Image.fromarray(((near + noise(t, 26, seed) * rough > 0) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4))
+    return np.asarray(grain) > 127
+
+
+def meadow(t, land):
+    """The grass that comes in from the airfield."""
     ys, xs = np.indices((H, W))
-    grey = smooth(1.35 - np.hypot((xs - SPACE_ROAD) / 260, ys / 250) + noise(t, 30, 83) * 0.16) * land * 0.92
+    m = patches(t, 81, 1 - np.hypot((xs - 1290) / 210, (ys - H - 20) / 190)) & land
+    t.fill("grass", 0, 0, W, H, picture_of(m))
+    lay(t, (120, 160, 84, 255), rocks.edge_of(m, 1))
+    lay(t, (206, 164, 102, 255), shift(m, 0, 2) & ~m)
+    return m
+
+
+def moon_dust(t):
+    """Towards space the colour goes out of the sand, the cliffs and the road: first in patches, then altogether."""
+    ys, xs = np.indices((H, W))
     px = np.array(t.ground).astype(float)
     light = px[:, :, :3].mean(axis=2, keepdims=True) / 205
-    k = grey[:, :, None]
-    px[:, :, :3] = np.clip(px[:, :, :3] * (1 - k) + MOON * light * k, 0, 255)
-    steps = 24
-    px[:, :, :3] = np.where(k > 0.02, np.round(px[:, :, :3] / 255 * steps) * 255 / steps, px[:, :, :3])
-    t.ground = Image.fromarray(np.round(px).astype(np.uint8))
-
-
-def water(t, pool, green):
-    t.fill("jungle", 0, 0, W, H, picture_of(green))
-    px = np.array(t.ground)
-    px[rocks.edge_of(green)] = (150, 156, 74, 255)
-    px[shift(green, 0, 2) & ~green] = (206, 160, 98, 255)
-    shore = np.logical_or.reduce([shift(pool, dx, dy) for dx, dy in ((12, 0), (-12, 0), (0, 12), (0, -10), (9, 9), (-9, 9), (9, -8), (-9, -8))])
-    px[shore] = SANDS[4] + (255,)
-    px[rocks.edge_of(shore)] = (222, 178, 108, 255)
-    t.ground = Image.fromarray(px)
-    fill_pool(t, pool, ("lagoon", "shallows", "reef"), (0, 14, 34))
-
-
-def fill_pool(t, pool, waters, depths):
-    far = away(~pool, max(depths) + 2)
-    for name, deep in zip(waters, depths):
-        t.fill(name, 0, 0, W, H, picture_of(pool & (far > deep)))
-    px = np.array(t.ground)
-    px[pool & ~shift(pool, 0, 4)] = (212, 250, 244, 255)
-    px[rocks.edge_of(pool)] = (104, 146, 140, 255)
-    t.ground = Image.fromarray(px)
-
-
-PUDDLES = ((1580, 1226, 30, 11), (1690, 1330, 30, 11), (1760, 1236, 24, 9), (1600, 1370, 26, 10), (1772, 1390, 22, 9))
-def puddles(t):
-    wet = np.logical_or.reduce([oval(t, *p, 60 + i, 0.2, 0.14) for i, p in enumerate(PUDDLES)])
-    px = np.array(t.ground)
-    ring = np.logical_or.reduce([shift(wet, dx, dy) for dx, dy in ((5, 0), (-5, 0), (0, 4), (0, -3))])
-    px[ring, :3] = np.round(px[ring, :3] * 0.62 + np.array((150, 122, 92)) * 0.38)
-    t.ground = Image.fromarray(px)
-    fill_pool(t, wet, ("lagoon",), (0,))
-
-
-def chasm(t, hole):
-    """The gorge: red walls going down into the dark."""
-    px, face = np.array(t.ground), np.array(red_face()).astype(float)
-    ys, xs = np.indices(hole.shape)
-    deep = away(~hole, 30) + noise(t, 11, 92) * 5
-    rock = face[(ys + (noise(t, 40, 91) * 16).astype(int)) % STEP, xs % face.shape[1]]
-    below = np.zeros_like(hole)
-    for k in range(1, STEP * 2 + 1):
-        here = hole & shift(~hole, 0, k) & ~below
-        rock[here] = face[(k - 1) % STEP, xs[here] % face.shape[1]]
-        below |= here
-    light = np.where(below, 0.96 - deep.clip(0, 30) / 30 * 0.18, np.where(deep < 9, 0.8, np.where(deep < 19, 0.52, 0.0)))[:, :, None]
-    floor = np.where((noise(t, 26, 93) > 0.2)[:, :, None], (62, 18, 42), (50, 14, 38))
-    rock[:, :, :3] = np.where(light > 0, rock[:, :, :3] * light + np.array((70, 18, 46)) * (1 - light), floor)
-    px[hole] = np.round(rock[hole])
-    ledge = hole & ~below & (deep >= 9) & (deep < 11) | hole & ~below & (deep >= 19) & (deep < 21)
-    px[ledge] = (38, 10, 30, 255)
-    px[rocks.edge_of(hole)] = (66, 22, 38, 255)
-    lip = (shift(hole, 3, 0) | shift(hole, -3, 0) | shift(hole, 0, 3) | shift(hole, 0, -3)) & ~hole
-    px[lip] = (255, 224, 178, 255)
-    t.ground = Image.fromarray(px)
+    far = np.hypot((xs - SPACE_ROAD) / 1.15, ys)
+    for seed, reach, much in ((83, 236, 0.4), (84, 206, 0.35), (85, 150, 0.4)):
+        m = patches(t, seed, 1 - far / reach, 0.09)
+        px[m, :3] = px[m, :3] * (1 - much) + (np.array((190, 190, 212)) * light)[m] * much
+    t.ground = Image.fromarray(np.round(np.clip(px, 0, 255)).astype(np.uint8))
 
 
 # -- what stands about --------------------------------------------------------------------------------------
-NATURE, RUINS, CARAVAN, SKY, MINE, BEACH, OLD = "67_desert_nature", "217_ruins", "70_caravan", "71_sky_tower_inside", "252b", "49_beach", "19_desert"
+NATURE, RUINS, CARAVAN, MINE, BEACH, OLD = "67_desert_nature", "217_ruins", "70_caravan", "252b", "49_beach", "19_desert"
 # name -> (number on the nature sheet, width, depth)
-PLANTS = {"cactus": (1, 46, 14), "bloom": (2, 38, 16), "ears": (3, 38, 14), "three": (4, 38, 16), "pole": (5, 28, 14), "twig": (6, 30, 8), "coral": (7, 34, 8), "tuft": (8, 28, 8),
-          "ribs": (9, 46, 16), "skull": (10, 36, 14), "rock": (11, 58, 24), "rocks": (12, 44, 18), "pebbles": (13, 36, 14), "stone": (14, 34, 12), "bit": (15, 26, 10)}
+PLANTS = {"cactus": (1, 26, 9), "bloom": (2, 20, 9), "ears": (3, 20, 8), "three": (4, 22, 9), "rock": (11, 28, 13), "rocks": (12, 24, 11), "stone": (14, 18, 7)}
 
 
-def nature(t, *spots, keep=False):
-    """(name, x, y): plants and stones where there is room for them."""
+def shadow_of(wide, tall=8):
+    im = Image.new("RGBA", (wide + 2, tall))
+    ImageDraw.Draw(im).ellipse((0, 0, wide, tall - 1), fill=(110, 60, 48, 76))
+    return im
+
+
+def nature(t, *spots):
     for name, x, y in spots:
         n, wide, deep = PLANTS[name]
-        im = drawn(NATURE, n, wide)
-        if keep or t.free(x - wide / 2, y - deep, x + wide / 2, y + 2):
-            t.ground.alpha_composite(shadow_of(wide), (round(x - wide / 2) + 4, y - 7))
-            t.thing(im, x, y, depth=deep, solid=name not in ("tuft", "twig"))
-
-
-def shadow_of(wide, tall=10):
-    im = Image.new("RGBA", (wide + 4, tall))
-    ImageDraw.Draw(im).ellipse((0, 0, wide, tall - 1), fill=(120, 60, 44, 70))
-    return im
+        put(t, NATURE, n, wide, x, y, depth=deep)
 
 
 def put(t, sheet, n, wide, x, base, depth=None, glow=None, **more):
     im = drawn(sheet, n, wide)
-    t.ground.alpha_composite(shadow_of(wide, 12), (round(x - wide / 2) + 5, base - 8))
+    t.ground.alpha_composite(shadow_of(wide), (round(x - wide / 2) + 3, base - 6))
     t.thing(im, x, base, depth=depth, glow=glow, **more)
     return im
 
@@ -438,64 +394,45 @@ def lit_inside(im, x0, y0, x1, y1):
     return Image.fromarray(out)
 
 
-def tent(t, n, wide, x, base, sheet=CARAVAN):
-    im = drawn(sheet, n, wide)
-    put(t, sheet, n, wide, x, base, depth=round(im.height * 0.46), glow=lit_inside(im, 0.3, 0.6, 0.7, 0.99))
-    t.light(x, base - 16, 1.5, 0.5)
+def lamp(t, x, base):
+    """The League's lamps: cream stone with a yellow window."""
+    im = drawn("281_ex_decor", 8, 14)
+    t.build(im, x, base, depth=7, inset=2, glow=warm_window(im))
+    t.take(x - 9, base - 12, x + 9, base + 4)
+    t.light(x, base - 14, 1.7, 0.62)
+
+
+def warm_window(im):
+    px = np.asarray(im).astype(int)
+    glow = np.zeros(px.shape, dtype=np.uint8)
+    glow[(px[:, :, 3] > 200) & (px[:, :, 0] > 210) & (px[:, :, 0] > px[:, :, 2] + 60)] = (255, 236, 160, 255)
+    return Image.fromarray(glow)
 
 
 def brazier(t, x, base):
-    im = drawn("249b", 1, 32)
-    glow = warm(im)
-    t.thing(im, x, base, depth=14, glow=glow)
-    t.light(x, base - 24, 2.3, 0.7)
+    im = drawn("249b", 1, 20)
+    t.thing(im, x, base, depth=9, glow=warm(im))
 
 
-def big_things(t):
-    im = tower()
-    dark = lit_inside(im, 0.4, 0.75, 0.6, 0.95)
-    t.build(im, *TOWER, depth=62, inset=14, glow=dark)
-    t.take(TOWER[0] - 90, TOWER[1] - 246, TOWER[0] + 90, TOWER[1] + 4)
-    t.light(TOWER[0], TOWER[1] - 10, 1.5, 0.55)
-    t.read("Tower", "Forty-one steps up, and then no more tower. Somebody's put a cushion on the last one.", TOWER[0], TOWER[1] - 2, 60)
+def tomb_row(t):
+    """The three tombs side by side in the foot of the cliff, each with a fire on both sides of its door."""
     for name, (x, base) in TOMBS.items():
         im = tomb(name)
-        t.ground.alpha_composite(shadow_of(150, 16), (x - 70, base - 9))
-        t.build(im, x, base, depth=66, inset=4)
-        t.take(x - 76, base - im.height, x + 76, base + 60)
-        t.door(name, x, base - 6, "below", (40, 14))
+        t.ground.alpha_composite(shadow_of(100, 12), (x - 48, base - 7))
+        t.build(im, x, base, depth=44, inset=3)
+        t.take(x - 60, base - im.height, x + 60, base + 40)
+        t.door(name, x, base - 5, "below", (26, 12))
+        t.light(x, base - 6, 2.4, 0.7)
         for side in (-1, 1):
-            brazier(t, x + side * 92, base + 14)
-    for top in (t.mesa, t.crown):
-        foot = int(np.nonzero(top[:, CX])[0].max()) + STEP + 6
-        im = drawn("68_canyon_set", 13, 112)
-        x, y = CX - 56, foot - im.height
-        t.ground.alpha_composite(im, (x, y))
-        for sx in (x, x + 112 - 28):
-            t.solid(sx, y + 4, 28, im.height - 10)
-        t.open.append((x + 28, y - 6, x + 112 - 28, foot + 8))
-        t.take(x - 4, y - 10, x + 116, foot + 10)
-    put(t, OLD, 7, 104, *SUN, depth=54, glow=warm(drawn(OLD, 7, 104), 0.5))
-    put(t, OLD, 8, 104, *RAIN, depth=54, glow=warm(drawn(OLD, 8, 104), 0.5))
-    for x, y in (SUN, RAIN):
-        t.light(x, y - 22, 1.6, 0.6)
-    t.read("Sun_Machine", "HIGH PRESSURE. It's got one button. The button's been pressed.", SUN[0], SUN[1] - 2, 80)
-    t.read("Rain_Machine", "LOW PRESSURE. There's a bucket under it, and a queue of buckets.", RAIN[0], RAIN[1] - 2, 80)
+            brazier(t, x + side * 62, base + 2)
 
 
-def bridge(t):
-    x0, x1, y = BRIDGE[0], BRIDGE[1], BRIDGE[2]
-    im = drawn("37_bridges", 4, x1 - x0)
-    y0 = y - im.height // 2
-    t.ground.alpha_composite(im, (x0, y0))
-    lane = (x0 - 8, y0 + 16, x1 + 8, y0 + im.height - 34)
-    t.open.append(lane)
-    t.take(x0 - 10, y0 - 10, x1 + 10, y0 + im.height + 6)
-    for y in (lane[1] - 8, lane[3]):
-        t.solid(x0, y, x1 - x0, 8)
+def tent(t, n, wide, x, base):
+    im = drawn(CARAVAN, n, wide)
+    put(t, CARAVAN, n, wide, x, base, depth=round(im.height * 0.46), glow=lit_inside(im, 0.3, 0.6, 0.7, 0.99))
 
 
-def urn(big=36):
+def urn(big=24):
     """The digging club's tea urn: brass, two handles, one tap."""
     k = 8
     im = Image.new("RGBA", (36 * k, 48 * k))
@@ -525,92 +462,88 @@ def urn(big=36):
 
 
 def camp(t):
-    """The digging club: tents, the fire, the table, and the urn on its stone where everybody can see it."""
-    t.ground.alpha_composite(drawn(CARAVAN, 3, 92), (462, 470))
-    tent(t, 1, 122, 504, 470)
-    tent(t, 2, 88, 650, 418)
-    tent(t, 2, 88, 750, 470)
-    put(t, CARAVAN, 9, 66, 432, 606, depth=40)
-    put(t, CARAVAN, 7, 62, 650, 560, depth=26)
-    t.light(650, 546, 2.6, 0.8)
-    put(t, CARAVAN, 10, 92, 520, 626, depth=36)
-    plinth = drawn(RUINS, 9, 78)
+    """The digging club: five tents in a row, and in front of them the urn on its stone where everybody can see it, with the kettle on
+    one side and the table on the other."""
+    for x, n, wide in ((224, 2, 50), (292, 2, 50), (368, 1, 76), (444, 2, 50), (512, 2, 50)):
+        tent(t, n, wide, x, 352)
+    for x in (258, 368, 478):
+        t.light(x, 342, 1.6, 0.5)
     x, base = URN
-    t.ground.alpha_composite(shadow_of(84, 12), (x - 32, base - 8))
-    t.thing(plinth, x, base, depth=44)
-    t.over.alpha_composite(urn(), (x - 18, base - 84))
-    t.read("Tea_Urn", "The tea urn. It has its own stone, its own rug and its own lamp. The tombs share a torch.", x, base - 2, 80)
-    for side in (-52, 52):
-        lantern(t, x + side, base + 4)
-    bunting(t, (x - 50, base - 68), (x + 50, base - 68))
-    put(t, MINE, 10, 40, 578, 466, depth=16)
-    put(t, CARAVAN, 6, 46, 812, 520, depth=18)
-    put(t, MINE, 3, 44, 422, 488, depth=18)
-
-
-def bunting(t, *ends):
-    from map_ex_hub import bunting as flags
-    flags(t, ends)
-
-
-PITS = ((462, 806, 16, 100), (468, 1010, 16, 90), (586, 1080, 17, 66), (640, 988, 18, 50), (468, 1130, 17, 60))
-def dig(t):
-    """Holes, string round the important ones, and everything that came out of them on one table."""
-    for x, y, n, wide in PITS:
-        im = drawn(NATURE, n, wide)
-        t.ground.alpha_composite(im, (x - im.width // 2, y - im.height))
-        t.solid(x - wide / 2 + 7, y - im.height + 6, wide - 14, im.height - 16)
-        t.take(x - wide / 2, y - im.height, x + wide / 2, y + 2)
-    put(t, MINE, 8, 62, 566, 796, depth=22)
-    put(t, MINE, 2, 50, 420, 700, depth=16)
-    put(t, MINE, 7, 48, 548, 1000, depth=20)
-    put(t, MINE, 11, 74, 660, 1096, depth=16)
-    put(t, MINE, 4, 40, 402, 1060, depth=14)
-    t.read("Finds", "Everything they've dug up, with labels. \"SPOON.\" \"SPOON?\" \"NOT A SPOON.\"", 566, 794, 66)
-    t.read("Hole", "It's a hole. There's a smaller hole in it. That one's got a flag.", 462, 804, 80)
-
-
-def ruins(t):
-    for n, wide, x, base, depth in ((7, 118, 1226, 400, 26), (1, 92, 1130, 350, 30), (2, 92, 1340, 336, 24), (6, 86, 1150, 580, 30), (5, 48, 1190, 700, 22), (10, 40, 1470, 306, 20)):
-        put(t, RUINS, n, wide, x, base, depth=depth)
-    for sheet, n, wide, x, base in ((OLD, 1, 52, 1176, 470), (OLD, 2, 48, 1290, 474), (SKY, 6, 72, 1340, 660), (OLD, 1, 50, 1420, 380), (SKY, 2, 46, 1500, 450)):
-        put(t, sheet, n, wide, x, base, depth=20)
-    t.ground.alpha_composite(drawn(RUINS, 3, 70), (1191, 436))
-    t.read("Old_Arch", "Two arches, three thousand years old. Somebody's hung their washing between them, so they still work.", 1226, 398, 90)
-
-
-def court(t):
-    """Where the tomb builders used to play cards, by the look of the floor."""
-    x, base = COURT
-    floor = drawn(OLD, 4, 118)
-    t.ground.alpha_composite(shadow_of(122, 14), (x - 56, base - 10))
-    t.thing(floor, x, base, depth=100)
-    t.read("Court", "A stone table with a ring in the middle. The scores are scratched down the side. It's three thousand years, nil.", x, base - 2, 90)
-
-
-def tables(t):
-    """Two low tables with cushions, one on each side of the road south."""
+    t.ground.alpha_composite(shadow_of(54, 10), (x - 25, base - 7))
+    t.thing(drawn(RUINS, 9, 50), x, base, depth=28)
+    t.over.alpha_composite(urn(), (x - 12, base - 54))
+    t.read("Tea_Urn", "The tea urn. It has its own stone, its own square and its own lamps. The tombs share a torch.", x, base - 2, 54)
     for side in (-1, 1):
-        x = CX + side * 176
-        t.ground.alpha_composite(drawn(CARAVAN, 3, 112), (x - 56, 1138))
-        put(t, CARAVAN, 10, 92, x, 1200, depth=36)
+        lamp(t, x + side * 40, base)
+    put(t, CARAVAN, 7, 36, 250, 440, depth=16)
+    t.light(250, 430, 2.2, 0.7)
+    put(t, CARAVAN, 10, 56, 478, 440, depth=24)
 
 
-def crater(t):
-    """What came over from space, and stayed."""
-    x, base = 1764, 410
-    put(t, "21_space", 3, 112, x, base, depth=74, glow=green_glow(drawn("21_space", 3, 112)))
-    t.light(x, base - 44, 1.5, 0.5)
-    t.read("Crater", "It's a rock from space. Edgar's put a price on it. It's come a long way to be 4 pounds.", x, base - 2, 90)
+def dig(t):
+    """Nine squares in three rows, each with a string round it, and at the end of the rows the table with everything that came out."""
+    d = ImageDraw.Draw(t.ground)
+    wide, tall = PIT
+    for k, (x, y) in enumerate(PITS):
+        d.rectangle((x - 3, y - 3, x + wide + 2, y + tall + 2), fill=(252, 232, 176, 255), outline=(206, 164, 100, 255))
+        floor = (186, 136, 84, 255) if k % 2 else (178, 128, 78, 255)
+        d.rectangle((x, y, x + wide - 1, y + tall - 1), fill=floor, outline=(120, 78, 50, 255))
+        for i, c in enumerate(((112, 70, 46, 255), (134, 88, 56, 255), (152, 104, 64, 255))):
+            d.rectangle((x + 1, y + 1 + i * 3, x + wide - 2, y + 3 + i * 3), fill=c)
+        d.rectangle((x + 1, y + 1, x + 3, y + tall - 2), fill=(146, 98, 62, 255))
+        for i in range(9):
+            u, v = x + 8 + t.rng.randrange(wide - 16), y + 14 + t.rng.randrange(tall - 22)
+            d.rectangle((u, v, u + 2, v), fill=(206, 160, 104, 255) if i % 2 else (154, 108, 66, 255))
+        t.solid(x, y + 2, wide, tall - 6)
+        t.take(x - 8, y - 8, x + wide + 8, y + tall + 8)
+    for k, n, wide_, dx, dy in ((1, 9, 34, 36, 38), (3, 1, 34, 38, 40), (8, 10, 24, 36, 40)):
+        x, y = PITS[k]
+        sheet = RUINS if n == 1 else NATURE
+        im = drawn(sheet, n, wide_)
+        t.ground.alpha_composite(im, (x + dx - wide_ // 2, y + dy - im.height))
+    for x, y in PITS:
+        rope(t, x - 7, y - 7, x + wide + 6, y + tall + 7)
+    put(t, MINE, 8, 44, *FINDS, depth=16)
+    put(t, MINE, 11, 48, *HELMETS, depth=10)
+    t.read("Finds", "Everything they've dug up, with labels. \"SPOON.\" \"SPOON?\" \"NOT A SPOON.\"", FINDS[0], FINDS[1] - 2, 46)
+    t.read("Hole", "It's a hole. There's a smaller hole in it. That one's got a flag.", PITS[4][0] + wide / 2, PITS[4][1] + tall + 6, 60)
 
 
-def green_glow(im):
-    """The stone in the crater, and the light round it."""
-    px = np.asarray(im).astype(int)
-    out = np.zeros(px.shape, dtype=np.uint8)
-    stone = (px[:, :, 3] > 200) & (px[:, :, 1] > px[:, :, 0] + 12) & (px[:, :, 1] > px[:, :, 2] + 12)
-    out[stone] = (150, 250, 150, 255)
-    return Image.fromarray(out)
+def rope(t, x0, y0, x1, y1):
+    d = ImageDraw.Draw(t.ground)
+    for y in (y0, y1):
+        d.line((x0, y - 5, x1, y - 5), fill=(250, 246, 230, 255))
+        d.line((x0, y - 4, x1, y - 4), fill=(150, 100, 66, 255))
+    for x in (x0, x1):
+        d.line((x, y0 - 5, x, y1 - 5), fill=(250, 246, 230, 255))
+        d.line((x + 1, y0 - 5, x + 1, y1 - 5), fill=(150, 100, 66, 255))
+    for x in (x0, (x0 + x1) // 2, x1):
+        for y in (y0, y1):
+            d.rectangle((x - 1, y - 8, x + 2, y + 1), fill=(176, 116, 66, 255), outline=(84, 50, 40, 255))
+            d.point((x, y - 7), fill=(232, 184, 120, 255))
+
+
+def machines(t):
+    """The weather in a row: sun, wind and rain. The rain has made five puddles, for hopping."""
+    for n, (x, base) in ((7, SUN), (8, RAIN)):
+        im = drawn(OLD, n, 62)
+        put(t, OLD, n, 62, x, base, depth=32, glow=warm(im, 0.5))
+        t.light(x, base - 14, 1.3, 0.55)
+    x, base = FAN
+    t.ground.alpha_composite(shadow_of(66, 10), (x - 30, base - 7))
+    t.thing(fan(), x, base, depth=20)
+    t.read("Sun_Machine", "HIGH PRESSURE. It's got one button. The button's been pressed.", SUN[0], SUN[1] - 2, 50)
+    t.read("Rain_Machine", "LOW PRESSURE. There's a bucket under it, and a queue of buckets.", RAIN[0], RAIN[1] - 2, 50)
+    t.read("Wind_Machine", "The wind. It's got three speeds: ON, MORE, and SORRY.", x, base - 2, 56)
+    d = ImageDraw.Draw(t.ground)
+    for u, v in PUDDLES:
+        d.ellipse((u - 13, v - 6, u + 13, v + 7), fill=(206, 164, 104, 255))
+        d.ellipse((u - 11, v - 5, u + 11, v + 5), fill=(112, 196, 222, 255), outline=(70, 128, 160, 255))
+        d.line((u - 5, v - 2, u + 1, v - 2), fill=(226, 248, 252, 255))
+        t.take(u - 14, v - 8, u + 14, v + 8)
+
+
+PUDDLES = ((1040, 436), (1066, 426), (1066, 446), (1092, 436), (1118, 436))
 
 
 def duck():
@@ -627,64 +560,71 @@ def duck():
     return im
 
 
-def oasis(t):
-    x, y = OASIS[:2]
-    for n, wide, dx, dy in ((20, 72, -206, -20), (21, 74, -186, 72), (20, 74, 200, -46), (21, 72, 214, 60), (20, 70, -84, -108), (21, 74, 70, -112), (20, 74, 50, 148), (21, 70, -96, 142), (20, 68, 158, 124)):
-        palm(t, n, wide, x + dx, y + dy)
-    t.ground.alpha_composite(duck(), (x - 40, y + 20))
-    u, v = SPRING[:2]
-    for n, wide, dx, dy in ((21, 66, -92, 10), (20, 70, 84, -14), (20, 62, 56, 66), (21, 64, -40, -44)):
-        palm(t, n, wide, u + dx, v + dy)
-    put(t, "15_lookout", 4, 44, u - 34, v + 74, depth=10)
-    t.read("Spring", "A smaller oasis, for people who find the big one a bit much.", u - 34, v + 72, 60)
-    put(t, BEACH, 3, 46, x - 150, y + 140, depth=10, inset=18)
-    put(t, BEACH, 5, 26, x - 118, y + 154, depth=26)
-    t.read("Oasis", "It's real. You can tell, because there's a duck on it that wants paying.", x, y + 96, 120)
+def oasis(t, land):
+    """A pool with a clean edge in a ring of grass, and palms all round it."""
+    x, y, rx, ry = OASIS
+    pool, green = pond(x, y, rx, ry), pond(x, y + 6, rx + 44, ry + 42)
+    t.fill("jungle", 0, 0, W, H, picture_of(green))
+    lay(t, (112, 146, 72, 255), rocks.edge_of(green, 1))
+    lay(t, (206, 164, 102, 255), shift(green, 0, 3) & ~green)
+    shore = pond(x, y + 1, rx + 9, ry + 9)
+    lay(t, (252, 232, 176, 255), shore)
+    lay(t, (206, 164, 102, 255), rocks.edge_of(shore, 1))
+    t.fill("shallows", 0, 0, W, H, picture_of(pool))
+    t.fill("reef", 0, 0, W, H, picture_of(pond(x, y + 5, rx - 26, ry - 22)))
+    lay(t, (62, 140, 164, 255), pool & ~shift(pool, 0, 4))
+    lay(t, (196, 240, 240, 255), pool & shift(pool, 0, 4) & ~shift(pool, 0, 6))
+    lay(t, (84, 116, 112, 255), rocks.edge_of(pool, 1))
+    t.take(x - rx - 12, y - ry - 12, x + rx + 12, y + ry + 12)
+    for dx, dy, name in ((-140, -34, "palm_tall"), (-96, -78, "palm_mid"), (-32, -86, "palm_tall"), (34, -86, "palm_mid"), (98, -78, "palm_tall"), (142, -34, "palm_mid"),
+                         (-146, 40, "palm_mid"), (148, 40, "palm_tall"), (-112, 88, "palm_low"), (114, 88, "palm_low")):
+        t.tree(name, x + dx, y + dy)
+        t.take(x + dx - 14, y + dy - 14, x + dx + 14, y + dy + 4)
+    t.ground.alpha_composite(duck(), (x - 24, y - 2))
+    t.read("Oasis", "It's real. You can tell, because there's a duck on it that wants paying.", x, y + ry + 4, 100)
+    return pool, green
 
 
-def palm(t, n, wide, x, base):
-    if t.free(x - 14, base - 12, x + 14, base + 4) and not t.rim[base, x] and not t.face[base, x]:
-        t.ground.alpha_composite(shadow_of(44, 12), (x - 18, base - 8))
-        t.thing(drawn(NATURE, n, wide), x, base, depth=12, inset=26)
-
-
-def shade(t):
-    """The seaside, and shade for rent: two pieces of it, with a rug each."""
-    for x in (140, 238):
-        t.ground.alpha_composite(drawn(CARAVAN, 3, 70), (x - 35, 722))
-        t.ground.alpha_composite(Image.new("RGBA", (76, 40), (104, 48, 60, 70)), (x - 38, 724))
-        t.build(drawn(CARAVAN, 5, 88), x, 720, depth=10, inset=4)
-        t.take(x - 46, 650, x + 46, 772)
-    t.read("Shade", "SHADE. Ten minutes for a coin. It moves, so you'll have to keep up with it.", 188, 718, 90)
-    for i, (x, base) in enumerate(((122, 930), (206, 960), (146, 1050))):
-        put(t, BEACH, 1 + i, 48, x, base, depth=10, inset=18)
-        towel = drawn(BEACH, 6 + (i + 1) % 3, 24)
-        t.ground.alpha_composite(towel, (x + 18, base - 12))
-        t.take(x - 26, base - 60, x + 46, base + 30)
-    put(t, BEACH, 5, 26, 262, 1000, depth=26)
+def pond(x, y, rx, ry):
+    """A round shape made of steps, the way it's drawn on tiles."""
+    im = Image.new("L", (W, H))
+    d = ImageDraw.Draw(im)
+    for v in range(-ry, ry, 8):
+        k = (abs(v + 4) / ry) ** 2.6
+        wide = round(rx * (1 - k) ** (1 / 2.6) / 8) * 8 if k < 1 else 0
+        if wide:
+            d.rectangle((x - wide, y + v, x + wide - 1, y + v + 7), fill=255)
+    return np.asarray(im.filter(ImageFilter.GaussianBlur(3.2))) > 127
 
 
 def bazaar(t):
-    tent(t, 6, 122, 830, 1540, OLD)
-    put(t, "98_market", 7, 86, 960, 1524, depth=30)
-    t.read("Rock_Stall", "Rocks, a crystal, and a different rock. \"ALL FOUND BY ME, ON THIS TABLE.\"", 960, 1522, 80)
-    put(t, CARAVAN, 6, 50, 756, 1560, depth=18)
-    t.ground.alpha_composite(drawn(CARAVAN, 4, 40), (882, 1552))
-    put(t, "198_market_boxes", 9, 32, 1024, 1524, depth=14)
-    put(t, CARAVAN, 9, 66, 716, 1500, depth=40)
+    """Four stalls on the north side of the street, two on each side of the road from the tower."""
+    for x, n, _ in STALLS:
+        put(t, "98_market", n, 48, x, STREET_FEET, depth=18)
+    t.read("Rock_Stall", "Rocks, a crystal, and a different rock. \"ALL FOUND BY ME, ON THIS TABLE.\"", STALLS[1][0], STREET_FEET - 2, 46)
+    for x in (504, 904):
+        t.ground.alpha_composite(drawn(CARAVAN, 3, 50), (x - 25, STREET_FEET - 32))
+        t.take(x - 26, STREET_FEET - 34, x + 26, STREET_FEET + 2)
 
 
-def stranded(t):
-    """A rowing boat, not quite far enough down the beach."""
-    put(t, "36_lake_things", 5, 82, 330, 1400, depth=24)
-    t.read("Boat", "A rowing boat. The oars are in. There's a tide table on the seat, with a lot of crossing out.", 330, 1398, 84)
-    put(t, BEACH, 9, 46, 236, 1330, depth=20)
-    put(t, NATURE, 9, 66, 470, 1500, depth=20)
-    put(t, OLD, 1, 52, 400, 1290, depth=20)
+def beach(t):
+    """Shade for rent, three parasols in a row, a sandcastle and a boat."""
+    x, base = SHADES
+    t.ground.alpha_composite(drawn(CARAVAN, 3, 44), (x - 22, base - 10))
+    t.ground.alpha_composite(Image.new("RGBA", (48, 26), (104, 48, 60, 70)), (x - 24, base - 10))
+    t.build(drawn(CARAVAN, 5, 56), x, base - 6, depth=8, inset=3)
+    t.take(x - 30, base - 60, x + 30, base + 24)
+    t.read("Shade", "SHADE. Ten minutes for a coin. It moves, so you'll have to keep up with it.", x, base - 8, 54)
+    for i, (x, base) in enumerate(PARASOLS):
+        put(t, BEACH, (1, 3, 1)[i], 34, x, base, depth=8, inset=12)
+        put(t, BEACH, 5, 17, x + 28, base + 4, depth=22)
+    put(t, BEACH, 9, 34, *CASTLE, depth=16)
+    put(t, "36_lake_things", 5, 56, *BOAT, depth=18)
+    t.read("Boat", "A rowing boat. The oars are in. There's a tide table on the seat, with a lot of crossing out.", BOAT[0], BOAT[1] - 2, 60)
 
 
 def fan(turn=0.0):
-    """The wind machine: a cage as tall as three people, on a trestle."""
+    """The wind machine: a cage a good deal taller than a person, on a trestle."""
     k = 6
     im = Image.new("RGBA", (112 * k, 128 * k))
     d = ImageDraw.Draw(im)
@@ -706,123 +646,98 @@ def fan(turn=0.0):
         a = i * math.pi / 6
         d.line(((56 + 8 * math.cos(a)) * k, (52 + 8 * math.sin(a)) * k, (56 + 42 * math.cos(a)) * k, (52 + 42 * math.sin(a)) * k), fill=steel, width=k)
     d.ellipse((47 * k, 43 * k, 65 * k, 61 * k), fill=(250, 200, 70, 255), outline=INK, width=2 * k)
-    px = np.array(im.resize((112, 128), Image.LANCZOS))
+    px = np.array(im.resize(FAN_SIZE, Image.LANCZOS))
     solid = px[:, :, 3] > 120
     out = Image.fromarray(px).convert("RGB").quantize(20, dither=Image.NONE).convert("RGBA")
     out.putalpha(picture_of(solid))
     return out
 
 
-FAN = (1270, 1580)
-def wind(t):
-    x, base = FAN
-    t.ground.alpha_composite(shadow_of(112, 16), (x - 50, base - 10))
-    t.thing(fan(), x, base, depth=34)
-    t.read("Wind_Machine", "The wind. It's got three speeds: ON, MORE, and SORRY.", x, base - 2, 90)
-
-
-def gate(t):
-    """The way in from the plaza: round the corner and through the big arch."""
-    x, base = GATE
-    im = drawn("18_gates", 1, 150)
-    low = round(im.height * 0.62)
-    x0, y0 = x - 75, base - im.height
-    glow = night_glow("18_gates", "105_night_gates", 1, im.size)
-    for to, night, a, b in ((t.ground, t.glow_ground, low, im.height), (t.over, t.glow_over, 0, low)):
-        to.alpha_composite(im.crop((0, a, 150, b)), (x0, y0 + a))
-        night.alpha_composite(glow.crop((0, a, 150, b)), (x0, y0 + a))
+def ways_out(t):
+    """Two great columns where the road from the plaza comes in, an old arch over the road to space, and the doors."""
+    for y in (PLAZA_ROAD - 38, PLAZA_ROAD + 62):
+        put(t, OLD, 2, 34, 1304, y, depth=18)
+        lamp(t, 1338, y)
+    im = drawn(RUINS, 2, 122)
+    x, base = SPACE_ROAD, 196
+    low = round(im.height * 0.6)
+    x0, y0 = x - im.width // 2, base - im.height
+    t.ground.alpha_composite(im.crop((0, low, im.width, im.height)), (x0, y0 + low))
+    t.over.alpha_composite(im.crop((0, 0, im.width, low)), (x0, y0))
     for side in (-1, 1):
-        t.solid(x + side * 57 - 19, base - 44, 38, 40)
-        lantern(t, x + side * 92, base + 8)
-    t.take(x - 84, y0, x + 84, base + 20)
-    put(t, OLD, 3, 104, x - 132, base - 2, depth=24)
-    t.door("EX_Hub", W - 10, PLAZA_ROAD, "left", (16, 84))
-    t.door("EX_Space", SPACE_ROAD, 10, "below", (108, 16))
-    t.door("EX_Airfield", AIR_ROAD, H - 10, "above", (120, 16))
-    put(t, "131_frames_dish", 2, 66, SPACE_ROAD - 96, 306, depth=24)
-    t.read("Dish", "A dish, pointed at the sky. It's picking up the shipping forecast.", SPACE_ROAD - 96, 304, 60)
+        t.solid(x + side * 45 - 15, base - 26, 30, 24)
+    t.take(x0, y0, x0 + im.width, base + 4)
+    t.read("Old_Arch", "An arch, three thousand years old. There used to be a wall on each side of it. It's much happier now.", x - 45, base - 2, 34)
+    t.door("EX_Hub", W - 10, PLAZA_ROAD, "left", (16, 60))
+    t.door("EX_Space", SPACE_ROAD, 10, "below", (60, 16))
+    t.door("EX_Airfield", AIR_ROAD, H - 10, "above", (60, 16))
 
 
-def lamps(t):
-    for a in np.linspace(0.32, 6.6, 10):
-        u, v = CX + 308 * math.cos(a), CY + 32 + 242 * math.sin(a)
-        if t.free(u - 9, v - 10, u + 9, v + 3) and not t.roads[round(v), round(u)]:
-            lantern(t, round(u), round(v))
-    for x, y in ((CX - 44, 560), (CX + 44, 560), (CX - 46, 1190), (CX + 46, 1190), (720, 1330), (1290, 1330), (840, 1420), (1130, 1420), (1330, 1420), (1560, 1500), (1690, 180), (1500, 360), (1370, 520),
-                 (440, 850), (680, 846), (1480, 830), (1640, 850), (1800, 1060), (1600, 1180), (1800, 1330), (160, 600), (262, 830), (100, 830), (180, 1010), (420, 1340), (270, 1420), (560, 1420), (700, 1420), (1120, 1540), (1400, 1540),
-                 (620, 700), (400, 560), (1180, 640), (1830, 700), (1390, 760), (1840, 1500), (620, 1150), (1520, 960), (300, 700)):
-        if t.free(x - 9, y - 10, x + 9, y + 3):
-            lantern(t, x, y)
+LAMPS = tuple((x, 268) for x in (640, 768, 1096)) + tuple((x, y) for y in (416, 654) for x in (524, 884)) + tuple((x, 504) for x in (960, 1104)) \
+    + tuple((x, y) for y in (740, 860) for x in (662, 746)) + tuple((x, 1084) for x in (320, 464, 608, 800, 944, 1088)) \
+    + tuple((1226, y) for y in (300, 440, 660, 800, 940, 1100, 1220)) + ((286, 604), (450, 604), (236, 1000))
 
 
 def growing(t):
-    """Cacti, bones and stones in families along the edges, never one alone in the middle of nothing."""
-    nature(t, ("cactus", 130, 340), ("ears", 168, 366), ("pebbles", 110, 372), ("skull", 270, 420), ("bloom", 296, 444), ("rocks", 280, 640),
-           ("rocks", 850, 330), ("cactus", 880, 370), ("tuft", 834, 350), ("bloom", 1076, 330), ("cactus", 1262, 1130), ("tuft", 1292, 1138), ("rock", 1530, 1060),
-           ("cactus", 480, 1200), ("rock", 440, 1230), ("bloom", 712, 1230), ("coral", 744, 1244), ("three", 1290, 1220), ("bit", 1322, 1232), ("cactus", 1540, 1210), ("pole", 1820, 1250), ("rocks", 1800, 1290),
-           ("cactus", 600, 1560), ("stone", 570, 1580), ("skull", 640, 1590), ("rocks", 1400, 1600), ("three", 1440, 1620), ("ears", 1130, 1610), ("rock", 1500, 1590), ("cactus", 380, 1560), ("coral", 350, 1500), ("rocks", 1810, 1060), ("ears", 1800, 860), ("rock", 1570, 160))
-    for x, y in ((430, 80), (800, 70), (1200, 70), (1500, 80), (1780, 90), (320, 60), (700, 120)):
-        if t.rim[y, x] and not t.face[y - 20:y + 4, x - 24:x + 24].any():
-            nature(t, (t.rng.choice(("rock", "cactus", "rocks", "ears")), x, y), (t.rng.choice(("tuft", "bit", "pebbles")), x + 42, y + 12))
-    for n, wide, x, y in ((20, 66, 1500, 1640), (21, 68, 1740, 1640), (20, 62, 1530, 1560), (21, 64, 1450, 1690), (20, 64, 1790, 1690)):
-        palm(t, n, wide, x, y)
+    """Small families of cactus and rock along the edges, palms where the grass begins."""
+    nature(t, ("cactus", 252, 1118), ("bloom", 230, 1126), ("ears", 276, 1128), ("rock", 1080, 240), ("stone", 1056, 246), ("cactus", 1282, 330), ("three", 1262, 340), ("rock", 1300, 344),
+           ("cactus", 1300, 850), ("bloom", 1278, 858), ("rocks", 1306, 872), ("rock", 622, 1130), ("cactus", 646, 1122), ("stone", 600, 1136), ("cactus", 156, 330), ("rocks", 178, 338))
+    for x, y in ((1262, 1168), (1300, 1150), (1342, 1160), (1384, 1146), (1280, 1206), (1322, 1200), (1364, 1204), (1400, 1194), (1258, 1246), (1300, 1244), (1344, 1246), (1386, 1240), (1276, 1284), (1320, 1286), (1366, 1284), (1402, 1282),
+                 (1130, 1258), (1112, 1290)):
+        t.tree(("palm_tall", "palm_mid")[(x // 7 + y) % 2], x, y)
 
 
-def walls(t):
-    shut = t.rim | t.face | t.hole | t.pool | ~t.land
-    for m, deep in ((t.mesa, 6), (t.crown, 6)):
-        shut |= m & ~(shift(m, deep, 0) & shift(m, -deep, 0) & shift(m, 0, deep) & shift(m, 0, -4))
-    for x0, y0, x1, y1 in t.open:
-        shut[round(y0):round(y1), round(x0):round(x1)] = False
-    t.block(picture_of(shut), 8)
-    t.solid(0, H - 2, W, 14)
-    t.solid(0, -12, W, 14)
-    t.solid(W - 2, 0, 14, H)
+# -- who stands where -----------------------------------------------------------------------------------------
+DEBUG = (1376, 620)
+SPOTS = {1: (206, 616), 2: (216, 716), 3: (120, 640), 4: (1126, 408), 5: (1074, 470), 6: (1132, 470), 7: (336, 772), 8: (196, 900), 9: (604, 240), 10: (1130, 232),
+         11: (976, 470), 12: (420, 1130), 13: (790, 770), 14: (1000, 240), 15: (206, 816), 16: (1040, 478), 17: (216, 768), 18: (120, 760), 19: (290, 1144), 20: (636, 524),
+         21: (420, 1032), 22: (556, 600), 23: (584, 930), 24: (650, 654), 25: (852, 560), 26: (504, 1022), 27: (872, 240), 28: (456, 772), 29: (456, 858), 30: (764, 590),
+         31: (914, 928), 32: (1040, 928), 33: (1244, 232), 34: (218, 500), 35: (1184, 700), 36: (944, 440), 37: (850, 1044), 38: (1138, 880)}
+MARKS = {"Dig_Leader": (336, 526), "Urn": (326, 508), "Camp": (368, 548), "Dig": (580, 766), "Tea": (424, 500), "Treasurer": (278, 478),
+         "Wind": (1000, 408), "Wind_2": (1024, 500), "Weather": (CX, 716), "Shade": (212, 460), "Sun": (916, 404), "Rain": (1140, 372), "Stall": (596, 1016), "Boat": (206, 1040),
+         "Duck": (882, 928), "Night": (746, 940), "Stars": (756, 654), "Rock_Front": (CX, 246), "Steel_Front": (504, 246), "Tin_Home": (306, 462), "Tin_Dig": (584, 850), "Tin_Rock": (CX + 24, 214)}
 
 
-DEBUG = (1836, 1152)
-COURT = (1400, 1076)
-SPOTS = ((216, 1020), (256, 640), (186, 1062), (1640, 1352), (1546, 1264), (1774, 1190), (500, 716), (284, 1330), (1084, 1150), (1226, 520),
-         (1370, 474), (470, 1566), (1500, 842), (880, 528), (112, 850), (1560, 1404), (868, 636), (280, 500), (120, 460), (790, 742),
-         (1210, 742), (884, 1096), (1120, 1096), (946, 914), (1262, 980), (1322, 1066), (1478, 1066), (424, 926), (560, 924), (1066, 624),
-         (1556, 806), (1690, 812), (1676, 366), (1590, 400), (640, 1446), (1180, 1452), (1380, 1520), (1690, 1590))
-MARKS = {"Dig_Leader": (640, 640), "Urn": (700, 652), "Camp": (620, 710), "Dig": (520, 836), "Tea": (794, 654), "Treasurer": (592, 590),
-         "Wind": (1210, 1616), "Wind_2": (1170, 1606), "Weather": (CX, 1240), "Shade": (190, 760), "Sun": (136, 592), "Rain": (1762, 1318), "Stall": (1006, 1552), "Boat": (396, 1410),
-         "Duck": (1430, 748), "Night": (940, 1200), "Stars": (1040, 912), "Rock_Front": (CX, 520), "Steel_Front": (590, 1370), "Tin_Home": (470, 640), "Tin_Dig": (616, 1080), "Tin_Rock": (CX + 36, 472)}
 def marks(t):
-    for i, at in enumerate(SPOTS, 1):
+    for i, at in SPOTS.items():
         t.marker("Spot_%d" % i, *at)
     for name, at in MARKS.items():
         t.marker(name, *at)
 
 
 def desert():
-    t = City("EX_Desert", W // 16, H // 16, seed=77)
+    t = City("EX_Desert", COLS, ROWS, seed=77)
     t.start()
-    t.open = []
-    terrain(t)
-    t.spawn = (1840, PLAZA_ROAD)
-    bridge(t)
-    gate(t)
-    big_things(t)
+    land = ground(t)
+    for line in DUNE_LINES:
+        dune_line(t, *line)
+    grass = meadow(t, land)
+    high = np.logical_or.reduce([dune(t, *d) for d in DUNES]) & land
+    paved = roads(t)
+    rock = cliffs(t, land)
+    pool, green = oasis(t, land)
+    moon_dust(t)
+    t.spawn = (W - 60, PLAZA_ROAD + 8)
+    tomb_row(t)
+    terrace(t)
     camp(t)
     dig(t)
-    ruins(t)
-    court(t)
-    tables(t)
-    crater(t)
-    oasis(t)
-    shade(t)
+    machines(t)
     bazaar(t)
-    stranded(t)
-    wind(t)
-    for x, y in (*SPOTS, *MARKS.values()):
-        t.take(x - 14, y - 26, x + 14, y + 8)
-    lamps(t)
+    beach(t)
+    ways_out(t)
+    for x, y in LAMPS:
+        lamp(t, x, y)
     growing(t)
-    walls(t)
+    t.block(picture_of(rock | high | pool | ~land), 8)
+    t.solid(1240, 1140, W - 1240, H - 1140)
+    t.solid(1096, 1246, 48, H - 1246)
+    t.solid(0, H - 2, W, 14)
+    t.solid(0, -12, W, 14)
+    t.solid(W - 2, 0, 14, H)
     marks(t)
     t.person("MR.DEBUG", *DEBUG)
+    t.phone = {"land": land, "rim": t.levels[0], "mesas": t.levels[1], "crown": t.levels[2], "pool": pool, "green": green | grass, "road": paved, "dunes": high}
     return t
 
 
@@ -958,16 +873,16 @@ FAN_FRAMES = 6
 
 def open_door():
     """A tomb's doorway with the door out of the way and a lamp on somewhere inside; it goes over the door in the picture."""
-    k, w, h = 4, 50, 60
+    k, w, h = 6, 33, 40
     im = Image.new("RGBA", (w * k, h * k))
     d = ImageDraw.Draw(im)
 
     def arch(by, colour):
-        x0, y0, x1, y1, cut = by * k, by * k, (w - by) * k, h * k, (10 - by * 0.6) * k
+        x0, y0, x1, y1, cut = by * k, by * k, (w - by) * k, h * k, (7 - by * 0.6) * k
         d.polygon([(x0, y1), (x0, y0 + cut), (x0 + cut, y0), (x1 - cut, y0), (x1, y0 + cut), (x1, y1)], fill=colour + (255,))
-    for by, colour in ((0, (52, 40, 44)), (3, (40, 28, 40)), (8, (66, 42, 44)), (13, (104, 64, 46)), (18, (150, 98, 54))):
+    for by, colour in ((0, (52, 40, 44)), (2, (40, 28, 40)), (5, (66, 42, 44)), (8, (104, 64, 46)), (11, (150, 98, 54))):
         arch(by, colour)
-    d.polygon([(4 * k, h * k), (17 * k, 46 * k), (33 * k, 46 * k), (46 * k, h * k)], fill=(206, 158, 98, 255))
+    d.polygon([(3 * k, h * k), (11 * k, 31 * k), (22 * k, 31 * k), (30 * k, h * k)], fill=(206, 158, 98, 255))
     out = im.resize((w, h), Image.LANCZOS)
     px = np.array(out)
     px[:, :, 3] = np.where(px[:, :, 3] > 120, 255, 0)
@@ -977,10 +892,10 @@ def open_door():
 def loose():
     where = ROOT / "Image_Assets/Map_Objects"
     open_door().save(where / "EX_Desert_Open_Door.png")
-    drawn(LUGGAGE, 6, 20).save(where / "EX_Desert_Tin.png")
-    strip = Image.new("RGBA", (112 * FAN_FRAMES, 128))
+    drawn(LUGGAGE, 6, 14).save(where / "EX_Desert_Tin.png")
+    strip = Image.new("RGBA", (FAN_SIZE[0] * FAN_FRAMES, FAN_SIZE[1]))
     for i in range(FAN_FRAMES):
-        strip.paste(fan(i * math.pi / 2 / FAN_FRAMES), (112 * i, 0))
+        strip.paste(fan(i * math.pi / 2 / FAN_FRAMES), (FAN_SIZE[0] * i, 0))
     strip.save(where / "Living/EX_Desert_Fan.png")
 
 

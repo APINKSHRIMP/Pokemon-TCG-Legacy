@@ -11,12 +11,12 @@ HALF = 0.25
 OUT = str(real.ROOT / "Image_Assets/Map_Maps") + "/"
 INK = (72, 40, 48)
 SAND, DUNE = (246, 212, 146), (232, 188, 118)
-ROCK, ROCK_TOP, DEEP = (206, 88, 66), (240, 168, 118), (74, 24, 50)
+ROCK, ROCK_TOP, TERRACE = (206, 88, 66), (240, 168, 118), (228, 216, 192)
 ROAD, ROAD_EDGE = (252, 238, 206), (196, 156, 108)
 GREEN, POOL = (128, 196, 96), (92, 176, 224)
 MOON = {"sand": (214, 210, 214), "rim": (140, 140, 166), "mesas": (190, 192, 210), "crown": (140, 140, 166)}
-ICONS = (("stage", *real.SUN, (240, 166, 40)), ("stage", *real.RAIN, (72, 120, 200)), ("basket", 650, 520, None), ("pick", 520, 900, None), ("stall", 960, 1490, None),
-         ("oars", 330, 1390, None), ("bird", 1610, 640, None), ("cards", real.COURT[0], 1030, None), ("jets", 1270, 1520, (226, 74, 66)), ("home", 1226, 360, None))
+ICONS = (("stage", *real.SUN, (240, 166, 40)), ("jets", real.FAN[0], real.FAN[1] - 20, (226, 74, 66)), ("stage", *real.RAIN, (72, 120, 200)), ("basket", 368, 440, None), ("pick", 396, 810, None),
+         ("stall", 560, 980, None), ("stall", 848, 980, None), ("oars", 170, 980, None), ("bird", 960, 830, None))
 TOMB_COLOURS = {"EX_Tomb_Rock": (196, 132, 74), "EX_Tomb_Steel": (120, 128, 148), "EX_Tomb_Ice": (110, 186, 232)}
 
 
@@ -38,16 +38,16 @@ def desert():
         if land.getpixel((x, y)) and land.getpixel((x + 5, y)):
             s.d.line((x, y, x + 4, y), fill=DUNE)
     moon = Image.new("L", (s.w, s.h))
-    ImageDraw.Draw(moon).ellipse((*s.at(real.SPACE_ROAD - 250, -260), *s.at(real.SPACE_ROAD + 250, 250)), fill=255)
+    ImageDraw.Draw(moon).ellipse((*s.at(real.SPACE_ROAD - 220, -200), *s.at(real.SPACE_ROAD + 220, 200)), fill=255)
     s.im.paste(MOON["sand"], (0, 0), moon)
     lay(shape("green"), GREEN, (84, 140, 64))
     lay(shape("pool"), POOL, (48, 104, 160))
     lay(shape("road", 90), ROAD, ROAD_EDGE)
-    lay(shape("hole"), DEEP)
+    lay(shape("dunes"), DUNE, ROAD_EDGE)
     for name, colour in (("rim", ROCK), ("mesas", ROCK_TOP), ("crown", ROCK)):
         lay(shape(name), colour)
         s.im.paste(MOON[name], (0, 0), ImageChops.multiply(shape(name), moon))
-    bridge(s)
+    terrace(s)
     tower(s)
     for name, (x, base) in real.TOMBS.items():
         tomb(s, name, x, base)
@@ -56,11 +56,9 @@ def desert():
     return s
 
 
-def bridge(s):
-    x0, x1, y = real.BRIDGE
-    s.d.rectangle((*s.at(x0, y - 28), *s.at(x1, y + 24)), fill=(200, 140, 84), outline=INK)
-    for x in range(s.at(x0)[0] + 5, s.at(x1)[0], 5):
-        s.d.line((x, s.at(y - 28)[0] + 1, x, s.at(y + 24)[0] - 1), fill=(160, 104, 60))
+def terrace(s):
+    x0, y0, x1, y1 = real.TERRACE
+    s.d.rectangle((*s.at(x0, y0), *s.at(x1, y1 + real.WALL)), fill=TERRACE, outline=INK)
 
 
 def tower(s):

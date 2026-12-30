@@ -10,10 +10,7 @@
   },
   "npcs": {
     "MR.DEBUG": {
-      "at": [
-        0,
-        0
-      ],
+      "at": [1376, 620],
       "move": "idle_down",
       "says": {
         "meet": "I AM MR.DEBUG",

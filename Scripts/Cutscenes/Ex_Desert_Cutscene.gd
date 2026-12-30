@@ -308,8 +308,8 @@ func run_desert_weather() -> void:
 		add_person(row[0], middle + row[1], row[2])
 	await come_to(middle + Vector2(0, 34), middle)
 	await talk(WEATHER_ONE)
-	walk_person(ROSABEL, middle + Vector2(-150, 10), FAST)
-	await walk_person(CECIL, middle + Vector2(150, 10), FAST)
+	walk_person(ROSABEL, middle + Vector2(-104, 10), FAST)
+	await walk_person(CECIL, middle + Vector2(104, 10), FAST)
 	await fade_out()
 	await wait(0.6)
 	friend(ROSABEL).global_position = middle + Vector2(-26, -4)
@@ -332,7 +332,7 @@ func run_desert_weather() -> void:
 
 
 const RAINBOW := [Color(0.94, 0.38, 0.36), Color(0.97, 0.63, 0.32), Color(0.98, 0.88, 0.42), Color(0.48, 0.82, 0.46), Color(0.4, 0.66, 0.94), Color(0.66, 0.48, 0.86)]
-const RAINBOW_WIDE := 330.0
+const RAINBOW_WIDE := 300.0
 const RAINBOW_BAND := 9.0
 
 func _rainbow(foot: Vector2) -> Node2D:
@@ -378,7 +378,7 @@ func run_desert_keys() -> void:
 	await talk(KEYS_ONE)
 	var lane := [door + Vector2(26, -12), door + Vector2(54, 2), door + Vector2(80, 12)]
 	for i in KEEPERS.size():
-		add_person(KEEPERS[i], door + Vector2(250 + i * 30, 34))
+		add_person(KEEPERS[i], door + Vector2(230 + i * 30, 2))
 	for i in KEEPERS.size():
 		var last := i == KEEPERS.size() - 1
 		if last:
@@ -390,7 +390,7 @@ func run_desert_keys() -> void:
 	await line(KEYS_TWO[0])
 	close_box()
 	await walk_person(PHILBERTA, door + Vector2(-66, -22))
-	await walk_person(FERDINAND, door + Vector2(0, -44))
+	await walk_person(FERDINAND, door + Vector2(0, -34))
 	friend(FERDINAND).face("up")
 	await talk(KEYS_TWO.slice(1, 4))
 	friend(FERDINAND).face_position(player.global_position)

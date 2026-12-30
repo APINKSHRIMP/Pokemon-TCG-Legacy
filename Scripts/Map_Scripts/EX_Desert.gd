@@ -6,7 +6,7 @@ const TOMBS := ["EX_Tomb_Rock", "EX_Tomb_Ice", "EX_Tomb_Steel"]
 const TOMB_SHUT := "The door's shut. It's been brushed so clean that you can see your face in it. There's a sticky note. \"WE'RE STILL LOOKING FOR THE HANDLE. THE DIGGING CLUB.\""
 const OPEN_DOOR := preload("res://Image_Assets/Map_Objects/EX_Desert_Open_Door.png")
 ## How far above its door the middle of an opened doorway is.
-const DOOR_RISE := 26.0
+const DOOR_RISE := 15.0
 const TIN := preload("res://Image_Assets/Map_Objects/EX_Desert_Tin.png")
 const TIN_AT_HOME := "Tin_Home"
 ## scene that has been seen -> where the tin has got to by then; the last one that fits counts, and "" is nowhere to be seen.
@@ -19,7 +19,7 @@ var tin: Sprite2D = null
 func get_scene_path() -> String: return "res://Scenes/Map_Scenes/EX_Desert.tscn"
 func get_map_data_name() -> String: return "EX_Desert"
 func get_bgm_path() -> String: return SoundManagerScript.BGM_EX_DESERT
-func get_default_spawn() -> Vector2: return Vector2(1840, 1100)
+func get_default_spawn() -> Vector2: return Vector2(1348, 552)
 func uses_time_of_day() -> bool: return true
 func camera_stays_on_map() -> bool: return true
 
