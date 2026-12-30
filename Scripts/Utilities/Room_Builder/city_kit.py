@@ -4,7 +4,7 @@ import math
 import numpy as np
 from PIL import ImageDraw
 
-from drawn import drawn
+from drawn import drawn, things
 from map_silver_lake import noise, picture_of, rough, shift
 from room_kit import Image, flip
 from town_kit import ASPHALT, PAINT, Town, ch, soften, split_shadow
@@ -35,6 +35,16 @@ def along(line, every, start=0):
             left += every
         left -= far
     return out
+
+
+def night_glow(day, night, n, size):
+    """What shines on the night copy of a drawn building: the warm yellow in it that is another colour by day."""
+    a, b = (np.asarray(things(sheet)[n - 1].resize(size, Image.BOX)).astype(int) for sheet in (day, night))
+    warm = (a[:, :, 3] > 128) & (b[:, :, 0] > 185) & (b[:, :, 0] > b[:, :, 2] + 60) & (a[:, :, 2] > a[:, :, 0] - 40)
+    out = np.zeros(b.shape, dtype=np.uint8)
+    out[warm] = (255, 224, 140, 255)
+    out[warm & (b[:, :, 1] > 215)] = (255, 240, 184, 255)
+    return Image.fromarray(out)
 
 
 def slabs(rng):

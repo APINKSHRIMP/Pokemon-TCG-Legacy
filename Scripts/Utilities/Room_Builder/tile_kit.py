@@ -7,8 +7,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 import rocks
 import town_kit
-from city_kit import City, lit_windows, picture_of, shift
-from map_goldridge import night_glow
+from city_kit import City, lit_windows, night_glow, picture_of, shift
 from map_southern_island import planks
 from drawn import drawn, quarter, things
 from room_kit import T

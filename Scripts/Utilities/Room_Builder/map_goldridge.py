@@ -13,15 +13,30 @@ from PIL import ImageDraw, ImageFilter
 import map_southern_island as isl
 import rocks
 from drawn import things
-from city_kit import City, PAVING, drawn, noise, picture_of, quay_wall, shift, slabs
+from city_kit import City, PAVING, drawn, night_glow, noise, picture_of, quay_wall, shift, slabs
 from map_silver_lake import span
 from room_kit import PROJECT, Image, beside
+from tile_kit import PINES as FIRS, Kit
 from town_kit import art, flower, recolour, soften
 
 INK = (52, 40, 48, 255)
 STAIR = 97
 PINES = tuple("pine" + kind for kind in ("", "_broad", "_tall", "_wide", "_short", "_slim"))
 FROSTED = tuple("frost" + kind for kind in ("", "_broad", "_tall", "_wide", "_short", "_slim"))
+
+
+def snowy(c):
+    """The light tips of a pine with snow on them."""
+    light = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11
+    return tuple(min(255, v + 6) for v in (light * 0.55 + 118, light * 0.5 + 134, light * 0.4 + 166)) if c[1] * 1.12 >= c[0] and light > 96 else c
+
+
+class Mountain(Kit):
+    """Goldridge's pines are those of sheet 702, with snow on them at the top."""
+    trees_of = {name: (FIRS, n % 5 + 1) for names in (PINES, FROSTED) for n, name in enumerate(names)}
+    tint = {name: snowy for name in FROSTED}
+
+
 DIRT = recolour(art("gen5tiles").crop((32, 4607, 64, 4639)), lambda c: (c[0] * 0.55 + 66, c[1] * 0.62 + 50, c[2] * 0.58 + 48))
 ROCK = recolour(art("gen5tiles").crop((32, 16, 64, 48)), lambda c: (c[0] * 0.98, c[1] * 0.96, c[2] * 0.98))
 SNOW = recolour(art("gen5tiles").crop((32, 1600, 64, 1632)), lambda c: (c[0] * 0.95, c[1] * 0.99 + 2, min(255, c[2] * 1.02)))
@@ -271,16 +286,6 @@ def lit(t, sheet, n, wide, cx, base, change=None, **more):
     return im
 
 
-def night_glow(day, night, n, size):
-    """What shines on the night copy of a drawn building: the warm yellow in it that is another colour by day."""
-    a, b = (np.asarray(things(sheet)[n - 1].resize(size, Image.BOX)).astype(int) for sheet in (day, night))
-    warm = (a[:, :, 3] > 128) & (b[:, :, 0] > 185) & (b[:, :, 0] > b[:, :, 2] + 60) & (a[:, :, 2] > a[:, :, 0] - 40)
-    out = np.zeros(b.shape, dtype=np.uint8)
-    out[warm] = (255, 224, 140, 255)
-    out[warm & (b[:, :, 1] > 215)] = (255, 240, 184, 255)
-    return Image.fromarray(out)
-
-
 def stone_lantern(t, x, base):
     """The lamps of the cold top: squat, of stone, with a warm window."""
     im = drawn("249b", 5, 19)
@@ -379,7 +384,7 @@ def houses(t, level, *row, sheet="53_old_town_houses", wide=106):
 
 
 def harbour():
-    t = City("Goldridge_Harbour", W // 16, H // 16, seed=73)
+    t = Mountain("Goldridge_Harbour", W // 16, H // 16, seed=73)
     t.spawn = (MID, 1930)
     t.start()
     w, t.open = t.where, []
@@ -718,7 +723,7 @@ BRAZIERS = ((1014, 630), (1288, 630))
 
 def ridge():
     cw, ch_, lx = 1600, 1280, 833
-    t = City("Goldridge_Ridge", cw // 16, ch_ // 16, seed=57)
+    t = Mountain("Goldridge_Ridge", cw // 16, ch_ // 16, seed=57)
     t.start()
     t.spawn = (lx, 760)
     t.open = []

@@ -28,7 +28,7 @@ def share(y, points):
 
 
 def ride():
-    t = City("Mountain", W // 16, H // 16, seed=91)
+    t = gold.Mountain("Mountain", W // 16, H // 16, seed=91)
     t.start()
     t.spawn = (W // 2, TOP)
     t.open = []

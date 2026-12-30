@@ -9,8 +9,7 @@ import numpy as np
 from PIL import ImageDraw
 
 import rocks
-from city_kit import drawn, lit_windows, picture_of, shift
-from map_goldridge import night_glow
+from city_kit import drawn, lit_windows, night_glow, picture_of, shift
 from room_kit import Image
 from rooms_ex import tile
 from tile_kit import BUSHES, GREEN, INK, Kit, keep_clear, paint

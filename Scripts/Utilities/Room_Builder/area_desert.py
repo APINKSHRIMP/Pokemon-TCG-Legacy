@@ -14,7 +14,6 @@ import rocks
 from city_kit import drawn, picture_of, shift
 from drawn import WHERE, reduce
 from halls import MATS, Hall
-from map_goldridge import night_glow
 from map_silver_lake import noise
 from map_southern_island import SAND
 from room_kit import T, Image, carpet, flip
