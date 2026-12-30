@@ -22,9 +22,11 @@ Written 29 December 2026 for a fresh Claude. The first part is what Olly asked f
 
 ## 2. Where things stand (30 December)
 - **Chapters 1 to 2.5:** built and playable from start to finish; Olly's notes of 29 December are done (forest lights, SS Anne, lighthouse, half-hour train, Gym announcer, windmill).
-- **Chapter 3:** built. Hub, airfield, camp, desert, space and old city are separate maps in a ring, 200 opponents that come out by wins, minibosses and bosses, the Elite Four, the last final, handing over and swapping. Phone picture: `phone_league.py`.
-- **Chapter 4:** Mirage Forest, Holon Village, Holon Lake, Crystal Island, Crystal Cave are maps of their own in a row; each opens when whoever is in charge of the one before is beaten.
-- **Everyday scenes:** small skippable ones are data, `NPC_and_Opponent_Data/Small_Scenes.json`, played by `Small_Scene.gd`; all are in the debug menu. Add more whenever there is time.
+- **Chapter 3:** built. Hub, airfield, camp, desert, space and old city are separate maps in a ring, 264 opponents that come out by wins, minibosses and bosses, the Elite Four, the last final, handing over and swapping. Phone picture: `phone_league.py`.
+- **Chapter 4:** built. Mirage Forest, Holon (with laboratory, guest house and card shop), Holon Lake, Crystal Island and Crystal Cave are maps of their own in a row, 127 opponents, 24 scenes; each opens when whoever is in charge of the one before is beaten; the end writes the next invitation and runs the credits. Phone picture: `phone_holon.py`.
+- **How long:** at two matches in every part of the day chapter 3 is about 35 days, chapter 4 about 18, with every opponent beaten and every scene seen; the story alone needs far fewer matches.
+- **First names** are used once only, over all chapters.
+- **Everyday scenes:** 104 small skippable ones are data, `NPC_and_Opponent_Data/Small_Scenes.json`, played by `Small_Scene.gd`; all are in the debug menu. Add more whenever there is time.
 - **Artists unknown:** the Latias plane, and the walking sprites of Glacia and Drake. Credit them once they are found.
 
 ## 3. The work, in order
