@@ -7,7 +7,7 @@ extends PartyCutscene
 const OFFICER := "Police Sergeant Bertram"
 const POCKET_MONEY := 500
 const MONEY_TEXT := "You received $%d!"
-const LIFT_PAUSE := 0.6
+const LIFT_PAUSE := 0.9
 const OFF_THE_TRAIN := 80.0
 
 const POLICE := [

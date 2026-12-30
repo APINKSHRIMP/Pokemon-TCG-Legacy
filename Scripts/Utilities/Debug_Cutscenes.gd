@@ -730,6 +730,12 @@ static func _small(fam: String, id: String) -> void:
 		_in_silver(fam, maxi(day, 2), "settled")
 	elif region == Travel.GOLD:
 		_in_gold(fam, "aquarium", maxi(day, 2), "Morning")
+	elif region in [Travel.EX, Travel.HOLON]:
+		_second_player(fam)
+		_ex_deck()
+		GameState.set_flag(ExDays.SEEN % "arrive")
+		if region == Travel.HOLON:
+			Travel.pass_hours(ExLeague.PLANE_HOURS, Travel.HOLON)
 	else:
 		_post_intro(fam, day, "Morning")
 	var letter: String = str(scene.get("times", "M"))[0]
@@ -741,16 +747,21 @@ static func _small(fam: String, id: String) -> void:
 	_go_at(Travel.MAPS % scene["map"], Vector2(at[0], at[1]) + Vector2(0.0, 40.0), "up")
 
 
+## The first deck of the League, so that there is one to play with.
+static func _ex_deck() -> void:
+	var deck: String = ExHubCutscene.DECKS.keys()[0]
+	GameState.grant_deck_file(ExCutscene.THEME_DECK % [ExHubCutscene.DECKS[deck][0], deck], deck)
+	GameState.update_current_data({"deck": deck})
+	GameState.set_flag(League.EX_FLAG)
+
+
 ## One of ExDays' scenes, with every scene and flag it needs behind it.
 static func _ex(fam: String, which: String) -> void:
 	_second_player(fam)
 	var id := which.get_slice("@", 0)
 	var scene: Dictionary = ExDays.scenes()[id]
 	if id != "arrive":
-		var deck: String = ExHubCutscene.DECKS.keys()[0]
-		GameState.grant_deck_file(ExCutscene.THEME_DECK % [ExHubCutscene.DECKS[deck][0], deck], deck)
-		GameState.update_current_data({"deck": deck})
-		GameState.set_flag(League.EX_FLAG)
+		_ex_deck()
 	var region: String = scene.get("region", Travel.EX)
 	if region == Travel.HOLON:
 		GameState.set_flag(ExLeague.HOLON_FLAG)

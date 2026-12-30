@@ -2160,5 +2160,2211 @@
     "I'M RICH!"
    ]
   ]
+ },
+ {
+  "id": "which_way",
+  "title": "The plaza — which way is the camp?",
+  "map": "EX_Hub",
+  "at": [
+   880,
+   1210
+  ],
+  "times": "M,A",
+  "region": "ex",
+  "cast": {
+   "Visitor With A Map": [
+    "NPC277",
+    880,
+    1180,
+    "down",
+    "orange"
+   ],
+   "Helpful Local": [
+    "NPC203",
+    838,
+    1196,
+    "right",
+    "lime"
+   ],
+   "Other Local": [
+    "NPC54",
+    922,
+    1196,
+    "left",
+    "aqua"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Visitor With A Map",
+    "Excuse me! Which way is the camp?"
+   ],
+   [
+    "together",
+    [
+     [
+      "face",
+      "Helpful Local",
+      "left"
+     ],
+     [
+      "face",
+      "Other Local",
+      "right"
+     ]
+    ]
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Helpful Local",
+    "That way."
+   ],
+   [
+    "say",
+    "Other Local",
+    "That way."
+   ],
+   [
+    "face",
+    "Visitor With A Map",
+    "up"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Visitor With A Map",
+    "They can't both be right."
+   ],
+   [
+    "say",
+    "Helpful Local",
+    "It's a ring. Everybody's right. It's a very friendly place."
+   ],
+   [
+    "face",
+    "Visitor With A Map",
+    "down"
+   ],
+   [
+    "say",
+    "Visitor With A Map",
+    "And which is quicker?"
+   ],
+   [
+    "together",
+    [
+     [
+      "face",
+      "Helpful Local",
+      "left"
+     ],
+     [
+      "face",
+      "Other Local",
+      "right"
+     ]
+    ]
+   ],
+   [
+    "say",
+    "Helpful Local",
+    "That way."
+   ],
+   [
+    "say",
+    "Other Local",
+    "That way."
+   ]
+  ]
+ },
+ {
+  "id": "wishes",
+  "title": "The drinking fountain — one wish each",
+  "map": "EX_Hub",
+  "at": [
+   1070,
+   1290
+  ],
+  "times": "M,A",
+  "region": "ex",
+  "cast": {
+   "Wishing Boy": [
+    "Preschooler_M",
+    1050,
+    1262,
+    "up",
+    "light_blue"
+   ],
+   "Wishing Girl": [
+    "Preschooler_F",
+    1086,
+    1262,
+    "up",
+    "light_pink"
+   ]
+  },
+  "steps": [
+   [
+    "sfx",
+    "coin_flip_sound"
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "sfx",
+    "FishBobberSplash"
+   ],
+   [
+    "say",
+    "Wishing Boy",
+    "I wished for heads."
+   ],
+   [
+    "say",
+    "Wishing Girl",
+    "You threw it in the water. You can't see what it was."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Wishing Boy",
+    "Then it might be heads!"
+   ],
+   [
+    "hop",
+    "Wishing Boy"
+   ],
+   [
+    "face",
+    "Wishing Girl",
+    "player"
+   ],
+   [
+    "say",
+    "Wishing Girl",
+    "It's a drinking fountain. I'm not telling him."
+   ]
+  ]
+ },
+ {
+  "id": "the_board",
+  "title": "The big board — a mistake in the draw",
+  "map": "EX_Hub",
+  "at": [
+   1056,
+   1415
+  ],
+  "times": "A,E",
+  "region": "ex",
+  "cast": {
+   "Knocked-Out Player": [
+    "NPC263",
+    1036,
+    1424,
+    "up",
+    "yellow"
+   ],
+   "League Helper": [
+    "NPC296",
+    1078,
+    1424,
+    "left",
+    "aqua"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Knocked-Out Player",
+    "There's a mistake on the board. It says I'm out."
+   ],
+   [
+    "say",
+    "League Helper",
+    "You are out."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Knocked-Out Player",
+    "Since when?"
+   ],
+   [
+    "say",
+    "League Helper",
+    "Since round one. You shook hands and everything."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "Knocked-Out Player",
+    "I thought he was just being nice."
+   ],
+   [
+    "face",
+    "Knocked-Out Player",
+    "League Helper"
+   ],
+   [
+    "say",
+    "League Helper",
+    "He was. You can still come and watch. There's soup."
+   ],
+   [
+    "hop",
+    "Knocked-Out Player"
+   ],
+   [
+    "say",
+    "Knocked-Out Player",
+    "Nobody said there was soup!"
+   ]
+  ]
+ },
+ {
+  "id": "brown_suitcase",
+  "title": "The airfield — it's brown",
+  "map": "EX_Airfield",
+  "at": [
+   1270,
+   480
+  ],
+  "times": "M,A,E",
+  "region": "ex",
+  "cast": {
+   "Man Without A Suitcase": [
+    "NPC294",
+    1250,
+    462,
+    "right",
+    "orange"
+   ],
+   "Luggage Helper": [
+    "NPC247",
+    1292,
+    462,
+    "left",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Man Without A Suitcase",
+    "It's brown."
+   ],
+   [
+    "say",
+    "Luggage Helper",
+    "They're all brown."
+   ],
+   [
+    "say",
+    "Man Without A Suitcase",
+    "It's got a handle."
+   ],
+   [
+    "face",
+    "Luggage Helper",
+    "up"
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "face",
+    "Luggage Helper",
+    "left"
+   ],
+   [
+    "say",
+    "Luggage Helper",
+    "Anything else? Anything at all?"
+   ],
+   [
+    "say",
+    "Man Without A Suitcase",
+    "There's a deck in it. Sixty cards. Fifty-six of them are Magikarp."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "emote",
+    "Luggage Helper",
+    "!"
+   ],
+   [
+    "say",
+    "Luggage Helper",
+    "The wet one. It's in the back. We've been wondering."
+   ]
+  ]
+ },
+ {
+  "id": "marshal",
+  "title": "The taxiway — left a bit",
+  "map": "EX_Airfield",
+  "at": [
+   1052,
+   880
+  ],
+  "times": "M,A",
+  "region": "ex",
+  "cast": {
+   "Trainee Marshal": [
+    "NPC311",
+    1052,
+    846,
+    "down",
+    "yellow"
+   ],
+   "Plane Spotter": [
+    "NPC70",
+    1012,
+    872,
+    "right",
+    "lime"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Trainee Marshal",
+    "Left a bit! Left a bit! And... STOP! Perfect!"
+   ],
+   [
+    "hop",
+    "Trainee Marshal"
+   ],
+   [
+    "face",
+    "Plane Spotter",
+    "Trainee Marshal"
+   ],
+   [
+    "say",
+    "Plane Spotter",
+    "There's no plane."
+   ],
+   [
+    "say",
+    "Trainee Marshal",
+    "No. They don't let me near one till Friday."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Plane Spotter",
+    "player"
+   ],
+   [
+    "say",
+    "Plane Spotter",
+    "It's the best landing I've seen all week. I've written it down."
+   ]
+  ]
+ },
+ {
+  "id": "windsock",
+  "title": "The windsock — no wind",
+  "map": "EX_Airfield",
+  "at": [
+   455,
+   960
+  ],
+  "times": "M,A",
+  "region": "ex",
+  "cast": {
+   "Wind Watcher": [
+    "NPC173",
+    430,
+    960,
+    "up",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Wind Watcher",
+    "Shh. It's asleep."
+   ],
+   [
+    "say",
+    "",
+    "The windsock?"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Wind Watcher",
+    "It's been up since five. It points at things all day. You'd be tired."
+   ],
+   [
+    "face",
+    "Wind Watcher",
+    "player"
+   ],
+   [
+    "say",
+    "Wind Watcher",
+    "Take this. It fell out of the sky on Tuesday. I looked up, and it was a card."
+   ],
+   [
+    "give",
+    "ex1-77",
+    "You received a Wingull!"
+   ]
+  ]
+ },
+ {
+  "id": "marshmallows",
+  "title": "The big campfire at night — the right way to toast",
+  "map": "EX_Camp",
+  "at": [
+   1060,
+   900
+  ],
+  "times": "N",
+  "region": "ex",
+  "cast": {
+   "Red Camper": [
+    "TeamMagma_M",
+    1036,
+    888,
+    "right",
+    "light_red"
+   ],
+   "Blue Camper": [
+    "TeamAqua_M",
+    1084,
+    888,
+    "left",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Red Camper",
+    "You hold it IN the fire. Until it's on fire. That's the flavour."
+   ],
+   [
+    "say",
+    "Blue Camper",
+    "You dip it in the lake first. Then it can't burn."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Blue Camper",
+    "It's never burnt once."
+   ],
+   [
+    "say",
+    "Red Camper",
+    "It's never been warm once."
+   ],
+   [
+    "together",
+    [
+     [
+      "face",
+      "Red Camper",
+      "player"
+     ],
+     [
+      "face",
+      "Blue Camper",
+      "player"
+     ]
+    ]
+   ],
+   [
+    "say",
+    "Red Camper",
+    "You! Who's right?"
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "",
+    "You could just toast it."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "together",
+    [
+     [
+      "face",
+      "Red Camper",
+      "Blue Camper"
+     ],
+     [
+      "face",
+      "Blue Camper",
+      "Red Camper"
+     ]
+    ]
+   ],
+   [
+    "say",
+    "Blue Camper",
+    "Visitors."
+   ],
+   [
+    "say",
+    "Red Camper",
+    "I know. No idea about camping."
+   ]
+  ]
+ },
+ {
+  "id": "purple",
+  "title": "The washing line — a third team",
+  "map": "EX_Camp",
+  "at": [
+   1050,
+   1080
+  ],
+  "times": "M,A",
+  "region": "ex",
+  "cast": {
+   "Red Washer": [
+    "TeamMagma_F",
+    1026,
+    1066,
+    "right",
+    "light_red"
+   ],
+   "Blue Washer": [
+    "TeamAqua_F",
+    1074,
+    1066,
+    "left",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Blue Washer",
+    "You said you'd do the washing."
+   ],
+   [
+    "say",
+    "Red Washer",
+    "I did do the washing."
+   ],
+   [
+    "say",
+    "Blue Washer",
+    "ALL of it? Together?"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Red Washer",
+    "It's cheaper."
+   ],
+   [
+    "say",
+    "Blue Washer",
+    "It's purple. Eleven uniforms, and they're all purple."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "face",
+    "Red Washer",
+    "player"
+   ],
+   [
+    "say",
+    "Red Washer",
+    "Which team would you say this was?"
+   ],
+   [
+    "say",
+    "",
+    "Neither."
+   ],
+   [
+    "face",
+    "Red Washer",
+    "Blue Washer"
+   ],
+   [
+    "hop",
+    "Red Washer"
+   ],
+   [
+    "say",
+    "Red Washer",
+    "We could have our own team!"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Blue Washer",
+    "...Do we get our own tent?"
+   ]
+  ]
+ },
+ {
+  "id": "tent_piece",
+  "title": "The visitors' tents — one piece left over",
+  "map": "EX_Camp",
+  "at": [
+   720,
+   1290
+  ],
+  "times": "A,E",
+  "region": "ex",
+  "cast": {
+   "Tent Builder": [
+    "NPC156",
+    700,
+    1300,
+    "right",
+    "orange"
+   ],
+   "Tent Reader": [
+    "NPC216",
+    742,
+    1300,
+    "left",
+    "light_pink"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Tent Builder",
+    "Done! What does it say?"
+   ],
+   [
+    "say",
+    "Tent Reader",
+    "\"There should be no pieces left over.\""
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "Tent Builder",
+    "down"
+   ],
+   [
+    "say",
+    "Tent Builder",
+    "What does it say about one?"
+   ],
+   [
+    "say",
+    "Tent Reader",
+    "It says \"see page four\"."
+   ],
+   [
+    "say",
+    "Tent Builder",
+    "And page four?"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Tent Reader",
+    "I think page four's what we lit the fire with."
+   ],
+   [
+    "face",
+    "Tent Builder",
+    "player"
+   ],
+   [
+    "say",
+    "Tent Builder",
+    "If you hear a noise in the night, that was the piece."
+   ]
+  ]
+ },
+ {
+  "id": "ancient_coin",
+  "title": "The dig — a find!",
+  "map": "EX_Desert",
+  "at": [
+   560,
+   845
+  ],
+  "times": "M,A",
+  "region": "ex",
+  "cast": {
+   "Excited Digger": [
+    "NPC96",
+    540,
+    826,
+    "right",
+    "yellow"
+   ],
+   "Careful Digger": [
+    "NPC152",
+    580,
+    826,
+    "left",
+    "aqua"
+   ]
+  },
+  "steps": [
+   [
+    "hop",
+    "Excited Digger"
+   ],
+   [
+    "say",
+    "Excited Digger",
+    "A coin! A real one! It must be thousands of years old!"
+   ],
+   [
+    "face",
+    "Careful Digger",
+    "Excited Digger"
+   ],
+   [
+    "say",
+    "Careful Digger",
+    "Is it heads or tails?"
+   ],
+   [
+    "sfx",
+    "coin_flip_sound"
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "Excited Digger",
+    "It's... Chansey."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Careful Digger",
+    "That's mine. I dropped it at breakfast."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Excited Digger",
+    "Then this is a very important breakfast."
+   ],
+   [
+    "face",
+    "Careful Digger",
+    "player"
+   ],
+   [
+    "say",
+    "Careful Digger",
+    "He's put a little flag in it. I can't bring myself to say anything else."
+   ]
+  ]
+ },
+ {
+  "id": "mirage",
+  "title": "The oasis — it's only a mirage",
+  "map": "EX_Desert",
+  "at": [
+   1400,
+   890
+  ],
+  "times": "M,A",
+  "region": "ex",
+  "cast": {
+   "Thirsty Traveller": [
+    "NPC111",
+    1420,
+    872,
+    "right",
+    "orange"
+   ],
+   "Desert Expert": [
+    "NPC200",
+    1384,
+    872,
+    "right",
+    "lilac"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Thirsty Traveller",
+    "A pond! With palm trees!"
+   ],
+   [
+    "say",
+    "Desert Expert",
+    "It's a mirage. Classic beginner's mistake. The desert plays tricks on you."
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Thirsty Traveller",
+    "There's a Psyduck on it."
+   ],
+   [
+    "say",
+    "Desert Expert",
+    "It's a very detailed one."
+   ],
+   [
+    "leave",
+    "Thirsty Traveller",
+    1480,
+    810
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "sfx",
+    "FishSplashGood"
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "say",
+    "Desert Expert",
+    "See? You can even hear it."
+   ],
+   [
+    "face",
+    "Desert Expert",
+    "player"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Desert Expert",
+    "...I've lived here nine years."
+   ]
+  ]
+ },
+ {
+  "id": "the_shade",
+  "title": "The tower — following the shade",
+  "map": "EX_Desert",
+  "at": [
+   940,
+   1080
+  ],
+  "times": "M,A",
+  "region": "ex",
+  "cast": {
+   "Shade Walker": [
+    "NPC206",
+    900,
+    1060,
+    "right",
+    "lilac"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Shade Walker",
+    "Mind out. This is my shade. It goes round the tower, and I go with it."
+   ],
+   [
+    "say",
+    "",
+    "All day?"
+   ],
+   [
+    "say",
+    "Shade Walker",
+    "Twice, in summer. I've nearly finished my book."
+   ],
+   [
+    "walk",
+    "Shade Walker",
+    930,
+    1064
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Shade Walker",
+    "See? You'd have been in the sun by now. Here, this was my bookmark. I never lose my place, the place moves."
+   ],
+   [
+    "give",
+    "ex3-78",
+    "You received a Trapinch!"
+   ]
+  ]
+ },
+ {
+  "id": "countdown",
+  "title": "The rocket — ten, nine, eight",
+  "map": "EX_Space",
+  "at": [
+   560,
+   755
+  ],
+  "times": "M,A",
+  "region": "ex",
+  "cast": {
+   "Launch Controller": [
+    "NPC297",
+    540,
+    736,
+    "up",
+    "aqua"
+   ],
+   "Launch Assistant": [
+    "NPC219",
+    582,
+    736,
+    "up",
+    "yellow"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Launch Controller",
+    "Five... four..."
+   ],
+   [
+    "say",
+    "Launch Assistant",
+    "Three! Two!"
+   ],
+   [
+    "say",
+    "Launch Controller",
+    "One..."
+   ],
+   [
+    "wait",
+    1.2
+   ],
+   [
+    "face",
+    "Launch Assistant",
+    "Launch Controller"
+   ],
+   [
+    "say",
+    "Launch Assistant",
+    "Nothing happened."
+   ],
+   [
+    "face",
+    "Launch Controller",
+    "Launch Assistant"
+   ],
+   [
+    "say",
+    "Launch Controller",
+    "It's not that sort of rocket. It's bolted down. But it does mean it's lunch."
+   ],
+   [
+    "hop",
+    "Launch Assistant"
+   ],
+   [
+    "say",
+    "Launch Assistant",
+    "We have lift-off!"
+   ]
+  ]
+ },
+ {
+  "id": "one_small_step",
+  "title": "The moon plaza — walking on the moon",
+  "map": "EX_Space",
+  "at": [
+   1055,
+   1140
+  ],
+  "times": "M,A,E",
+  "region": "ex",
+  "cast": {
+   "Slow Walker": [
+    "NPC293",
+    980,
+    1120,
+    "right",
+    "grey"
+   ],
+   "Quick Walker": [
+    "NPC289",
+    1100,
+    1120,
+    "left",
+    "orange"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Slow Walker",
+    "One... small... step..."
+   ],
+   [
+    "walk",
+    "Slow Walker",
+    1000,
+    1120
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "walk",
+    "Slow Walker",
+    1020,
+    1120
+   ],
+   [
+    "say",
+    "Quick Walker",
+    "The gravity's normal, you know. It's paint."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Slow Walker",
+    "One... giant..."
+   ],
+   [
+    "say",
+    "Quick Walker",
+    "You could just walk."
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "hop",
+    "Slow Walker"
+   ],
+   [
+    "wait",
+    0.3
+   ],
+   [
+    "hop",
+    "Slow Walker"
+   ],
+   [
+    "say",
+    "Slow Walker",
+    "And miss this?"
+   ],
+   [
+    "face",
+    "Quick Walker",
+    "player"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "hop",
+    "Quick Walker"
+   ],
+   [
+    "say",
+    "Quick Walker",
+    "...Oh. That is better."
+   ]
+  ]
+ },
+ {
+  "id": "new_planet",
+  "title": "The observatory path at night — a new planet",
+  "map": "EX_Space",
+  "at": [
+   1420,
+   615
+  ],
+  "times": "N",
+  "region": "ex",
+  "cast": {
+   "Young Astronomer": [
+    "NPCSchoolGirl",
+    1400,
+    598,
+    "up",
+    "lilac"
+   ],
+   "Old Astronomer": [
+    "NPC197",
+    1442,
+    598,
+    "left",
+    "aqua"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Young Astronomer",
+    "I've found a planet! It's huge, and it's fuzzy, and it moves when I do!"
+   ],
+   [
+    "say",
+    "Old Astronomer",
+    "Blink for me."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Young Astronomer",
+    "It blinked!"
+   ],
+   [
+    "say",
+    "Old Astronomer",
+    "That's an eyelash. We've all found that one. We named it after my assistant."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Young Astronomer",
+    "Can I keep it?"
+   ],
+   [
+    "say",
+    "Old Astronomer",
+    "It's yours. That's how it works in science."
+   ]
+  ]
+ },
+ {
+  "id": "the_poet",
+  "title": "The old city — five, seven, five",
+  "map": "EX_City",
+  "at": [
+   600,
+   900
+  ],
+  "times": "A,E",
+  "region": "ex",
+  "cast": {
+   "City Poet": [
+    "NPC161",
+    580,
+    884,
+    "right",
+    "lilac"
+   ],
+   "Poet's Friend": [
+    "NPC213",
+    624,
+    884,
+    "left",
+    "light_pink"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "City Poet",
+    "\"Petals on the bridge.\""
+   ],
+   [
+    "say",
+    "City Poet",
+    "\"I needed one more Water.\""
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "City Poet",
+    "\"I drew a Potion.\""
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "face",
+    "Poet's Friend",
+    "player"
+   ],
+   [
+    "say",
+    "Poet's Friend",
+    "It's about loss."
+   ],
+   [
+    "say",
+    "City Poet",
+    "It's about Tuesday."
+   ],
+   [
+    "face",
+    "City Poet",
+    "player"
+   ],
+   [
+    "say",
+    "City Poet",
+    "You try. Five, then seven, then five."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "",
+    "It is my turn now."
+   ],
+   [
+    "say",
+    "",
+    "I would like to end my turn."
+   ],
+   [
+    "say",
+    "",
+    "Is it still my turn?"
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "hop",
+    "City Poet"
+   ],
+   [
+    "say",
+    "City Poet",
+    "I felt that!"
+   ]
+  ]
+ },
+ {
+  "id": "petals",
+  "title": "The great cherry tree — counting petals",
+  "map": "EX_City",
+  "at": [
+   780,
+   850
+  ],
+  "times": "M,A",
+  "region": "ex",
+  "cast": {
+   "Petal Sweeper": [
+    "NPC199",
+    760,
+    836,
+    "down",
+    "lime"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Petal Sweeper",
+    "Eleven thousand and four. Eleven thousand and five."
+   ],
+   [
+    "say",
+    "",
+    "Are you counting the petals?"
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Petal Sweeper",
+    "Every spring. It's soothing. Eleven thousand and..."
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "face",
+    "Petal Sweeper",
+    "player"
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "say",
+    "Petal Sweeper",
+    "One."
+   ],
+   [
+    "face",
+    "Petal Sweeper",
+    "down"
+   ],
+   [
+    "say",
+    "Petal Sweeper",
+    "Two. Don't worry about it. They keep coming down anyway."
+   ]
+  ]
+ },
+ {
+  "id": "lost_in_bamboo",
+  "title": "The bamboo grove — lost since Sunday",
+  "map": "EX_City",
+  "at": [
+   1430,
+   460
+  ],
+  "times": "M,A,E",
+  "region": "ex",
+  "cast": {
+   "Lost Walker": [
+    "NPC180",
+    1400,
+    440,
+    "right",
+    "orange"
+   ],
+   "Patient Walker": [
+    "NPC272",
+    1372,
+    424,
+    "right",
+    "lime"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Lost Walker",
+    "Oh, thank goodness, a person! We've been lost in here since Sunday."
+   ],
+   [
+    "face",
+    "Patient Walker",
+    "Lost Walker"
+   ],
+   [
+    "say",
+    "Patient Walker",
+    "It's Sunday."
+   ],
+   [
+    "say",
+    "Lost Walker",
+    "It feels longer! Is there a way out?"
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "",
+    "It's right behind me."
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "face",
+    "Lost Walker",
+    "Patient Walker"
+   ],
+   [
+    "say",
+    "Lost Walker",
+    "Did you know that?"
+   ],
+   [
+    "say",
+    "Patient Walker",
+    "You were having such a lovely adventure."
+   ]
+  ]
+ },
+ {
+  "id": "coconut",
+  "title": "The beach — waiting for a coconut",
+  "map": "Southern_Island",
+  "at": [
+   960,
+   460
+  ],
+  "times": "M,A",
+  "cast": {
+   "Hungry Holidaymaker": [
+    "NPC259",
+    940,
+    444,
+    "up",
+    "orange"
+   ],
+   "Second Holidaymaker": [
+    "NPC26",
+    984,
+    444,
+    "up",
+    "light_pink"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Hungry Holidaymaker",
+    "Shh. Any minute now. It's got to come down some time."
+   ],
+   [
+    "say",
+    "Second Holidaymaker",
+    "We've been here since ten."
+   ],
+   [
+    "say",
+    "Hungry Holidaymaker",
+    "It moved! I saw it move!"
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "face",
+    "Second Holidaymaker",
+    "player"
+   ],
+   [
+    "say",
+    "Second Holidaymaker",
+    "They sell them at the stall. For almost nothing. Open, with a straw."
+   ],
+   [
+    "face",
+    "Hungry Holidaymaker",
+    "Second Holidaymaker"
+   ],
+   [
+    "say",
+    "Hungry Holidaymaker",
+    "Where's the sport in that?"
+   ]
+  ]
+ },
+ {
+  "id": "postcard",
+  "title": "The beach path — wish you were here",
+  "map": "Southern_Island",
+  "at": [
+   600,
+   790
+  ],
+  "times": "M,A,E",
+  "cast": {
+   "Postcard Writer": [
+    "NPC237",
+    580,
+    802,
+    "right",
+    "lilac"
+   ],
+   "Her Mum": [
+    "NPC158",
+    620,
+    802,
+    "left",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Postcard Writer",
+    "\"Dear Mum. The weather is lovely. I lost at cards again.\""
+   ],
+   [
+    "say",
+    "Her Mum",
+    "You did, dear."
+   ],
+   [
+    "say",
+    "Postcard Writer",
+    "\"The food is nice. Wish you were here.\""
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Her Mum",
+    "I am here."
+   ],
+   [
+    "say",
+    "Postcard Writer",
+    "I know, but it's what you write."
+   ],
+   [
+    "face",
+    "Her Mum",
+    "player"
+   ],
+   [
+    "say",
+    "Her Mum",
+    "It'll get home after us. I do love a surprise."
+   ]
+  ]
+ },
+ {
+  "id": "stone_opponent",
+  "title": "The ridge — a very calm opponent",
+  "map": "Goldridge_Ridge",
+  "at": [
+   870,
+   650
+  ],
+  "times": "M,A",
+  "region": "gold",
+  "cast": {
+   "Mountain Player": [
+    "NPC215",
+    855,
+    626,
+    "up",
+    "light_blue"
+   ],
+   "Mountain Player's Friend": [
+    "NPC123",
+    818,
+    640,
+    "right",
+    "lilac"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Mountain Player",
+    "Look at him. Not a word. He must have a terrible hand."
+   ],
+   [
+    "say",
+    "Mountain Player's Friend",
+    "He's a lantern."
+   ],
+   [
+    "say",
+    "Mountain Player",
+    "That's what he wants me to think. Four rounds, and not a flicker."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Mountain Player's Friend",
+    "He'll flicker at six. When it gets dark."
+   ],
+   [
+    "face",
+    "Mountain Player",
+    "player"
+   ],
+   [
+    "say",
+    "Mountain Player",
+    "He's beaten me twice."
+   ],
+   [
+    "face",
+    "Mountain Player's Friend",
+    "player"
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Mountain Player's Friend",
+    "He has, actually. I kept score."
+   ]
+  ]
+ },
+ {
+  "id": "echo",
+  "title": "The lookout — the echo",
+  "map": "Goldridge_Ridge",
+  "at": [
+   830,
+   880
+  ],
+  "days": "2-9",
+  "times": "M,A",
+  "player": 1,
+  "region": "gold",
+  "cast": {
+   "Olly": [
+    808,
+    888,
+    "down"
+   ],
+   "Ellie": [
+    852,
+    888,
+    "left"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Olly",
+    "HELLO!"
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "",
+    "...hello..."
+   ],
+   [
+    "hop",
+    "Olly"
+   ],
+   [
+    "say",
+    "Olly",
+    "It works! YOUR TURN!"
+   ],
+   [
+    "wait",
+    0.8
+   ],
+   [
+    "say",
+    "",
+    "...no, yours..."
+   ],
+   [
+    "face",
+    "Olly",
+    "Ellie"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "Olly",
+    "It's not supposed to do that."
+   ],
+   [
+    "say",
+    "Ellie",
+    "That's Alexander. He's on the path. He says it's cold and he'd like his hat back."
+   ],
+   [
+    "face",
+    "Olly",
+    "down"
+   ],
+   [
+    "say",
+    "Olly",
+    "I'M WEARING IT!"
+   ],
+   [
+    "wait",
+    0.7
+   ],
+   [
+    "say",
+    "",
+    "...I know..."
+   ]
+  ]
+ },
+ {
+  "id": "the_usual",
+  "title": "The café — the usual",
+  "map": "Cafe",
+  "at": [
+   200,
+   165
+  ],
+  "days": "4-60",
+  "times": "M,A",
+  "cast": {
+   "New Regular": [
+    "NPC271",
+    166,
+    140,
+    "right",
+    "orange"
+   ],
+   "Old Regular": [
+    "NPC198",
+    236,
+    140,
+    "left",
+    "lilac"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "New Regular",
+    "I'll have the usual."
+   ],
+   [
+    "say",
+    "Old Regular",
+    "You've never been in here before."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "New Regular",
+    "No. But I'd like to be the kind of person who has one."
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "say",
+    "Old Regular",
+    "What is it, then?"
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "say",
+    "New Regular",
+    "What do people usually have?"
+   ],
+   [
+    "face",
+    "Old Regular",
+    "player"
+   ],
+   [
+    "say",
+    "Old Regular",
+    "Toast. Give him toast. I had the same trouble in the beginning."
+   ]
+  ]
+ },
+ {
+  "id": "autograph",
+  "title": "The Gym Plaza — an autograph, just in case",
+  "map": "Gym_Plaza",
+  "at": [
+   1756,
+   1500
+  ],
+  "days": "4-60",
+  "times": "M,A",
+  "cast": {
+   "Autograph Hunter": [
+    "NPC44",
+    1730,
+    1490,
+    "right",
+    "light_pink"
+   ]
+  },
+  "steps": [
+   [
+    "emote",
+    "Autograph Hunter",
+    "!"
+   ],
+   [
+    "come",
+    "Autograph Hunter"
+   ],
+   [
+    "say",
+    "Autograph Hunter",
+    "Sign here! And here. And could you do one for my sister?"
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "Autograph Hunter",
+    "...Who are you?"
+   ],
+   [
+    "say",
+    "",
+    "I'm [NAME]."
+   ],
+   [
+    "say",
+    "Autograph Hunter",
+    "Never heard of you. That's all right. I ask everybody who goes in."
+   ],
+   [
+    "say",
+    "Autograph Hunter",
+    "One of you is going to be famous, and I'll have it from BEFORE. I've got four thousand and nine."
+   ]
+  ]
+ },
+ {
+  "id": "seven_badges",
+  "title": "The way to the plaza — seven badges",
+  "map": "Gym_Plaza",
+  "at": [
+   1770,
+   1830
+  ],
+  "days": "5-60",
+  "times": "M,A",
+  "cast": {
+   "Boy With Badges": [
+    "NPCPreschooler",
+    1750,
+    1820,
+    "right",
+    "yellow"
+   ],
+   "His Gran": [
+    "NPC158",
+    1794,
+    1820,
+    "left",
+    "lilac"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Boy With Badges",
+    "I've got seven badges!"
+   ],
+   [
+    "say",
+    "",
+    "From the Gym Leaders?"
+   ],
+   [
+    "say",
+    "Boy With Badges",
+    "From my gran!"
+   ],
+   [
+    "say",
+    "His Gran",
+    "That one's for swimming. That one's for eating a parsnip."
+   ],
+   [
+    "face",
+    "Boy With Badges",
+    "His Gran"
+   ],
+   [
+    "say",
+    "Boy With Badges",
+    "And that one's for being brave at the dentist."
+   ],
+   [
+    "wait",
+    0.4
+   ],
+   [
+    "face",
+    "His Gran",
+    "player"
+   ],
+   [
+    "say",
+    "His Gran",
+    "There's an eighth. He gets it when he loses a match and doesn't sulk."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "face",
+    "Boy With Badges",
+    "down"
+   ],
+   [
+    "say",
+    "Boy With Badges",
+    "It's a very hard one."
+   ]
+  ]
+ },
+ {
+  "id": "late",
+  "title": "The station — late since the spring",
+  "map": "Port_Silver_Station",
+  "at": [
+   193,
+   240
+  ],
+  "region": "silver",
+  "days": "2-60",
+  "times": "M,A,E",
+  "cast": {
+   "Patient Passenger": [
+    "NPC265",
+    172,
+    232,
+    "up",
+    "aqua"
+   ],
+   "New Passenger": [
+    "NPC210",
+    214,
+    232,
+    "up",
+    "lime"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "New Passenger",
+    "The Goldridge train says LATE. How late is it?"
+   ],
+   [
+    "say",
+    "Patient Passenger",
+    "It's said that since the spring."
+   ],
+   [
+    "say",
+    "New Passenger",
+    "Does it ever come?"
+   ],
+   [
+    "say",
+    "Patient Passenger",
+    "Every hour. On the dot. Nobody knows how to change the sign."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "face",
+    "New Passenger",
+    "Patient Passenger"
+   ],
+   [
+    "say",
+    "New Passenger",
+    "So it's never been late?"
+   ],
+   [
+    "say",
+    "Patient Passenger",
+    "Once. It was terribly confusing. The sign was right."
+   ]
+  ]
+ },
+ {
+  "id": "staring",
+  "title": "The aquarium — don't blink",
+  "map": "Goldridge_Aquarium",
+  "at": [
+   230,
+   150
+  ],
+  "days": "2-60",
+  "times": "M,A",
+  "region": "gold",
+  "cast": {
+   "Staring Champion": [
+    "NPC102",
+    214,
+    130,
+    "up",
+    "yellow"
+   ],
+   "Referee": [
+    "NPC55",
+    250,
+    134,
+    "left",
+    "light_blue"
+   ]
+  },
+  "steps": [
+   [
+    "say",
+    "Referee",
+    "Shh! It's been forty minutes. He's about to blink. I can feel it."
+   ],
+   [
+    "say",
+    "Staring Champion",
+    "I've got him. I've got him on the ropes."
+   ],
+   [
+    "wait",
+    0.5
+   ],
+   [
+    "say",
+    "",
+    "Fish haven't got eyelids."
+   ],
+   [
+    "wait",
+    1.0
+   ],
+   [
+    "face",
+    "Referee",
+    "player"
+   ],
+   [
+    "say",
+    "Referee",
+    "Don't tell him. Not now. He's come so far."
+   ],
+   [
+    "wait",
+    0.6
+   ],
+   [
+    "face",
+    "Staring Champion",
+    "down"
+   ],
+   [
+    "say",
+    "Staring Champion",
+    "Don't tell me WHAT?"
+   ],
+   [
+    "hop",
+    "Referee"
+   ],
+   [
+    "say",
+    "Referee",
+    "AND THE FISH WINS!"
+   ]
+  ]
  }
 ]
