@@ -67,6 +67,7 @@ const SCENES_TO_PRELOAD: Array = [
 	"res://Scenes/Map_Scenes/EX_Hotel.tscn",
 	"res://Scenes/Map_Scenes/EX_Hotel_Room.tscn",
 	"res://Scenes/Map_Scenes/EX_Hub.tscn",
+	"res://Scenes/Map_Scenes/EX_Airfield.tscn",
 	"res://Scenes/Map_Scenes/Goldridge_Aquarium.tscn",
 	"res://Scenes/Map_Scenes/Goldridge_Aquarium_Tunnel.tscn",
 	"res://Scenes/Map_Scenes/Goldridge_Arena.tscn",

@@ -1,0 +1,1198 @@
+{
+  "map": "EX_Desert",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "MR.DEBUG": {
+      "at": [
+        0,
+        0
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I AM MR.DEBUG",
+        "repeat": "I AM MR.DEBUG"
+      },
+      "times": "M,A,E,N"
+    },
+    "Tea Maker Hepzibah": {
+      "at": "Tea",
+      "move": "idle_down",
+      "says": {
+        "meet": "That's the urn. That's THE urn. Two thousand years old, and it still does forty cups. Do you want one? There's cake.",
+        "repeat": "Another? It's the same tea. I've been topping it up since we found it."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "done",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_desert"
+            }
+          ],
+          "first": "They keep milk in there. Thousands of years of mystery, and it's milk. I could've been having milk.",
+          "after": "I've got a shelf in the ice one now. It's the best day of my life. Don't tell my husband."
+        }
+      ]
+    },
+    "Club Treasurer Dunstan": {
+      "at": "Treasurer",
+      "move": "idle_down",
+      "says": {
+        "meet": "I look after the money. The money's in the biscuit tin. The biscuits are in the cash box. It's so that nobody steals the money.",
+        "repeat": "Somebody's stolen the biscuits."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "tin",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_desert_tin_3"
+            }
+          ],
+          "first": "So the tin was in the tomb, for the chocolate ones. I've written it down under \"travel\".",
+          "after": "It's cost us four pounds this week, and gone further than I have."
+        }
+      ]
+    },
+    "Finds Labeller Philberta": {
+      "at": "Dig",
+      "move": "idle_down",
+      "says": {
+        "meet": "I write the labels. That one's a spoon. That one's a spoon. That one's Dunstan's, he wants it back.",
+        "repeat": "We found a very old bit of paper. It said \"SPOON\". So somebody's done this before."
+      },
+      "times": "M,A",
+      "reactions": [
+        {
+          "id": "keys",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_minis"
+            }
+          ],
+          "first": "I've done the tombs a label each. \"TOMB.\" \"TOMB.\" \"FRIDGE.\"",
+          "after": "I wasn't sure about the last one. Then I had a yoghurt."
+        }
+      ]
+    },
+    "Wind Machine Assistant Osgood": {
+      "at": "Wind",
+      "move": "idle_down",
+      "says": {
+        "meet": "Bettina does the wind. She's over at the League today. I'm the colleague. I came back.",
+        "repeat": "It wasn't far. It was two dunes. I had to wait for her to turn it off."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "wind",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_desert_wind"
+            }
+          ],
+          "first": "She let me press it! I've pressed it. I'd like to un-press it, but there's no button for that.",
+          "after": "The dunes were over there this morning."
+        }
+      ]
+    },
+    "Shade Renter Maurice": {
+      "at": "Shade",
+      "move": "idle_down",
+      "says": {
+        "meet": "Shade! Lovely shade! Ten minutes for a coin. It's the same shade that they have in the big hotels.",
+        "repeat": "That bit's free. That's yours. You're standing in it, you brought it with you."
+      },
+      "times": "M,A",
+      "reactions": [
+        {
+          "id": "weather",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_desert_weather"
+            }
+          ],
+          "first": "A cloud came over! I've asked it for a share.",
+          "after": "At night it's ALL shade. I can't compete with that."
+        }
+      ]
+    },
+    "Sun Minder Rosabel": {
+      "at": "Sun",
+      "move": "idle_down",
+      "says": {
+        "meet": "This side's High Pressure. It says so on the machine. So the Fire and Water Pokemon are a bit lighter on their feet. It's 40 degrees. I've only got the one setting.",
+        "repeat": "Cecil's got rain on his side. I can hear him enjoying it."
+      },
+      "times": "M,A",
+      "reactions": [
+        {
+          "id": "weather",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_desert_weather"
+            }
+          ],
+          "first": "I've had a drop of rain on my nose. I've drawn round it.",
+          "after": "We go halves on the Tuesday now. It's a sort of drizzle, with a tan."
+        }
+      ]
+    },
+    "Rain Minder Cecil": {
+      "at": "Rain",
+      "move": "idle_down",
+      "says": {
+        "meet": "Low Pressure, this side. Grass and Lightning Pokemon come up a treat in it. So do my socks.",
+        "repeat": "It isn't rain. It's \"weather\". Rosabel gets \"sunshine\", and I get \"weather\"."
+      },
+      "times": "M,A",
+      "reactions": [
+        {
+          "id": "weather",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_desert_weather"
+            }
+          ],
+          "first": "I dried out for nearly a minute. I didn't know what to do with my hands.",
+          "after": "I've asked Rosabel for a bit of sun, for the washing. She's sending it on Tuesday."
+        }
+      ]
+    },
+    "Rock Seller Edgar": {
+      "at": "Stall",
+      "move": "idle_down",
+      "says": {
+        "meet": "Rocks! Get your rocks! That one's a million years old. That one's a million and ONE. It was his birthday.",
+        "repeat": "I'd take any of them back. There's nowhere that you could buy one cheaper. Look down."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "minis",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_minis"
+            }
+          ],
+          "first": "I sold one! A lady put it in her bag, and then she found out that she couldn't lift the bag.",
+          "after": "She's had to stay. She's got a tent."
+        }
+      ]
+    },
+    "Boat Owner Dudley": {
+      "at": "Boat",
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm waiting for the tide. The sea's just there, look. I'm not carrying her. We've got to meet in the middle.",
+        "repeat": "It came to within ten yards last night. We looked at each other. Then it went home."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "done",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_desert"
+            }
+          ],
+          "first": "Cecil's tipped a bucket under her for me. She floated! Well, she got wet.",
+          "after": "I was at sea for about eleven seconds."
+        }
+      ]
+    },
+    "Duck Minder Thora": {
+      "at": "Duck",
+      "move": "idle_down",
+      "says": {
+        "meet": "That's Gerald's oasis. Gerald's the duck. You can look at it for free, but he'll come over and stand very close.",
+        "repeat": "He doesn't want bread. He wants to be asked."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "minis",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_minis"
+            }
+          ],
+          "first": "Gerald's got a hat. I don't know where he got it. I've not asked, he's very pleased.",
+          "after": "He takes it off when he goes in. He's got manners."
+        }
+      ]
+    },
+    "Night Watcher Alma": {
+      "at": "Night",
+      "move": "idle_down",
+      "says": {
+        "meet": "I do nights. I watch the desert, so that nobody walks off with it. There were three grains missing on Tuesday.",
+        "repeat": "You can hear the tombs at night. It's a hum. Ferdinand says it's \"the pipes\". There aren't any pipes."
+      },
+      "times": "E,N",
+      "reactions": [
+        {
+          "id": "done",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_desert"
+            }
+          ],
+          "first": "I found out what the hum is. It's Obadiah. He hums when he's counting his bread.",
+          "after": "It's rather a nice tune. It's got forty verses."
+        }
+      ]
+    },
+    "Star Counter Sterling": {
+      "at": "Stars",
+      "move": "idle_down",
+      "says": {
+        "meet": "Nine thousand and four. Nine thousand and five. Hello! ...One. Two.",
+        "repeat": "I'd got to nine thousand again. Don't worry. I've got all night. That's when they're on."
+      },
+      "times": "N"
+    }
+  },
+  "opponents": {
+    "Dig Leader Cassandra": {
+      "at": [
+        "Dig_Leader"
+      ],
+      "says": {
+        "meet": "You found us! I'm Cassandra. I run the digging club. We've found an urn. And three tombs, but come and look at the URN. ...Oh, you want to play for the area? Go on, then. House rule, my Active Pokemon has a cup of tea at the end of my turn. It takes a bit of damage off.",
+        "repeat": "Another one? Lovely. I'll put the urn on.",
+        "first_win": "Well! You've beaten the whole digging club. There's more of us, but they're down a hole.",
+        "rematch_win": "You've dug me a hole there. I'll put a label on it.",
+        "loss": "We've struck gold! It's brass. We've struck brass!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 11
+      },
+      "sleeve": "Jellicent",
+      "match_effects": [
+        {
+          "type": "end_of_turn_heal",
+          "amount": 10,
+          "active_only": true,
+          "own_turn_only": true,
+          "applies_to": "opponent"
+        }
+      ],
+      "reactions": [
+        {
+          "id": "bosses",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_desert"
+            }
+          ],
+          "first": "You've been in all three! And? No, don't tell me. Tell me. Don't tell me.",
+          "after": "I've decided that I don't want to know. I'm having such a nice time."
+        }
+      ]
+    },
+    "Sunbather Monica": {
+      "at": [
+        "Spot_1"
+      ],
+      "says": {
+        "meet": "Is it half past yet? I turn over at half past.",
+        "repeat": "It's half past again. It comes round quicker than you'd think.",
+        "first_win": "I'm burnt.",
+        "rematch_win": "I'm done on both sides now.",
+        "loss": "Lovely. I'll have ten more minutes."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Lapras_2",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex3-85",
+          "locked": true
+        }
+      ]
+    },
+    "Heat Lover Reuben": {
+      "at": [
+        "Spot_2"
+      ],
+      "says": {
+        "meet": "Is it just me, or is it chilly? I've brought a jumper.",
+        "repeat": "I've got the other jumper on as well now.",
+        "first_win": "I've gone cold all over.",
+        "rematch_win": "Right, I'm fetching the big coat.",
+        "loss": "Now I'm warm! That's better!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 8
+      },
+      "sleeve": "Lugia_Relic",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex3-85",
+          "locked": true
+        }
+      ]
+    },
+    "Sandal Wearer Evander": {
+      "at": [
+        "Spot_3"
+      ],
+      "says": {
+        "meet": "Socks AND sandals. My feet get the best of both. You're looking at them. Everybody does, in the end.",
+        "repeat": "I've changed the socks. These are the evening ones.",
+        "first_win": "There's sand in both.",
+        "rematch_win": "I've got half the desert in here now.",
+        "loss": "And comfortable, too!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Mew_2",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex3-85",
+          "locked": true
+        }
+      ]
+    },
+    "Raincoat Wearer Muriel": {
+      "at": [
+        "Spot_4"
+      ],
+      "says": {
+        "meet": "I bought this coat eleven years ago. This is the first time it's rained. I've been stood here since breakfast.",
+        "repeat": "It's got a hood! I'm saving the hood.",
+        "first_win": "It's gone right through to my vest.",
+        "rematch_win": "I'll try it with the hood up next time.",
+        "loss": "Dry as a bone!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Mewtwo_ETB",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex3-86",
+          "locked": true
+        }
+      ]
+    },
+    "Puddle Jumper Roland": {
+      "at": [
+        "Spot_5"
+      ],
+      "says": {
+        "meet": "There are five puddles. I've done four. I'm saving the big one. It's a Friday puddle.",
+        "repeat": "I've done all five! They've filled up again. I might never go home.",
+        "first_win": "Splash.",
+        "rematch_win": "I've gone in over my wellies.",
+        "loss": "BOTH FEET! Did you see that?"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 4
+      },
+      "sleeve": "Nidoking",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex3-86",
+          "locked": true
+        }
+      ]
+    },
+    "Storm Watcher Phyllida": {
+      "at": [
+        "Spot_6"
+      ],
+      "says": {
+        "meet": "When it flashes, you count. One, two, three. That's how far away it is. I don't know what the numbers are OF.",
+        "repeat": "I got to nine hundred yesterday. It was somebody taking a photograph.",
+        "first_win": "I felt that one.",
+        "rematch_win": "That was right on top of me.",
+        "loss": "ONE! It's here!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 11
+      },
+      "sleeve": "Oricorio_Red",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex3-86",
+          "locked": true
+        }
+      ]
+    },
+    "New Digger Trudy": {
+      "at": [
+        "Spot_7"
+      ],
+      "says": {
+        "meet": "It's my first day. They gave me a teaspoon. They said you work your way up to a spade.",
+        "repeat": "I've been promoted! It's a dessert spoon.",
+        "first_win": "I've dug myself into that one.",
+        "rematch_win": "I've come up somewhere else entirely.",
+        "loss": "I found something! It was me winning!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Pikachu_Black"
+    },
+    "Sandcastle Architect Ernest": {
+      "at": [
+        "Spot_8"
+      ],
+      "says": {
+        "meet": "It's a two-bedroom sandcastle. It's got a garage. The sea was meant to come at nine, for the moat. It's twenty yards short.",
+        "repeat": "I've added a conservatory. A beetle's moved in. I've asked for a deposit.",
+        "first_win": "It's fallen down. It always starts with the garage.",
+        "rematch_win": "I'll rebuild. I say that every time.",
+        "loss": "And THAT is what you call foundations."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 4
+      },
+      "sleeve": "Pikachu_Power_Grid"
+    },
+    "Lost Postman Derek": {
+      "at": [
+        "Spot_9"
+      ],
+      "says": {
+        "meet": "I've got a letter for \"The Tombs, The Desert\". There's three. I've got ONE letter. Do I tear it up?",
+        "repeat": "I've knocked on all three. Nobody's in. I left a card saying that I'd called. It's a tomb. I felt terrible.",
+        "first_win": "I'll leave you with a neighbour.",
+        "rematch_win": "\"Sorry we missed you.\" I did. Every time.",
+        "loss": "Signed for!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 8
+      },
+      "sleeve": "Pokeball_1_1_Poke",
+      "reactions": [
+        {
+          "id": "keys",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_desert_keys"
+            }
+          ],
+          "first": "It was for Ferdinand! It's a bill. For the electricity. He hasn't got any electricity. It says \"NIL\".",
+          "after": "I've walked four hundred miles with \"NIL\"."
+        }
+      ]
+    },
+    "Ruin Photographer Hilda": {
+      "at": [
+        "Spot_10"
+      ],
+      "says": {
+        "meet": "Hold still. Lovely. Not you, the column. It blinked in the last one.",
+        "repeat": "I've taken two thousand photos of that arch. In one of them, there's a pigeon. It's my best work.",
+        "first_win": "You've come out blurry. I've come out worse.",
+        "rematch_win": "That's one for the album. At the back.",
+        "loss": "Got it! Look at your FACE!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 8
+      },
+      "sleeve": "Pokeball_R"
+    },
+    "Sunburnt Lorcan": {
+      "at": [
+        "Spot_15"
+      ],
+      "says": {
+        "meet": "I'm not burnt. I'm \"glowing\". Don't stand so close, you've got a warm face. My Fire Pokemon have caught it off me. They hit a bit harder.",
+        "repeat": "Is there a mark? I fell asleep with a deck on my chest. There's a rectangle.",
+        "first_win": "Ow. Ow. Not the shoulders.",
+        "rematch_win": "I'm peeling. I'm a new man underneath.",
+        "loss": "HOT! Too hot! Me, I mean!"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Psyduck_3",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex3-85",
+          "locked": true
+        },
+        {
+          "type": "type_damage_bonus",
+          "pokemon_type": "Fire",
+          "amount": 10,
+          "applies_to": "opponent"
+        }
+      ]
+    },
+    "Thunder Collector Gladys": {
+      "at": [
+        "Spot_16"
+      ],
+      "says": {
+        "meet": "I collect thunder. I've got eleven jars. Don't shake that one, that's a Tuesday.",
+        "repeat": "You want to hear it? You can't hear it. If I open it, it's just a jar.",
+        "first_win": "Well, that's let the cat out of the jar.",
+        "rematch_win": "There goes Tuesday.",
+        "loss": "In the jar with you!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "desert",
+            "min": 18
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Rocket_Boss",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex3-86",
+          "locked": true
+        }
+      ]
+    },
+    "Dust Professor Melvin": {
+      "at": [
+        "Spot_11"
+      ],
+      "says": {
+        "meet": "I'm a professor of dust. People think it's all the same. THAT'S sand. THIS is dust. This is... no, that's a biscuit.",
+        "repeat": "I had a sneeze last week. I lost eleven years of work.",
+        "first_win": "I'll have to sweep all that up.",
+        "rematch_win": "You've swept me up again.",
+        "loss": "And now YOU'RE history. It's mostly dust."
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Solrock_Lunatone"
+    },
+    "Dune Listener Hermione": {
+      "at": [
+        "Spot_12"
+      ],
+      "says": {
+        "meet": "Shh! The dunes sing at this time of day. That's a low C. That's Dudley, in his boat.",
+        "repeat": "It did a whole chorus last night. I clapped, and it stopped. It's shy.",
+        "first_win": "That was a sad song.",
+        "rematch_win": "It's gone to a minor key.",
+        "loss": "Did you hear that? That was applause!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "desert",
+            "min": 24
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Substitute"
+    },
+    "Mirage Expert Luther": {
+      "at": [
+        "Spot_13"
+      ],
+      "says": {
+        "meet": "There's a lake behind you. No, don't look, it'll go. It always goes.",
+        "repeat": "I bought a house here. Three bedrooms, lovely garden. I went to put the bins out, and it'd gone.",
+        "first_win": "You've vanished into the distance. I've vanished. Somebody's vanished.",
+        "rematch_win": "I could have sworn that I was winning.",
+        "loss": "I was here the whole time!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "desert",
+            "min": 18
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Type_Green"
+    },
+    "Tomb Guide Brenda": {
+      "at": [
+        "Spot_14"
+      ],
+      "says": {
+        "meet": "Tomb tours! On your left, a door. That's the tour. They won't let me in. It's a very good door.",
+        "repeat": "I've got a new bit. I knock on it now. The four o'clock group went wild.",
+        "first_win": "And that concludes the tour.",
+        "rematch_win": "Please leave by the way that you came in.",
+        "loss": "Mind your head! I did say!"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Van_Gogh_Eevee"
+    },
+    "Rival Digger Ethel": {
+      "at": [
+        "Spot_17"
+      ],
+      "says": {
+        "meet": "I'm from the OTHER digging club. The Shallow Digging Society. We've got a kettle. It's only four years old, but it's got a light on it.",
+        "repeat": "I'm not jealous of the urn. I've drawn a picture of it, and I've stuck pins in it. They're drawing pins. It's on a noticeboard.",
+        "first_win": "Don't tell Cassandra.",
+        "rematch_win": "She's going to put this in the newsletter. She's got a newsletter.",
+        "loss": "Shallow and proud!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "desert",
+            "min": 30
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Weezing"
+    },
+    "Cactus Gardener Edwina": {
+      "at": [
+        "Spot_19"
+      ],
+      "says": {
+        "meet": "I water them once a year. It's today! I've been looking forward to it since the last one.",
+        "repeat": "I've done them. Same time next year?",
+        "first_win": "That's stung.",
+        "rematch_win": "Stung twice. I've got tweezers.",
+        "loss": "A lovely bit of growth, that."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "24_Larvitar",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex3-85",
+          "locked": true
+        }
+      ]
+    },
+    "Barefoot Runner Dorian": {
+      "at": [
+        "Spot_18"
+      ],
+      "says": {
+        "meet": "Can't stop! Sand's hot! Ow! Ow! We'll have to play while I'm hopping! Ow!",
+        "repeat": "I bought shoes. They've melted.",
+        "first_win": "OW! That one wasn't the sand.",
+        "rematch_win": "I'll just stand in the sea for a bit.",
+        "loss": "Ow! Yes! Ow!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 4
+      },
+      "sleeve": "Bulbasaur",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex3-85",
+          "locked": true
+        }
+      ]
+    },
+    "Tower Counter Georgette": {
+      "at": [
+        "Spot_20"
+      ],
+      "says": {
+        "meet": "Forty-one steps. I count them every morning, in case somebody's taken one.",
+        "repeat": "Forty-one again. You can't be too careful.",
+        "first_win": "That's knocked me down a step or two.",
+        "rematch_win": "Right back to the bottom.",
+        "loss": "Up, up, up!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 4
+      },
+      "sleeve": "Charizard_Crimson"
+    },
+    "Shovel Counter Franklin": {
+      "at": [
+        "Spot_28"
+      ],
+      "says": {
+        "meet": "There's twelve shovels. I've got eleven. I've dug for the other one, but I needed the shovel.",
+        "repeat": "I've found it! I was leaning on it.",
+        "first_win": "You've buried me.",
+        "rematch_win": "Buried again. With the right shovel, too.",
+        "loss": "Clang! Hit something hard!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 4
+      },
+      "sleeve": "Ditto"
+    },
+    "Hole Inspector Pauline": {
+      "at": [
+        "Spot_29"
+      ],
+      "says": {
+        "meet": "I inspect the holes. That one's passed. That one's too deep. That one's just Franklin's lunch.",
+        "repeat": "I've failed one. It was going the wrong way.",
+        "first_win": "I'll have to fill this in. In triplicate.",
+        "rematch_win": "That's a very deep loss. Tidy sides, though.",
+        "loss": "Passed! With a certificate."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 8
+      },
+      "sleeve": "Eeveelutions_5"
+    },
+    "Rug Tester Irwin": {
+      "at": [
+        "Spot_26"
+      ],
+      "says": {
+        "meet": "I've sat on forty rugs, and not one of them's flown. This one did a sort of ripple.",
+        "repeat": "It was the wind. Bettina says sorry.",
+        "first_win": "The rug's been pulled out from under me. I tested that as well.",
+        "rematch_win": "Back on the floor.",
+        "loss": "Did you feel that? We went UP!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Electrode"
+    },
+    "Duck Fan Hattie": {
+      "at": [
+        "Spot_31"
+      ],
+      "says": {
+        "meet": "I'm here for Gerald. I've got his autograph. It's a wet foot.",
+        "repeat": "He looked at me! Then he looked at a leaf. But ME first!",
+        "first_win": "Gerald saw that.",
+        "rematch_win": "He's turned his back. I'd do the same.",
+        "loss": "Gerald! Did you see? He's asleep."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 8
+      },
+      "sleeve": "Energy_Fighting"
+    },
+    "Moon Dust Sweeper Selwyn": {
+      "at": [
+        "Spot_33"
+      ],
+      "says": {
+        "meet": "Moon dust. It blows over from the space lot. I sweep it back, and they sweep it back. We've never met.",
+        "repeat": "They've sent it back in an envelope. With a note. \"YOURS.\"",
+        "first_win": "Dusted.",
+        "rematch_win": "I've missed a bit. All of it.",
+        "loss": "Spotless!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 4
+      },
+      "sleeve": "Espeon_Timeless"
+    },
+    "Long Way Walker Nathaniel": {
+      "at": [
+        "Spot_35"
+      ],
+      "says": {
+        "meet": "I've been walking for two days. That tower's always on the left. I'm starting to think that it's a ring road.",
+        "repeat": "I tried going the other way. Now it's on the right.",
+        "first_win": "I'll take a shortcut home.",
+        "rematch_win": "The shortcut was longer.",
+        "loss": "I'm getting somewhere at last!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Gengar_Flowers"
+    },
+    "Weather Vane Seller Jocelyn": {
+      "at": [
+        "Spot_36"
+      ],
+      "says": {
+        "meet": "Sun, rain, snow, or \"changeable\"? I sell a lot of \"changeable\". It just spins.",
+        "repeat": "I had one that said \"FISH\". I don't know whose that was.",
+        "first_win": "I didn't see that coming, and I've got nineteen vanes.",
+        "rematch_win": "It's turned on me again.",
+        "loss": "Set fair!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 4
+      },
+      "sleeve": "Karp"
+    },
+    "Terrace Sitter Vincent": {
+      "at": [
+        "Spot_24"
+      ],
+      "says": {
+        "meet": "I got here early for the seat. There's nothing on. It's still a very good seat.",
+        "repeat": "Still nothing on. The interval was nice.",
+        "first_win": "I'd like my money back.",
+        "rematch_win": "Is this the second half? It's just like the first.",
+        "loss": "Encore!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 11
+      },
+      "sleeve": "Lightning_ETB"
+    },
+    "Twin Tester Nora": {
+      "at": [
+        "Spot_22"
+      ],
+      "says": {
+        "meet": "I've got one that cheers and one that cheers. I don't know which is which. They don't either.",
+        "repeat": "I put a sticker on one of them. They've both got it now.",
+        "first_win": "They're still cheering. They don't know that we've lost.",
+        "rematch_win": "They cheered for YOU. Both of them.",
+        "loss": "Give me a P! Give me the other one!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 8
+      },
+      "sleeve": "Magnemite"
+    },
+    "Pillar Hugger Jethro": {
+      "at": [
+        "Spot_30"
+      ],
+      "says": {
+        "meet": "Don't make me let go. It was leaning when I got here. I leaned back. That was Monday.",
+        "repeat": "I let go for a sandwich. It didn't fall. I'm a bit hurt, actually.",
+        "first_win": "I've lost, and I can't feel my arms.",
+        "rematch_win": "It's leaning the other way now. So am I.",
+        "loss": "It HELD!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "desert",
+        "min": 11
+      },
+      "sleeve": "Mew_5"
+    },
+    "Sea Lover Kirsten": {
+      "at": [
+        "Spot_32"
+      ],
+      "says": {
+        "meet": "I came to the desert to get away from the sea. It followed me. It's just over there. It's pretending to be a pond.",
+        "repeat": "It's moved closer. I've seen it.",
+        "first_win": "It's gone right over my head.",
+        "rematch_win": "Soaked. In a DESERT.",
+        "loss": "And out goes the tide!"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Minun"
+    },
+    "Chilli Eater Maxwell": {
+      "at": [
+        "Spot_21"
+      ],
+      "says": {
+        "meet": "It's a chilli. You eat it in the heat, and it cools you down. That's what the man said. He was selling them. I can't see.",
+        "repeat": "I've had another. I can hear colours.",
+        "first_win": "MILK. Has anybody got MILK?",
+        "rematch_win": "There's milk in the tomb? THERE'S MILK IN THE TOMB?",
+        "loss": "Hot stuff!"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Onions_Far_G"
+    },
+    "Bin Archaeologist Tilda": {
+      "at": [
+        "Spot_23"
+      ],
+      "says": {
+        "meet": "Never mind tombs. You want the BINS. Two thousand years ago, somebody threw away a perfectly good chair.",
+        "repeat": "I've found a second chair. I'm four short of a dinner party.",
+        "first_win": "Well, that's me in the bin.",
+        "rematch_win": "Recycled.",
+        "loss": "One player's rubbish is my treasure!"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "PikaPikachu_BL"
+    },
+    "Dragon Spotter Zachary": {
+      "at": [
+        "Spot_25"
+      ],
+      "says": {
+        "meet": "I'm spotting dragons. There's one. No, that's a kite. There's one! No, that's the same kite.",
+        "repeat": "I've written down \"KITE\" forty-one times.",
+        "first_win": "Didn't spot that.",
+        "rematch_win": "That one came from behind the kite.",
+        "loss": "SPOTTED!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "desert",
+            "min": 18
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Pikachu_Face"
+    },
+    "Midnight Gardener Viola": {
+      "at": [
+        "Spot_38"
+      ],
+      "says": {
+        "meet": "They only open in the dark. So I don't look. I can hear them being smug.",
+        "repeat": "I looked. They shut. I've apologised.",
+        "first_win": "Nipped in the bud.",
+        "rematch_win": "I'll have to start from seed.",
+        "loss": "Full bloom!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "desert",
+            "min": 18
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Pikachu_Yurutoo",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex3-86",
+          "locked": true
+        }
+      ]
+    },
+    "Shadow Seller Jarvis": {
+      "at": [
+        "Spot_34"
+      ],
+      "says": {
+        "meet": "Maurice rents out the shade. I sell the shadows. That one of yours has got years left in it.",
+        "repeat": "I'll swap you. This one's longer, but only until tea.",
+        "first_win": "It's gone. It was attached to me.",
+        "rematch_win": "Nothing up my sleeve. Nothing anywhere.",
+        "loss": "A shadow of your former self!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "desert",
+            "min": 18
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Pokeball_1_4_Master"
+    },
+    "Megaphone Tourist Glenda": {
+      "at": [
+        "Spot_37"
+      ],
+      "says": {
+        "meet": "IS THIS THE QUIET BIT? They told me that there was a quiet bit!",
+        "repeat": "I've found the quiet bit. IT'S LOVELY.",
+        "first_win": "oh.",
+        "rematch_win": "I'll have to have a quiet word with myself. I'M NOT GOOD AT THOSE.",
+        "loss": "DID EVERYBODY SEE THAT?"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "desert",
+            "min": 24
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Pokemon_Sprites"
+    },
+    "Cave Bat Counter Ike": {
+      "at": [
+        "Spot_27"
+      ],
+      "says": {
+        "meet": "There's six hundred and nine bats. I've named them all Keith. It saves time.",
+        "repeat": "Six hundred and ten. Welcome, Keith.",
+        "first_win": "Every Keith saw that.",
+        "rematch_win": "I've lost count. I'll start again. Keith...",
+        "loss": "Go on, Keith!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "desert",
+            "min": 24
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Raichu_2"
+    }
+  }
+}

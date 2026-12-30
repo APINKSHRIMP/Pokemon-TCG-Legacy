@@ -43,7 +43,10 @@ ROOMS.update(rooms_train.ROOMS)
 ROOMS.update(rooms_silver.ROOMS)
 ROOMS.update(rooms_arena.ROOMS)
 for path in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "area_*.py"))):   # one file for each area of the EX League and Holon
-    ROOMS.update(importlib.import_module(os.path.basename(path)[:-3]).MAPS)
+    try:
+        ROOMS.update(importlib.import_module(os.path.basename(path)[:-3]).MAPS)
+    except SyntaxError as broken:        # somebody is in the middle of changing it
+        print("LEFT OUT", broken)
 
 
 def look(room, folder):

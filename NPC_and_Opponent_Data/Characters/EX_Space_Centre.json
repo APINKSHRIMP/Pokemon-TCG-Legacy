@@ -1,0 +1,216 @@
+{
+  "map": "EX_Space_Centre",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "Navigator Ignatia": {
+      "at": "Desk_Left",
+      "move": "idle_down",
+      "says": {
+        "meet": "I steer the rocket. It isn't going anywhere, so it's going very well.",
+        "repeat": "Left a bit. No. It's still in the same place. Perfect."
+      },
+      "times": "M,A,E,N",
+      "reactions": [
+        {
+          "id": "later",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_space_sandwich"
+            }
+          ],
+          "first": "I've got a plate now. It's screwed down.",
+          "after": "Cheese and pickle. We're bang on course."
+        }
+      ]
+    },
+    "Biscuit Arm Operator Thomasina": {
+      "at": "Arm",
+      "move": "idle_down",
+      "says": {
+        "meet": "It's a very careful arm. It can pick up a biscuit from here, and put it down there.",
+        "repeat": "I could walk over there. That's not science."
+      },
+      "times": "M,A,E"
+    },
+    "Quiet Technician Leander": {
+      "at": "Desk_Right",
+      "move": "idle_down",
+      "says": {
+        "meet": "Shh. It's a very delicate moment. The otters are about to wake up.",
+        "repeat": "Shh."
+      },
+      "times": "M,A,E,N",
+      "reactions": [
+        {
+          "id": "later",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_space_launch"
+            }
+          ],
+          "first": "We missed it. The otter had pups. We missed the ROCKET.",
+          "after": "Four pups. One's called Four Minutes."
+        }
+      ]
+    }
+  },
+  "opponents": {
+    "Mission Controller Octavia": {
+      "at": [
+        "Octavia"
+      ],
+      "says": {
+        "meet": "This is Mission Control. Nobody panic. I've got it on a badge. Everybody here draws two cards a turn. It's called a briefing.",
+        "repeat": "This is Mission Control. Still nobody panic. Two cards a turn, as before.",
+        "first_win": "Houses, we have a problem. I always get that wrong.",
+        "rematch_win": "I'm calm. I'm calm. Who put a mug on the big button?",
+        "loss": "That's one small win for me. It's a big one, actually."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 12
+      },
+      "sleeve": "151_ETB",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex8-91",
+          "locked": true
+        },
+        {
+          "type": "draw_count",
+          "count": 2
+        }
+      ],
+      "reactions": [
+        {
+          "id": "later",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_space_launch"
+            }
+          ],
+          "first": "It went UP! I didn't touch anything! That's the secret! Shall we celebrate? Two cards a turn.",
+          "after": "I've got a new badge. It says \"PANIC A LITTLE\". Two cards a turn?"
+        }
+      ]
+    },
+    "Button Presser Ursula": {
+      "at": [
+        "Spot_1"
+      ],
+      "says": {
+        "meet": "They've got a button here nobody's allowed to press. It's quite a soft one.",
+        "repeat": "I pressed it. It does the blinds.",
+        "first_win": "I've pressed the wrong one.",
+        "rematch_win": "There's a button for this. It's called \"off\".",
+        "loss": "CLICK! Oh, that felt lovely!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Ancient"
+    },
+    "Otter Fan Barnum": {
+      "at": [
+        "Spot_2"
+      ],
+      "says": {
+        "meet": "I only came in for the film. They hold hands when they sleep. The otters. Not the engineers.",
+        "repeat": "It's the bit with the stone! Quick, before the bit with the stone!",
+        "first_win": "I'm floating on my back about it.",
+        "rematch_win": "I need to hold somebody's hand.",
+        "loss": "Slippery! That's the word for me!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Celestial_Umbreon"
+    },
+    "Backup Astronaut Peregrine": {
+      "at": [
+        "Spot_3"
+      ],
+      "says": {
+        "meet": "I go if Minerva can't. She's never had a cold. I've sat next to people with colds.",
+        "repeat": "I waved a feather at her. Nothing. She's made of iron.",
+        "first_win": "Second again. I've got a shelf for it.",
+        "rematch_win": "I'll wait here. I'm good at waiting here.",
+        "loss": "FIRST? Me? Can I sit down? Can I sit in the SEAT?"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Charmander_ETB"
+    },
+    "Battery Tester Luna": {
+      "at": [
+        "Spot_4"
+      ],
+      "says": {
+        "meet": "I test the batteries. With my tongue. That one's thine. FINE. That one's fine.",
+        "repeat": "Double A. Triple A. That's not a noise I make on purpose.",
+        "first_win": "Flat.",
+        "rematch_win": "Put me in the drawer with the other ones.",
+        "loss": "Full power! I can taste blue!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 30
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Eevee_And_Eeveelutions"
+    },
+    "Form Filler Selene": {
+      "at": [
+        "Spot_5"
+      ],
+      "says": {
+        "meet": "To go to space you need a form. To change a form you need a different form.",
+        "repeat": "Is that a one or a seven? The rocket went to the wrong moon over that.",
+        "first_win": "Rejected. In triplicate.",
+        "rematch_win": "I'll file that under L.",
+        "loss": "Approved! And stamped! I love the stamp!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 30
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Eeveelutions_ETB_2"
+    }
+  }
+}

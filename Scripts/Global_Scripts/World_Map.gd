@@ -5,7 +5,7 @@ extends CanvasLayer
 ##
 ## One picture holds the whole world; World_Map.json says where every area and every building's icon is on it.
 ## Scripts/Utilities/Room_Builder/world_map.py draws the picture and writes that file. Areas the player has not
-## been to lie under a mist. A place in OWN_PICTURES shows its own picture while the player is there.
+## been to lie under a mist. The mine and the EX League have a picture of their own (_own_picture), shown while the player is there.
 ##
 ## Blips are a snapshot taken when the phone opens - nothing on the map moves while it is up:
 ##   - the current map uses its LIVE actors, where they are standing right now;
@@ -114,10 +114,10 @@ static var _story_regex: RegEx = null
 # ─── THE PICTURES ─────────────────────────────────────────────────────────────
 ## The world is saved at one pixel for every two picture px.
 const WORLD_PX : float = 2.0
-## Underground places with a picture of their own: picture_px = world_px * scale.
-const OWN_PICTURES := {
-	"Goldridge_Mine": {"scale": 0.8, "texture": "res://Image_Assets/Map_Maps/Goldridge_Mine.png"},
-}
+## Pictures of their own: "places" are the outdoor maps on them (as in _areas), "rooms" where each indoor map's icon is.
+const MINE_PICTURE := {"texture": "res://Image_Assets/Map_Maps/Goldridge_Mine.png", "places": {"Goldridge_Mine": {"scale": 0.8, "offset": [0, 0]}}, "rooms": {}}
+const LEAGUE_TEXTURE := "res://Image_Assets/Map_Maps/EX_League.png"
+const LEAGUE_PATH := "res://Map_Data/League_Map.json"
 
 # ─── TWEAKABLE: place names and mist ──────────────────────────────────────────
 const NAME_SIZE      : int   = 12
@@ -191,6 +191,7 @@ const PAD_TRIGGER_DEADZONE : float = 0.15
 const LAYER : int = 175
 
 static var _open: WorldMap = null
+static var _league: Dictionary = {}
 static var _places: Dictionary = {}   # World_Map.json: see _place_data()
 
 # ─── Nodes ───────────────────────────────────────────────────────────────────
@@ -229,7 +230,7 @@ var _time: float = 0.0
 ## Each blip: {"pos": Vector2 picture px, "colour": Color, "radius": float, "kind": String,
 ## "phase": float}.
 var _blip_list: Array[Dictionary] = []
-var _own := ""                       # the place in OWN_PICTURES that is open, "" for the world
+var _own := {}                       # the _own_picture that is open, {} for the world
 var _pic_image: Image = null         # the picture's pixels, for keeping blips off trees and water
 var _pic_px: float = WORLD_PX        # picture px per pixel of it
 var _blocked: Dictionary = {}        # BLOCKED_COLOURS as RGBA ints, for a quick lookup
@@ -270,7 +271,7 @@ static func area_for(map_name: String) -> String:
 		return map_name
 	if _icons().has(map_name):
 		return _icons()[map_name][0]
-	return ""
+	return ExLeague.HUB if _own_picture(map_name).get("texture", "") == LEAGUE_TEXTURE else ""
 
 
 ## What the place a map belongs to is called.
@@ -299,16 +300,33 @@ static func _place_data() -> Dictionary:
 	return _places
 
 
-static func _icon_at(map_name: String) -> Vector2:
-	var at: Array = _icons()[map_name][1]
+func _icon_at(map_name: String) -> Vector2:
+	var at: Array = _icons()[map_name][1] if _own.is_empty() else _own["rooms"][map_name]
 	return Vector2(at[0], at[1])
 
 
+## The picture with this map on it that isn't the world, or {}.
+static func _own_picture(map_name: String) -> Dictionary:
+	if _league.is_empty():
+		_league = JSON.parse_string(FileAccess.get_file_as_string(LEAGUE_PATH))
+		_league["texture"] = LEAGUE_TEXTURE
+	for picture: Dictionary in [MINE_PICTURE, _league]:
+		if picture["places"].has(map_name) or picture["rooms"].has(map_name):
+			return picture
+	return {}
+
+
+func _outdoor_maps() -> Array:
+	return _own["places"].keys() if not _own.is_empty() else _areas().keys().filter(func(area: String) -> bool: return _areas()[area].has("scale"))
+
+
+func _rooms() -> Array:
+	return _own["rooms"].keys() if not _own.is_empty() else _icons().keys()
+
+
 ## A spot in an outdoor map, on the picture.
-static func _on_picture(area: String, world_pos: Vector2) -> Vector2:
-	if OWN_PICTURES.has(area):
-		return world_pos * float(OWN_PICTURES[area]["scale"])
-	var place: Dictionary = _areas()[area]
+func _on_picture(area: String, world_pos: Vector2) -> Vector2:
+	var place: Dictionary = _areas()[area] if _own.is_empty() else _own["places"][area]
 	return world_pos * float(place["scale"]) + Vector2(place["offset"][0], place["offset"][1])
 
 
@@ -382,13 +400,13 @@ func _build() -> void:
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_content.modulate.a = 0.0
 	_screen.add_child(_content)
-	_own = MapManager.get_map_data() if OWN_PICTURES.has(MapManager.get_map_data()) else ""
-	var path: String = MAP_TEXTURE if _own == "" else OWN_PICTURES[_own]["texture"]
+	_own = _own_picture(MapManager.get_map_data())
+	var path: String = MAP_TEXTURE if _own.is_empty() else _own["texture"]
 	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
 	if tex == null:
 		push_warning("WorldMap: map picture missing at %s (needs importing?)" % path)
 	else:
-		_pic_px = WORLD_PX if _own == "" else 1.0
+		_pic_px = WORLD_PX if _own.is_empty() else 1.0
 		var pic := TextureRect.new()
 		pic.texture = tex
 		_pic_image = PhoneCall._readable_image(tex)
@@ -402,7 +420,7 @@ func _build() -> void:
 		pic.size = tex.get_size() * _pic_px
 		_bounds = Rect2(Vector2.ZERO, pic.size)
 		_zoom_min = maxf(hole.size.x / pic.size.x, hole.size.y / pic.size.y)
-		if _own == "":
+		if _own.is_empty():
 			pic.material = _mist_material(tex)
 		_content.add_child(pic)
 
@@ -413,8 +431,7 @@ func _build() -> void:
 	_blips.modulate.a = 0.0
 	_blips.draw.connect(_draw_blips.bind(_blips, false))
 	_screen.add_child(_blips)
-	if _own == "":
-		_build_names()
+	_build_names()
 	_player_blip = Control.new()
 	_player_blip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_player_blip.size = hole.size
@@ -458,8 +475,11 @@ func _build_names() -> void:
 	_names = Control.new()
 	_names.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_blips.add_child(_names)
-	for area: String in _areas():
-		var place: Dictionary = _areas()[area]
+	var places: Dictionary = _areas() if _own.is_empty() else _own["places"]
+	for area: String in places:
+		var place: Dictionary = places[area]
+		if not place.has("name"):
+			continue
 		var plate := StyleBoxFlat.new()
 		plate.bg_color = UITheme.col_a("chip_bg", 0.88)
 		plate.set_corner_radius_all(8)
@@ -468,7 +488,7 @@ func _build_names() -> void:
 		plate.content_margin_top = NAME_PAD.y
 		plate.content_margin_bottom = NAME_PAD.y
 		var label := Label.new()
-		UIKit.set_label(label, "small_label", String(place["name"]) if is_area_unlocked(area) else UNKNOWN_NAME, "chip_fg", NAME_SIZE)
+		UIKit.set_label(label, "small_label", String(place["name"]) if is_area_unlocked(area_for(area)) else UNKNOWN_NAME, "chip_fg", NAME_SIZE)
 		label.add_theme_stylebox_override("normal", plate)
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		label.set_meta("at", Vector2(place["label"][0], place["label"][1]))
@@ -886,7 +906,7 @@ func _process(delta: float) -> void:
 func _start_view() -> void:
 	_zoom = ZOOM_DEFAULT
 	_centre = _bounds.get_center()
-	if _own == "":
+	if _own.is_empty():
 		_centre = Vector2(_areas()[FIRST_AREA]["label"][0], _areas()[FIRST_AREA]["label"][1])
 	for b in _blip_list:
 		if b["kind"] == "player":
@@ -944,13 +964,10 @@ func _collect_blips() -> void:
 	var time: String = GameState.get_time()
 	var indoors: Dictionary = {}   # icon Vector2 -> Array of blips, laid out side by side at the end
 
-	var maps: Array = [_own]
-	if _own == "":
-		maps = _areas().keys().filter(func(area: String) -> bool: return _areas()[area].has("scale")) + _icons().keys()
-	for map_name: String in maps:
-		if not is_area_unlocked(area_for(map_name)):
+	for map_name: String in _outdoor_maps() + _rooms():
+		if _own.is_empty() and not is_area_unlocked(area_for(map_name)):
 			continue
-		var is_interior := _own == "" and _icons().has(map_name)
+		var is_interior := map_name in _rooms()
 		var actors: Array[Dictionary] = _live_actors() if map_name == current \
 			else _scheduled_actors(map_name, date, time, constants)
 		for a in actors:
@@ -968,12 +985,12 @@ func _collect_blips() -> void:
 
 	# The player, last so they draw over everyone.
 	var me := {"kind": "player", "colour": COL_PLAYER, "radius": PLAYER_RADIUS, "phase": 0.0}
-	if _own == "" and _icons().has(current):
+	if current in _rooms():
 		var icon := _icon_at(current)
 		if not indoors.has(icon):
 			indoors[icon] = []
 		indoors[icon].append(me)
-	elif (_own != "" or _areas().has(current)) and _player != null and is_instance_valid(_player):
+	elif current in _outdoor_maps() and _player != null and is_instance_valid(_player):
 		me["pos"] = _off_blocked(_on_picture(current, (_player as Node2D).global_position))
 		_blip_list.append(me)
 
@@ -1144,7 +1161,7 @@ func _load_constants() -> Dictionary:
 ## The player's blip is on a canvas of its own, over the place names.
 func _draw_blips(canvas: Control, player_only: bool) -> void:
 	var pulse_t: float = _time * TAU / PULSE_TIME
-	var small: float = 1.0 if _own != "" else clampf(remap(_zoom, _zoom_min, DOTS_FULL_ZOOM, DOTS_SMALL, 1.0), DOTS_SMALL, 1.0)
+	var small: float = 1.0 if not _own.is_empty() else clampf(remap(_zoom, _zoom_min, DOTS_FULL_ZOOM, DOTS_SMALL, 1.0), DOTS_SMALL, 1.0)
 	for b in _blip_list:
 		if (b["kind"] == "player") != player_only:
 			continue

@@ -7,7 +7,7 @@ import colorsys
 import os
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 FOLDER = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../Image_Assets/Map_Objects/Plane"))
 VIEW = os.path.join(FOLDER, "../../Backgrounds_And_Borders/Plane_View.webp")
@@ -64,22 +64,45 @@ def plane(door_open=True, holon=False):
     return im.crop(im.getbbox())
 
 
+def seaplane():
+    """The red one on two floats, lying at the pier in Port Silver."""
+    im = plane(door_open=False)
+    out = Image.new("RGBA", (im.width, im.height + 12))
+    d = ImageDraw.Draw(out)
+    for x0, x1, y in ((60, 230, 136), (104, 196, 178)):
+        for x in (x0 + 34, x1 - 30) if y < 150 else ():
+            d.line((x, y - 26, x, y), fill=INK, width=6)
+            d.line((x, y - 26, x, y), fill=(206, 206, 220, 255), width=2)
+        d.rounded_rectangle((x0, y - 2, x1, y + 16), 8, fill=(240, 240, 248, 255), outline=INK, width=2)
+        d.rectangle((x0 + 8, y + 8, x1 - 8, y + 11), fill=RED)
+    out.alpha_composite(im)
+    return out
+
+
+## The wing and what hangs under it, along the outline.
+WING = ((1058, 210), (1108, 212), (1133, 235), (1169, 291), (1206, 315), (1431, 360), (1664, 405), (1664, 727), (1616, 689), (1531, 623), (1381, 621), (1327, 612), (1326, 581), (1423, 545),
+        (1349, 499), (1244, 502), (1178, 494), (1176, 473), (1258, 438), (1108, 336), (1108, 328), (1093, 323), (1093, 314))
+WING_TINTS = ((0.0, (12, 8, 14)), (0.25, (58, 18, 34)), (0.6, (188, 58, 66)), (0.75, (222, 74, 82)), (0.86, (255, 100, 100)), (1.0, (255, 206, 196)))
+
+
 def red_wing(im):
-    """The view out of the window has the plane's own wing in it."""
+    """The view out of the window has the plane's own wing in it. Done once: afterwards it is red."""
     px = np.array(im.convert("RGB")).astype(float)
-    h, w = px.shape[:2]
-    ys, xs = np.indices((h, w))
-    grey = (px.max(2) - px.min(2) < 74) & (px[:, :, 2] + 6 >= px[:, :, 0])
-    edge_top = np.interp(np.arange(w), [w * 0.635, w * 0.665, w * 0.71, w], [h * 0.21, h * 0.22, h * 0.335, h * 0.435])
-    edge_low = np.interp(np.arange(w), [w * 0.635, w * 0.66, w * 0.705, w * 0.80, w], [h * 0.24, h * 0.36, h * 0.54, h * 0.67, h * 0.80])
-    wing = grey & (xs > w * 0.635) & (ys > edge_top[None, :]) & (ys < edge_low[None, :])
-    light = px.mean(2, keepdims=True) / 255
-    tint = np.clip(np.concatenate([light * 175 + 88, light * 118 - 2, light * 118 + 8], 2), 0, 255)
-    px[wing] = tint[wing]
-    return Image.fromarray(px.astype(np.uint8)), wing
+    shape = Image.new("L", im.size)
+    ImageDraw.Draw(shape).polygon(WING, fill=255)
+    wing = np.asarray(shape.filter(ImageFilter.MinFilter(3))) > 0
+    light = px.mean(2) / 255
+    red = np.stack([np.interp(light, [k for k, _ in WING_TINTS], [c[i] for _, c in WING_TINTS]) for i in range(3)], 2)
+    px[wing] = red[wing]
+    return Image.fromarray(px.round().astype(np.uint8))
 
 
 if __name__ == "__main__":
     for name, holon in (("Red", False), ("Blue", True)):
         plane(True, holon).save(os.path.join(FOLDER, name + "_Open.png"))
         plane(False, holon).save(os.path.join(FOLDER, name + ".png"))
+    flip = plane(False).transpose(Image.FLIP_LEFT_RIGHT)
+    flip.resize((flip.width // 2, flip.height // 2), Image.NEAREST).save(CROSSING, lossless=True)
+    view = Image.open(VIEW)
+    if view.convert("RGB").getpixel((1500, 470))[2] > 150:
+        red_wing(view).save(VIEW, quality=95)

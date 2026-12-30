@@ -624,8 +624,8 @@ def boats(t):
     t.boat(gallop, x, base)
     t.extra["Boats/Moored"][2].alpha_composite(Image.open(train + "Sea_Gallop_Open_Lights.webp").convert("RGBA"), (x - gallop.width // 2, base - gallop.height))
     # the seaplane from the EX League, nose to the harbour wall
-    from map_ex_hub import plane_picture
-    t.boat(plane_picture(floats=True), PIER[0] - 104, 2232)
+    from planes import seaplane
+    t.boat(seaplane(), PIER[0] - 176, 2250)
     # the big one, under the cranes
     t.boat(drawn("1a_ship", 1, 720, colours=40), 500, 2356)
     for n, x, y in ((1, 2560, 2150), (4, 2480, 2300), (1, 1440, 2290)):

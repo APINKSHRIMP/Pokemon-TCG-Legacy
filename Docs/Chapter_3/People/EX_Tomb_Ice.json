@@ -1,0 +1,140 @@
+{
+ "map": "EX_Tomb_Ice",
+ "area": "desert",
+ "code": "TombIce",
+ "coin": "EX Tomb Ice",
+ "emblems": [
+  "peak"
+ ],
+ "waves": [
+  0,
+  4,
+  8,
+  11,
+  0,
+  18,
+  24,
+  30,
+  34
+ ],
+ "npcs": [
+  {
+   "name": "Ice Lolly Seller Gwendoline",
+   "look": "f 2 pink|t-shirt white|jeans aqua|light|beanie purple|ice cream 22",
+   "colour": "light_pink",
+   "at": "Spot_2",
+   "move": "idle_down",
+   "says": {
+    "meet": "Isidora lets me have the corner. I bring them in soft, and they go out hard. I don't ask how.",
+    "repeat": "I had one break a tooth. It wasn't mine. Nobody's come back for it."
+   },
+   "type": "food_seller",
+   "shop_id": "beach_desserts",
+   "times": "M,A,E"
+  },
+  {
+   "name": "Too Warm Stanislaus",
+   "look": "m 2 black|t-shirt red|shorts black|dark|sun hat|flask 23",
+   "colour": "light_red",
+   "at": "Spot_1",
+   "move": "idle_down",
+   "says": {
+    "meet": "I only came in for a minute. That was on Monday. I can't feel my knees, and I've never been happier.",
+    "repeat": "Shut the door! You'll let the outside in!"
+   },
+   "times": "M,A"
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Tomb Keeper Isidora",
+   "look": "f 1 cyan|turtleneck white|long skirt blue|pale|bonnet|lantern 40",
+   "colour": "light_blue",
+   "at": "Keeper",
+   "stars": 5,
+   "prizes": 6,
+   "deck": "Behind The Milk",
+   "cards": "4 ex5-97, 2 ex5-94, 4 ex5-61, 3 ex5-12, 4 ex5-73, 2 ex5-34, 4 ex16-80, 3 ex16-83, 3 ex14-73, 2 ex15-79, 2 ex14-78, 2 ex10-88, 2 ex15-83, 1 ex16-75, 1 ex16-73, 1 ex16-74, 20 ex1-106",
+   "says": {
+    "meet": "In or out, please, you're letting the cold go. I'm Isidora. My brothers got the dry ones. I got the one with the milk in. It's good for the skin, and for Water Pokemon. They take a bit less damage in here.",
+    "repeat": "Back for another? Mind the step. It isn't a step, it's the floor. It's just slippy.",
+    "first_win": "Well, that's thawed me out. Do you want a yoghurt? It's got a date on it, but nobody can read the alphabet.",
+    "rematch_win": "You've beaten me twice. I'm going to stand in the sun and have a think.",
+    "loss": "Ice cold! I've been wanting to say that since we got the keys."
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex5-89",
+     "locked": true
+    },
+    {
+     "type": "type_damage_reduction",
+     "pokemon_type": "Water",
+     "amount": 10,
+     "applies_to": "opponent"
+    },
+    {
+     "type": "attack_damage_bonus",
+     "amount": 10,
+     "applies_to": "opponent"
+    }
+   ],
+   "cash": 400,
+   "music": "Medium Battle (PMDRT Mt Freeze)",
+   "reactions": [
+    {
+     "id": "end",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_desert_answer"
+      }
+     ],
+     "first": "Hepzibah has got the top shelf now. She's put a doily on it. There's a doily in my tomb.",
+     "after": "I quite like it. I've ordered a second doily."
+    }
+   ],
+   "wave": 9,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Penguin Impressionist Sylvia",
+   "look": "f 1 blue|classy black|pants and boots black|pale|beanie black|shell 18",
+   "colour": "light_blue",
+   "at": "Spot_4",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Waddle Waddle Slide",
+   "core": "3 ex5-15+, 2 ex5-25, 3 ex5-34+",
+   "says": {
+    "meet": "Watch this. That's a penguin. And this is a penguin from the front.",
+    "repeat": "I've got a new one. It's a penguin, but he's had some news.",
+    "first_win": "He's fallen over.",
+    "rematch_win": "That's a penguin going home early.",
+    "loss": "And he SLIDES!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Yoghurt Guard Terrence",
+   "look": "m 4 brown|jumpsuit alt blue|jumpsuit alt blue|medium|youngster yellow|flag 15",
+   "colour": "dark_blue",
+   "at": "Spot_5",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "It's Got My Name On",
+   "core": "3 ex5-12+, 2 ex3-32+, 2 ex5-25",
+   "says": {
+    "meet": "Halt! Whose yoghurt is it? It's a simple question. There've been incidents.",
+    "repeat": "I'm down to half rations. It was my own yoghurt. I had to let myself off.",
+    "first_win": "You can have the strawberry one.",
+    "rematch_win": "Take the lot. Leave the spoon.",
+    "loss": "Hands off the yoghurt!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 6
+  }
+ ]
+}

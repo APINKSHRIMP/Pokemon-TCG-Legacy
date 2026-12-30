@@ -1,0 +1,1158 @@
+{
+ "map": "EX_Desert",
+ "area": "desert",
+ "code": "Desert",
+ "coin": "EX Desert",
+ "emblems": [
+  "lantern",
+  "crystal",
+  "cup",
+  "picks",
+  "card"
+ ],
+ "waves": [
+  0,
+  4,
+  8,
+  11,
+  0,
+  18,
+  24,
+  30,
+  34
+ ],
+ "npcs": [
+  {
+   "name": "MR.DEBUG",
+   "at": [
+    0,
+    0
+   ],
+   "move": "idle_down",
+   "times": "M,A,E,N",
+   "says": {
+    "meet": "I AM MR.DEBUG",
+    "repeat": "I AM MR.DEBUG"
+   }
+  },
+  {
+   "name": "Tea Maker Hepzibah",
+   "look": "f 4 white|v-neck green|long skirt black|light|bonnet|teapot 4",
+   "colour": "light_red",
+   "at": "Tea",
+   "move": "idle_down",
+   "says": {
+    "meet": "That's the urn. That's THE urn. Two thousand years old, and it still does forty cups. Do you want one? There's cake.",
+    "repeat": "Another? It's the same tea. I've been topping it up since we found it."
+   },
+   "type": "food_seller",
+   "shop_id": "gold_inn_food",
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "done",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_desert"
+      }
+     ],
+     "first": "They keep milk in there. Thousands of years of mystery, and it's milk. I could've been having milk.",
+     "after": "I've got a shelf in the ice one now. It's the best day of my life. Don't tell my husband."
+    }
+   ]
+  },
+  {
+   "name": "Club Treasurer Dunstan",
+   "look": "m 3 white|vest wine|formal brown|pale|glasses blue|notebook 9",
+   "colour": "grey",
+   "at": "Treasurer",
+   "move": "idle_down",
+   "says": {
+    "meet": "I look after the money. The money's in the biscuit tin. The biscuits are in the cash box. It's so that nobody steals the money.",
+    "repeat": "Somebody's stolen the biscuits."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "tin",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_desert_tin_3"
+      }
+     ],
+     "first": "So the tin was in the tomb, for the chocolate ones. I've written it down under \"travel\".",
+     "after": "It's cost us four pounds this week, and gone further than I have."
+    }
+   ]
+  },
+  {
+   "name": "Finds Labeller Philberta",
+   "look": "f 2 ginger|t-shirt white|jumpsuit alt blue|medium|straw hat|notebook 12",
+   "colour": "aqua",
+   "at": "Dig",
+   "move": "idle_down",
+   "says": {
+    "meet": "I write the labels. That one's a spoon. That one's a spoon. That one's Dunstan's, he wants it back.",
+    "repeat": "We found a very old bit of paper. It said \"SPOON\". So somebody's done this before."
+   },
+   "times": "M,A",
+   "reactions": [
+    {
+     "id": "keys",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_minis"
+      }
+     ],
+     "first": "I've done the tombs a label each. \"TOMB.\" \"TOMB.\" \"FRIDGE.\"",
+     "after": "I wasn't sure about the last one. Then I had a yoghurt."
+    }
+   ]
+  },
+  {
+   "name": "Wind Machine Assistant Osgood",
+   "look": "m 1 blond|jumpsuit red|jumpsuit red|light|headband|goggles 1",
+   "colour": "light_red",
+   "at": "Wind",
+   "move": "idle_down",
+   "says": {
+    "meet": "Bettina does the wind. She's over at the League today. I'm the colleague. I came back.",
+    "repeat": "It wasn't far. It was two dunes. I had to wait for her to turn it off."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "wind",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_desert_wind"
+      }
+     ],
+     "first": "She let me press it! I've pressed it. I'd like to un-press it, but there's no button for that.",
+     "after": "The dunes were over there this morning."
+    }
+   ]
+  },
+  {
+   "name": "Shade Renter Maurice",
+   "look": "m 4 black|shirt combo blue|shorts white|dark|sun hat|umbrella 21",
+   "colour": "orange",
+   "at": "Shade",
+   "move": "idle_down",
+   "says": {
+    "meet": "Shade! Lovely shade! Ten minutes for a coin. It's the same shade that they have in the big hotels.",
+    "repeat": "That bit's free. That's yours. You're standing in it, you brought it with you."
+   },
+   "times": "M,A",
+   "reactions": [
+    {
+     "id": "weather",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_desert_weather"
+      }
+     ],
+     "first": "A cloud came over! I've asked it for a share.",
+     "after": "At night it's ALL shade. I can't compete with that."
+    }
+   ]
+  },
+  {
+   "name": "Sun Minder Rosabel",
+   "look": "f 1 ginger|v-neck yellow|shorts red|medium|sun hat|flask 14",
+   "colour": "yellow",
+   "at": "Sun",
+   "move": "idle_down",
+   "says": {
+    "meet": "This side's High Pressure. It says so on the machine. So the Fire and Water Pokemon are a bit lighter on their feet. It's 40 degrees. I've only got the one setting.",
+    "repeat": "Cecil's got rain on his side. I can hear him enjoying it."
+   },
+   "times": "M,A",
+   "reactions": [
+    {
+     "id": "weather",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_desert_weather"
+      }
+     ],
+     "first": "I've had a drop of rain on my nose. I've drawn round it.",
+     "after": "We go halves on the Tuesday now. It's a sort of drizzle, with a tan."
+    }
+   ]
+  },
+  {
+   "name": "Rain Minder Cecil",
+   "look": "m 2 blue|trench navy|pants and boots navy|pale|beanie black|umbrella 29",
+   "colour": "light_blue",
+   "at": "Rain",
+   "move": "idle_down",
+   "says": {
+    "meet": "Low Pressure, this side. Grass and Lightning Pokemon come up a treat in it. So do my socks.",
+    "repeat": "It isn't rain. It's \"weather\". Rosabel gets \"sunshine\", and I get \"weather\"."
+   },
+   "times": "M,A",
+   "reactions": [
+    {
+     "id": "weather",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_desert_weather"
+      }
+     ],
+     "first": "I dried out for nearly a minute. I didn't know what to do with my hands.",
+     "after": "I've asked Rosabel for a bit of sun, for the washing. She's sending it on Tuesday."
+    }
+   ]
+  },
+  {
+   "name": "Rock Seller Edgar",
+   "look": "m 3 brown|open jacket green|jeans grey|medium|feather hat|scales 17",
+   "colour": "green",
+   "at": "Stall",
+   "move": "idle_down",
+   "says": {
+    "meet": "Rocks! Get your rocks! That one's a million years old. That one's a million and ONE. It was his birthday.",
+    "repeat": "I'd take any of them back. There's nowhere that you could buy one cheaper. Look down."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "minis",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_minis"
+      }
+     ],
+     "first": "I sold one! A lady put it in her bag, and then she found out that she couldn't lift the bag.",
+     "after": "She's had to stay. She's got a tent."
+    }
+   ]
+  },
+  {
+   "name": "Boat Owner Dudley",
+   "look": "m 4 white|turtleneck white|pants and boots navy|light|youngster blue|telescope 23",
+   "colour": "dark_blue",
+   "at": "Boat",
+   "move": "idle_down",
+   "says": {
+    "meet": "I'm waiting for the tide. The sea's just there, look. I'm not carrying her. We've got to meet in the middle.",
+    "repeat": "It came to within ten yards last night. We looked at each other. Then it went home."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "done",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_desert"
+      }
+     ],
+     "first": "Cecil's tipped a bucket under her for me. She floated! Well, she got wet.",
+     "after": "I was at sea for about eleven seconds."
+    }
+   ]
+  },
+  {
+   "name": "Duck Minder Thora",
+   "look": "f 3 black|scarf yellow|capri aqua|dark|headband|bread 26",
+   "colour": "lime",
+   "at": "Duck",
+   "move": "idle_down",
+   "says": {
+    "meet": "That's Gerald's oasis. Gerald's the duck. You can look at it for free, but he'll come over and stand very close.",
+    "repeat": "He doesn't want bread. He wants to be asked."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "minis",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_minis"
+      }
+     ],
+     "first": "Gerald's got a hat. I don't know where he got it. I've not asked, he's very pleased.",
+     "after": "He takes it off when he goes in. He's got manners."
+    }
+   ]
+  },
+  {
+   "name": "Night Watcher Alma",
+   "look": "f 4 white|scarf brown|long skirt purple|dark|bonnet|lantern 28",
+   "colour": "dark_blue",
+   "at": "Night",
+   "move": "idle_down",
+   "times": "E,N",
+   "says": {
+    "meet": "I do nights. I watch the desert, so that nobody walks off with it. There were three grains missing on Tuesday.",
+    "repeat": "You can hear the tombs at night. It's a hum. Ferdinand says it's \"the pipes\". There aren't any pipes."
+   },
+   "reactions": [
+    {
+     "id": "done",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_desert"
+      }
+     ],
+     "first": "I found out what the hum is. It's Obadiah. He hums when he's counting his bread.",
+     "after": "It's rather a nice tune. It's got forty verses."
+    }
+   ]
+  },
+  {
+   "name": "Star Counter Sterling",
+   "look": "m 1 black|trench navy|jeans navy|light|beanie purple|telescope 23",
+   "colour": "light_blue",
+   "at": "Stars",
+   "move": "idle_down",
+   "times": "N",
+   "says": {
+    "meet": "Nine thousand and four. Nine thousand and five. Hello! ...One. Two.",
+    "repeat": "I'd got to nine thousand again. Don't worry. I've got all night. That's when they're on."
+   }
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Dig Leader Cassandra",
+   "look": "f 2 ginger|vest brown|pants and boots beige|light|mining|spade 30",
+   "colour": "orange",
+   "at": "Dig_Leader",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "The Urn Comes First",
+   "cards": "4 ex3-78, 3 ex3-46, 2 ex3-4, 4 ex5-53, 3 ex5-31, 2 ex5-24, 4 ex1-89, 2 ex5-92, 3 ex1-86, 2 ex1-92, 2 ex1-91, 4 ex2-88, 1 ex6-88, 1 ex1-90, 10 ex1-105, 5 ex1-109, 4 ex1-104, 4 ex1-107",
+   "says": {
+    "meet": "You found us! I'm Cassandra. I run the digging club. We've found an urn. And three tombs, but come and look at the URN. ...Oh, you want to play for the area? Go on, then. House rule, my Active Pokemon has a cup of tea at the end of my turn. It takes a bit of damage off.",
+    "repeat": "Another one? Lovely. I'll put the urn on.",
+    "first_win": "Well! You've beaten the whole digging club. There's more of us, but they're down a hole.",
+    "rematch_win": "You've dug me a hole there. I'll put a label on it.",
+    "loss": "We've struck gold! It's brass. We've struck brass!"
+   },
+   "effects": [
+    {
+     "type": "end_of_turn_heal",
+     "amount": 10,
+     "active_only": true,
+     "own_turn_only": true,
+     "applies_to": "opponent"
+    }
+   ],
+   "reactions": [
+    {
+     "id": "bosses",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_boss_desert"
+      }
+     ],
+     "first": "You've been in all three! And? No, don't tell me. Tell me. Don't tell me.",
+     "after": "I've decided that I don't want to know. I'm having such a nice time."
+    }
+   ],
+   "wave": 4
+  },
+  {
+   "name": "Sunbather Monica",
+   "look": "f 3 blond|t-shirt red|shorts white|medium|sun hat|goggles 6",
+   "colour": "light_pink",
+   "at": "Spot_1",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Turn Over At Half Past",
+   "cards": "3 ex3-12, 4 ex3-69, 3 ex3-24, 4 ex5-81, 3 ex5-22, 3 ex3-72, 4 ex1-89, 2 ex1-83, 3 ex1-86, 3 ex1-92, 3 ex1-91, 2 ex3-88, 1 ex1-88, 22 ex1-108",
+   "says": {
+    "meet": "Is it half past yet? I turn over at half past.",
+    "repeat": "It's half past again. It comes round quicker than you'd think.",
+    "first_win": "I'm burnt.",
+    "rematch_win": "I'm done on both sides now.",
+    "loss": "Lovely. I'll have ten more minutes."
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex3-85",
+     "locked": true
+    }
+   ]
+  },
+  {
+   "name": "Heat Lover Reuben",
+   "look": "m 1 red|turtleneck wine|jeans black|pale|beanie black|mug 7",
+   "colour": "dark_red",
+   "at": "Spot_2",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Is It Just Me",
+   "cards": "4 ex3-98, 2 ex3-99, 3 ex3-100, 4 ex3-59, 3 ex3-34, 2 ex3-12, 4 ex1-89, 2 ex5-92, 3 ex1-86, 2 ex1-92, 2 ex1-91, 4 ex2-88, 1 ex6-88, 1 ex1-90, 20 ex1-108, 3 ex1-93",
+   "says": {
+    "meet": "Is it just me, or is it chilly? I've brought a jumper.",
+    "repeat": "I've got the other jumper on as well now.",
+    "first_win": "I've gone cold all over.",
+    "rematch_win": "Right, I'm fetching the big coat.",
+    "loss": "Now I'm warm! That's better!"
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex3-85",
+     "locked": true
+    }
+   ],
+   "wave": 3
+  },
+  {
+   "name": "Sandal Wearer Evander",
+   "look": "m 2 brown|collared blue|shorts white|pale|straw hat|camera 11",
+   "colour": "light_blue",
+   "at": "Spot_3",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Socks And Sandals",
+   "cards": "4 ex3-53, 3 ex3-3, 4 ex3-58, 3 ex3-39, 4 ex3-60, 2 ex3-32, 4 ex1-89, 2 ex1-83, 3 ex1-86, 3 ex1-92, 3 ex1-91, 2 ex3-88, 1 ex1-88, 22 ex1-106",
+   "says": {
+    "meet": "Socks AND sandals. My feet get the best of both. You're looking at them. Everybody does, in the end.",
+    "repeat": "I've changed the socks. These are the evening ones.",
+    "first_win": "There's sand in both.",
+    "rematch_win": "I've got half the desert in here now.",
+    "loss": "And comfortable, too!"
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex3-85",
+     "locked": true
+    }
+   ]
+  },
+  {
+   "name": "Raincoat Wearer Muriel",
+   "look": "f 4 brown|trench red|jeans blue|light|flower blue|umbrella 28",
+   "colour": "yellow",
+   "at": "Spot_4",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Lovely Weather For It",
+   "cards": "4 ex5-57, 3 ex5-38, 4 ex3-62, 3 ex3-35, 2 ex5-67, 2 ex5-69, 4 ex1-89, 2 ex1-83, 3 ex1-86, 3 ex1-92, 3 ex1-91, 2 ex3-88, 1 ex1-88, 24 ex1-109",
+   "says": {
+    "meet": "I bought this coat eleven years ago. This is the first time it's rained. I've been stood here since breakfast.",
+    "repeat": "It's got a hood! I'm saving the hood.",
+    "first_win": "It's gone right through to my vest.",
+    "rematch_win": "I'll try it with the hood up next time.",
+    "loss": "Dry as a bone!"
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex3-86",
+     "locked": true
+    }
+   ]
+  },
+  {
+   "name": "Puddle Jumper Roland",
+   "look": "m 3 blond|hoodie green|shorts blue|light|youngster blue|bucket 15",
+   "colour": "lime",
+   "at": "Spot_5",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Both Feet",
+   "cards": "4 ex5-76, 3 ex5-20, 4 ex5-68, 3 ex5-35, 2 ex5-16, 2 ex5-27, 4 ex1-89, 2 ex1-83, 3 ex1-86, 3 ex1-92, 3 ex1-91, 2 ex3-88, 1 ex1-88, 24 ex1-104",
+   "says": {
+    "meet": "There are five puddles. I've done four. I'm saving the big one. It's a Friday puddle.",
+    "repeat": "I've done all five! They've filled up again. I might never go home.",
+    "first_win": "Splash.",
+    "rematch_win": "I've gone in over my wellies.",
+    "loss": "BOTH FEET! Did you see that?"
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex3-86",
+     "locked": true
+    }
+   ],
+   "wave": 2
+  },
+  {
+   "name": "Storm Watcher Phyllida",
+   "look": "f 1 purple|trench purple|pencil skirt grey|pale|glasses blue|telescope 32",
+   "colour": "purple",
+   "at": "Spot_6",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Count The Seconds",
+   "cards": "4 ex3-64, 3 ex3-27, 2 ex3-89, 4 ex5-80, 3 ex5-5, 2 ex3-7, 4 ex1-89, 2 ex5-92, 3 ex1-86, 2 ex1-92, 2 ex1-91, 4 ex2-88, 1 ex6-88, 1 ex1-90, 23 ex1-109",
+   "says": {
+    "meet": "When it flashes, you count. One, two, three. That's how far away it is. I don't know what the numbers are OF.",
+    "repeat": "I got to nine hundred yesterday. It was somebody taking a photograph.",
+    "first_win": "I felt that one.",
+    "rematch_win": "That was right on top of me.",
+    "loss": "ONE! It's here!"
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex3-86",
+     "locked": true
+    }
+   ],
+   "wave": 4
+  },
+  {
+   "name": "New Digger Trudy",
+   "look": "f 2 black|tank green|jumpsuit alt yellow|dark|mining|spade 38",
+   "colour": "green",
+   "at": "Spot_7",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Dug With A Teaspoon",
+   "cards": "4 ex3-55, 3 ex3-29, 2 ex3-5, 4 ex5-70, 3 ex5-46, 2 ex5-102, 4 ex1-89, 2 ex1-83, 3 ex1-86, 3 ex1-92, 3 ex1-91, 2 ex3-88, 1 ex1-88, 24 ex1-105",
+   "says": {
+    "meet": "It's my first day. They gave me a teaspoon. They said you work your way up to a spade.",
+    "repeat": "I've been promoted! It's a dessert spoon.",
+    "first_win": "I've dug myself into that one.",
+    "rematch_win": "I've come up somewhere else entirely.",
+    "loss": "I found something! It was me winning!"
+   }
+  },
+  {
+   "name": "Sandcastle Architect Ernest",
+   "look": "m 4 brown|collared white|formal grey|medium|beret|spade 41",
+   "colour": "white",
+   "at": "Spot_8",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Planning Permission",
+   "cards": "4 ex5-64, 3 ex5-41, 2 ex5-9, 4 ex5-66, 3 ex5-10, 2 ex5-13, 4 ex1-89, 2 ex1-83, 3 ex1-86, 3 ex1-92, 3 ex1-91, 2 ex3-88, 1 ex1-88, 4 ex1-104, 20 ex1-105",
+   "says": {
+    "meet": "It's a two-bedroom sandcastle. It's got a garage. The sea was meant to come at nine, for the moat. It's twenty yards short.",
+    "repeat": "I've added a conservatory. A beetle's moved in. I've asked for a deposit.",
+    "first_win": "It's fallen down. It always starts with the garage.",
+    "rematch_win": "I'll rebuild. I say that every time.",
+    "loss": "And THAT is what you call foundations."
+   },
+   "wave": 2
+  },
+  {
+   "name": "Lost Postman Derek",
+   "look": "m 1 brown|vest blue|shorts black|light|youngster blue|notebook 3",
+   "colour": "dark_blue",
+   "at": "Spot_9",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Return To Sender",
+   "cards": "4 ex3-76, 3 ex3-45, 4 ex5-60, 3 ex5-33, 4 ex3-75, 3 ex3-2, 2 ex3-16, 4 ex1-89, 2 ex1-83, 3 ex1-86, 3 ex1-92, 3 ex1-91, 2 ex3-88, 1 ex1-88, 7 ex1-106, 7 ex1-109, 5 ex1-107",
+   "says": {
+    "meet": "I've got a letter for \"The Tombs, The Desert\". There's three. I've got ONE letter. Do I tear it up?",
+    "repeat": "I've knocked on all three. Nobody's in. I left a card saying that I'd called. It's a tomb. I felt terrible.",
+    "first_win": "I'll leave you with a neighbour.",
+    "rematch_win": "\"Sorry we missed you.\" I did. Every time.",
+    "loss": "Signed for!"
+   },
+   "reactions": [
+    {
+     "id": "keys",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_desert_keys"
+      }
+     ],
+     "first": "It was for Ferdinand! It's a bill. For the electricity. He hasn't got any electricity. It says \"NIL\".",
+     "after": "I've walked four hundred miles with \"NIL\"."
+    }
+   ],
+   "wave": 3
+  },
+  {
+   "name": "Ruin Photographer Hilda",
+   "look": "f 3 red|turtleneck white|capri beige|medium|beret|camera 20",
+   "colour": "light_purple",
+   "at": "Spot_10",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Say Cheese, Statue",
+   "cards": "4 ex5-82, 3 ex5-39, 2 ex5-6, 4 ex5-63, 3 ex5-101, 3 ex5-48, 4 ex1-89, 2 ex1-83, 3 ex1-86, 3 ex1-92, 3 ex1-91, 2 ex3-88, 1 ex1-88, 23 ex1-107",
+   "says": {
+    "meet": "Hold still. Lovely. Not you, the column. It blinked in the last one.",
+    "repeat": "I've taken two thousand photos of that arch. In one of them, there's a pigeon. It's my best work.",
+    "first_win": "You've come out blurry. I've come out worse.",
+    "rematch_win": "That's one for the album. At the back.",
+    "loss": "Got it! Look at your FACE!"
+   },
+   "wave": 3
+  },
+  {
+   "name": "Sunburnt Lorcan",
+   "look": "m 3 ginger|tank red|shorts red|pale|headband|flask 25",
+   "colour": "dark_red",
+   "at": "Spot_15",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Don't Touch My Shoulders",
+   "cards": "4 ex3-98, 2 ex3-99, 3 ex3-100, 4 ex5-81, 2 ex5-96, 1 ex5-22, 4 ex16-80, 3 ex16-83, 2 ex15-79, 3 ex14-73, 2 ex14-78, 1 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 20 ex16-108, 2 ex16-89",
+   "says": {
+    "meet": "I'm not burnt. I'm \"glowing\". Don't stand so close, you've got a warm face. My Fire Pokemon have caught it off me. They hit a bit harder.",
+    "repeat": "Is there a mark? I fell asleep with a deck on my chest. There's a rectangle.",
+    "first_win": "Ow. Ow. Not the shoulders.",
+    "rematch_win": "I'm peeling. I'm a new man underneath.",
+    "loss": "HOT! Too hot! Me, I mean!"
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex3-85",
+     "locked": true
+    },
+    {
+     "type": "type_damage_bonus",
+     "pokemon_type": "Fire",
+     "amount": 10,
+     "applies_to": "opponent"
+    }
+   ],
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Thunder Collector Gladys",
+   "look": "f 1 white|jumpsuit yellow|jumpsuit yellow|light|glasses red|net 36",
+   "colour": "yellow",
+   "at": "Spot_16",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "One Elephant, Two Elephant",
+   "cards": "4 ex3-64, 2 ex3-27, 3 ex3-89, 3 ex5-57, 2 ex5-38, 3 ex5-80, 2 ex5-5, 4 ex16-80, 3 ex16-83, 2 ex15-79, 3 ex14-73, 2 ex14-78, 1 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 19 ex1-109",
+   "says": {
+    "meet": "I collect thunder. I've got eleven jars. Don't shake that one, that's a Tuesday.",
+    "repeat": "You want to hear it? You can't hear it. If I open it, it's just a jar.",
+    "first_win": "Well, that's let the cat out of the jar.",
+    "rematch_win": "There goes Tuesday.",
+    "loss": "In the jar with you!"
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex3-86",
+     "locked": true
+    }
+   ],
+   "requires": "flag: ex_minis",
+   "wave": 6
+  },
+  {
+   "name": "Dust Professor Melvin",
+   "look": "m 2 white|classy beige|formal brown|pale|glasses blue|reader 39",
+   "colour": "grey",
+   "at": "Spot_11",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Dust To Dust",
+   "cards": "4 ex5-72, 4 ex5-1, 4 ex3-68, 3 ex3-18, 2 ex3-11, 3 ex5-32, 4 ex16-80, 3 ex16-83, 3 ex14-73, 2 ex10-88, 3 ex15-83, 3 ex14-78, 1 ex1-82, 2 ex1-84, 15 ex16-107, 4 ex16-104",
+   "says": {
+    "meet": "I'm a professor of dust. People think it's all the same. THAT'S sand. THIS is dust. This is... no, that's a biscuit.",
+    "repeat": "I had a sneeze last week. I lost eleven years of work.",
+    "first_win": "I'll have to sweep all that up.",
+    "rematch_win": "You've swept me up again.",
+    "loss": "And now YOU'RE history. It's mostly dust."
+   },
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Dune Listener Hermione",
+   "look": "f 4 cyan|scarf blue|long skirt purple|dark|headband|shell 18",
+   "colour": "light_purple",
+   "at": "Spot_12",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "It's Singing, Listen",
+   "cards": "4 ex3-78, 3 ex3-46, 3 ex3-15, 1 ex3-4, 4 ex3-26, 1 ex3-14, 2 ex3-90, 4 ex16-80, 3 ex16-83, 2 ex15-79, 3 ex14-73, 2 ex14-78, 1 ex10-88, 2 ex15-83, 4 ex13-90, 6 ex16-104, 7 ex1-109, 4 ex16-106, 4 ex14-88",
+   "says": {
+    "meet": "Shh! The dunes sing at this time of day. That's a low C. That's Dudley, in his boat.",
+    "repeat": "It did a whole chorus last night. I clapped, and it stopped. It's shy.",
+    "first_win": "That was a sad song.",
+    "rematch_win": "It's gone to a minor key.",
+    "loss": "Did you hear that? That was applause!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 7
+  },
+  {
+   "name": "Mirage Expert Luther",
+   "look": "m 1 purple|lord purple|formal grey|medium|fedora|map 33",
+   "colour": "purple",
+   "at": "Spot_13",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "It Was Right There",
+   "cards": "4 ex5-83, 2 ex5-36, 3 ex5-3, 4 ex5-62, 3 ex5-50, 2 ex5-7, 4 ex16-80, 3 ex16-83, 2 ex15-79, 3 ex14-73, 2 ex14-78, 1 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 20 ex16-104",
+   "says": {
+    "meet": "There's a lake behind you. No, don't look, it'll go. It always goes.",
+    "repeat": "I bought a house here. Three bedrooms, lovely garden. I went to put the bins out, and it'd gone.",
+    "first_win": "You've vanished into the distance. I've vanished. Somebody's vanished.",
+    "rematch_win": "I could have sworn that I was winning.",
+    "loss": "I was here the whole time!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 6
+  },
+  {
+   "name": "Tomb Guide Brenda",
+   "look": "f 2 blond|collared white|capri navy|medium|bonnet|flag 14",
+   "colour": "orange",
+   "at": "Spot_14",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Mind Your Heads",
+   "cards": "3 ex5-93, 4 ex3-55, 2 ex3-30, 2 ex3-91, 4 ex5-64, 2 ex5-41, 2 ex5-9, 4 ex16-80, 3 ex16-83, 2 ex15-79, 3 ex14-73, 2 ex14-78, 1 ex10-88, 2 ex15-83, 4 ex13-90, 20 ex1-105",
+   "says": {
+    "meet": "Tomb tours! On your left, a door. That's the tour. They won't let me in. It's a very good door.",
+    "repeat": "I've got a new bit. I knock on it now. The four o'clock group went wild.",
+    "first_win": "And that concludes the tour.",
+    "rematch_win": "Please leave by the way that you came in.",
+    "loss": "Mind your head! I did say!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Rival Digger Ethel",
+   "look": "f 3 pink|vest black|pants and boots grey|light|mining|pickaxe 36",
+   "colour": "lilac",
+   "at": "Spot_17",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "We Dug It First",
+   "cards": "4 ex3-50, 3 ex3-41, 3 ex3-19, 1 ex3-10, 4 ex3-93, 4 ex16-80, 3 ex16-83, 2 ex15-79, 3 ex14-73, 2 ex14-78, 1 ex10-88, 2 ex15-83, 4 ex13-90, 9 ex16-108, 7 ex16-106, 3 ex16-89, 4 ex14-88, 1 ex16-75",
+   "says": {
+    "meet": "I'm from the OTHER digging club. The Shallow Digging Society. We've got a kettle. It's only four years old, but it's got a light on it.",
+    "repeat": "I'm not jealous of the urn. I've drawn a picture of it, and I've stuck pins in it. They're drawing pins. It's on a noticeboard.",
+    "first_win": "Don't tell Cassandra.",
+    "rematch_win": "She's going to put this in the newsletter. She's got a newsletter.",
+    "loss": "Shallow and proud!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 8
+  },
+  {
+   "name": "Cactus Gardener Edwina",
+   "look": "f 4 green|vest brown|jumpsuit alt green|light|straw hat|bucket 16",
+   "colour": "lime",
+   "at": "Spot_19",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Water Once A Year",
+   "core": "3 ex3-31+, 3 ex3-38+, 2 ex3-9",
+   "says": {
+    "meet": "I water them once a year. It's today! I've been looking forward to it since the last one.",
+    "repeat": "I've done them. Same time next year?",
+    "first_win": "That's stung.",
+    "rematch_win": "Stung twice. I've got tweezers.",
+    "loss": "A lovely bit of growth, that."
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex3-85",
+     "locked": true
+    }
+   ]
+  },
+  {
+   "name": "Barefoot Runner Dorian",
+   "look": "m 3 cyan|tank navy|shorts black|medium|headband|flask 23",
+   "colour": "light_blue",
+   "at": "Spot_18",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Ow Ow Ow Ow",
+   "core": "3 ex3-40+, 3 ex3-48+, 2 ex5-23",
+   "says": {
+    "meet": "Can't stop! Sand's hot! Ow! Ow! We'll have to play while I'm hopping! Ow!",
+    "repeat": "I bought shoes. They've melted.",
+    "first_win": "OW! That one wasn't the sand.",
+    "rematch_win": "I'll just stand in the sea for a bit.",
+    "loss": "Ow! Yes! Ow!"
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex3-85",
+     "locked": true
+    }
+   ],
+   "wave": 2
+  },
+  {
+   "name": "Tower Counter Georgette",
+   "look": "f 1 brown|collared navy|capri beige|pale|glasses red|notebook 12",
+   "colour": "aqua",
+   "at": "Spot_20",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Forty-One Steps",
+   "core": "3 ex3-6+, 3 ex5-2+, 2 ex5-17",
+   "says": {
+    "meet": "Forty-one steps. I count them every morning, in case somebody's taken one.",
+    "repeat": "Forty-one again. You can't be too careful.",
+    "first_win": "That's knocked me down a step or two.",
+    "rematch_win": "Right back to the bottom.",
+    "loss": "Up, up, up!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Shovel Counter Franklin",
+   "look": "m 2 ginger|jumpsuit alt yellow|jumpsuit alt yellow|dark|mining|spade 41",
+   "colour": "yellow",
+   "at": "Spot_28",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Who's Got Number Six",
+   "core": "3 ex3-28+, 3 ex3-17+, 2 ex3-21",
+   "says": {
+    "meet": "There's twelve shovels. I've got eleven. I've dug for the other one, but I needed the shovel.",
+    "repeat": "I've found it! I was leaning on it.",
+    "first_win": "You've buried me.",
+    "rematch_win": "Buried again. With the right shovel, too.",
+    "loss": "Clang! Hit something hard!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Hole Inspector Pauline",
+   "look": "f 3 white|t-shirt blue|jumpsuit alt yellow|medium|mining|flag 14",
+   "colour": "orange",
+   "at": "Spot_29",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "It's Definitely A Hole",
+   "core": "3 ex5-42+, 3 ex5-31+, 2 ex5-24",
+   "says": {
+    "meet": "I inspect the holes. That one's passed. That one's too deep. That one's just Franklin's lunch.",
+    "repeat": "I've failed one. It was going the wrong way.",
+    "first_win": "I'll have to fill this in. In triplicate.",
+    "rematch_win": "That's a very deep loss. Tidy sides, though.",
+    "loss": "Passed! With a certificate."
+   },
+   "wave": 3
+  },
+  {
+   "name": "Rug Tester Irwin",
+   "look": "m 4 blue|shirt combo wine|capri black|light|bonnet|mug 7",
+   "colour": "wine",
+   "at": "Spot_26",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "It Doesn't Fly",
+   "core": "3 ex3-2+, 3 ex5-38+, 2 ex3-16",
+   "says": {
+    "meet": "I've sat on forty rugs, and not one of them's flown. This one did a sort of ripple.",
+    "repeat": "It was the wind. Bettina says sorry.",
+    "first_win": "The rug's been pulled out from under me. I tested that as well.",
+    "rematch_win": "Back on the floor.",
+    "loss": "Did you feel that? We went UP!"
+   }
+  },
+  {
+   "name": "Duck Fan Hattie",
+   "look": "f 2 blonde|hoodie blue|shorts white|light|youngster blue|bread 26",
+   "colour": "light_blue",
+   "at": "Spot_31",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Gerald's Number One Fan",
+   "core": "3 ex5-18+, 2 ex5-40, 3 ex5-32",
+   "says": {
+    "meet": "I'm here for Gerald. I've got his autograph. It's a wet foot.",
+    "repeat": "He looked at me! Then he looked at a leaf. But ME first!",
+    "first_win": "Gerald saw that.",
+    "rematch_win": "He's turned his back. I'd do the same.",
+    "loss": "Gerald! Did you see? He's asleep."
+   },
+   "wave": 3
+  },
+  {
+   "name": "Moon Dust Sweeper Selwyn",
+   "look": "m 1 blue|jumpsuit blue|jumpsuit blue|pale|beanie black|shell 19",
+   "colour": "light_purple",
+   "at": "Spot_33",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Sweep It Under The Dune",
+   "core": "3 ex3-34+, 3 ex5-45+, 2 ex3-1",
+   "says": {
+    "meet": "Moon dust. It blows over from the space lot. I sweep it back, and they sweep it back. We've never met.",
+    "repeat": "They've sent it back in an envelope. With a note. \"YOURS.\"",
+    "first_win": "Dusted.",
+    "rematch_win": "I've missed a bit. All of it.",
+    "loss": "Spotless!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Long Way Walker Nathaniel",
+   "look": "m 3 brown|open jacket orange|shorts green|medium|straw hat|map 33",
+   "colour": "orange",
+   "at": "Spot_35",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Left At The Big Rock",
+   "core": "3 ex3-36+, 3 ex3-25+, 1 ex3-12",
+   "says": {
+    "meet": "I've been walking for two days. That tower's always on the left. I'm starting to think that it's a ring road.",
+    "repeat": "I tried going the other way. Now it's on the right.",
+    "first_win": "I'll take a shortcut home.",
+    "rematch_win": "The shortcut was longer.",
+    "loss": "I'm getting somewhere at last!"
+   }
+  },
+  {
+   "name": "Weather Vane Seller Jocelyn",
+   "look": "f 1 pink|scarf yellow|long skirt green|light|flower blue|basket 6",
+   "colour": "lime",
+   "at": "Spot_36",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "All Four Seasons Please",
+   "core": "3 ex5-30, 2 ex5-23, 2 ex5-26, 2 ex5-25, 3 ex5-49+",
+   "says": {
+    "meet": "Sun, rain, snow, or \"changeable\"? I sell a lot of \"changeable\". It just spins.",
+    "repeat": "I had one that said \"FISH\". I don't know whose that was.",
+    "first_win": "I didn't see that coming, and I've got nineteen vanes.",
+    "rematch_win": "It's turned on me again.",
+    "loss": "Set fair!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Terrace Sitter Vincent",
+   "look": "m 4 black|classy grey|formal grey|pale|fedora|newspaper 31",
+   "colour": "grey",
+   "at": "Spot_24",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Best Seat In The House",
+   "core": "3 ex5-19+, 3 ex5-51+, 2 ex5-40",
+   "says": {
+    "meet": "I got here early for the seat. There's nothing on. It's still a very good seat.",
+    "repeat": "Still nothing on. The interval was nice.",
+    "first_win": "I'd like my money back.",
+    "rematch_win": "Is this the second half? It's just like the first.",
+    "loss": "Encore!"
+   },
+   "wave": 4
+  },
+  {
+   "name": "Twin Tester Nora",
+   "look": "f 4 purple|hoodie red|jeans blue|light|headband|flask 14",
+   "colour": "light_pink",
+   "at": "Spot_22",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Heads You Win Tails You Win",
+   "core": "4 ex3-8, 4 ex3-7, 3 ex3-35+",
+   "says": {
+    "meet": "I've got one that cheers and one that cheers. I don't know which is which. They don't either.",
+    "repeat": "I put a sticker on one of them. They've both got it now.",
+    "first_win": "They're still cheering. They don't know that we've lost.",
+    "rematch_win": "They cheered for YOU. Both of them.",
+    "loss": "Give me a P! Give me the other one!"
+   },
+   "wave": 3
+  },
+  {
+   "name": "Pillar Hugger Jethro",
+   "look": "m 2 green|collared wine|formal brown|light|glasses blue|reader 39",
+   "colour": "brown",
+   "at": "Spot_30",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "It Was Leaning Already",
+   "core": "3 ex5-39+, 3 ex3-24+, 2 ex5-48",
+   "says": {
+    "meet": "Don't make me let go. It was leaning when I got here. I leaned back. That was Monday.",
+    "repeat": "I let go for a sandwich. It didn't fall. I'm a bit hurt, actually.",
+    "first_win": "I've lost, and I can't feel my arms.",
+    "rematch_win": "It's leaning the other way now. So am I.",
+    "loss": "It HELD!"
+   },
+   "wave": 4
+  },
+  {
+   "name": "Sea Lover Kirsten",
+   "look": "f 3 cyan|t-shirt white|capri navy|medium|sun hat|goggles 6",
+   "colour": "light_blue",
+   "at": "Spot_32",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Too Much Water Here",
+   "core": "2 ex3-92+, 2 ex3-13+, 2 ex5-94",
+   "says": {
+    "meet": "I came to the desert to get away from the sea. It followed me. It's just over there. It's pretending to be a pond.",
+    "repeat": "It's moved closer. I've seen it.",
+    "first_win": "It's gone right over my head.",
+    "rematch_win": "Soaked. In a DESERT.",
+    "loss": "And out goes the tide!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Chilli Eater Maxwell",
+   "look": "m 1 ginger|t-shirt red|jeans black|light|headband|mug 9",
+   "colour": "red",
+   "at": "Spot_21",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Is There Any Milk",
+   "core": "3 ex3-95+, 2 ex3-24+, 2 ex3-12",
+   "says": {
+    "meet": "It's a chilli. You eat it in the heat, and it cools you down. That's what the man said. He was selling them. I can't see.",
+    "repeat": "I've had another. I can hear colours.",
+    "first_win": "MILK. Has anybody got MILK?",
+    "rematch_win": "There's milk in the tomb? THERE'S MILK IN THE TOMB?",
+    "loss": "Hot stuff!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Bin Archaeologist Tilda",
+   "look": "f 2 purple|vest black|jumpsuit alt green|dark|mining|net 34",
+   "colour": "purple",
+   "at": "Spot_23",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "One Civilisation's Rubbish",
+   "core": "3 ex3-96+, 3 ex5-50+, 2 ex3-9",
+   "says": {
+    "meet": "Never mind tombs. You want the BINS. Two thousand years ago, somebody threw away a perfectly good chair.",
+    "repeat": "I've found a second chair. I'm four short of a dinner party.",
+    "first_win": "Well, that's me in the bin.",
+    "rematch_win": "Recycled.",
+    "loss": "One player's rubbish is my treasure!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Dragon Spotter Zachary",
+   "look": "m 3 purple|open jacket blue|jeans grey|light|youngster blue|telescope 23",
+   "colour": "purple",
+   "at": "Spot_25",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "It's Behind That Cloud",
+   "core": "3 ex3-94, 3 ex3-2+, 3 ex3-17+",
+   "says": {
+    "meet": "I'm spotting dragons. There's one. No, that's a kite. There's one! No, that's the same kite.",
+    "repeat": "I've written down \"KITE\" forty-one times.",
+    "first_win": "Didn't spot that.",
+    "rematch_win": "That one came from behind the kite.",
+    "loss": "SPOTTED!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 6
+  },
+  {
+   "name": "Midnight Gardener Viola",
+   "look": "f 1 black|trench black|long skirt black|pale|flower red|lantern 28",
+   "colour": "dark_blue",
+   "at": "Spot_38",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Nothing Grows Here Either",
+   "core": "2 ex5-100+, 2 ex5-16, 3 ex5-27, 2 ex3-9",
+   "says": {
+    "meet": "They only open in the dark. So I don't look. I can hear them being smug.",
+    "repeat": "I looked. They shut. I've apologised.",
+    "first_win": "Nipped in the bud.",
+    "rematch_win": "I'll have to start from seed.",
+    "loss": "Full bloom!"
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex3-86",
+     "locked": true
+    }
+   ],
+   "requires": "flag: ex_minis",
+   "wave": 6
+  },
+  {
+   "name": "Shadow Seller Jarvis",
+   "look": "m 4 black|vest grey|classy black|dark|fedora|umbrella 21",
+   "colour": "black",
+   "at": "Spot_34",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Yours Is On Backwards",
+   "core": "3 ex5-14+, 2 ex5-4, 2 ex3-1",
+   "says": {
+    "meet": "Maurice rents out the shade. I sell the shadows. That one of yours has got years left in it.",
+    "repeat": "I'll swap you. This one's longer, but only until tea.",
+    "first_win": "It's gone. It was attached to me.",
+    "rematch_win": "Nothing up my sleeve. Nothing anywhere.",
+    "loss": "A shadow of your former self!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 6
+  },
+  {
+   "name": "Megaphone Tourist Glenda",
+   "look": "f 4 ginger|v-neck orange|capri aqua|light|straw hat|microphone 16",
+   "colour": "orange",
+   "at": "Spot_37",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "CAN YOU HEAR ME",
+   "core": "2 ex5-6+, 2 ex5-101+, 1 ex5-48",
+   "says": {
+    "meet": "IS THIS THE QUIET BIT? They told me that there was a quiet bit!",
+    "repeat": "I've found the quiet bit. IT'S LOVELY.",
+    "first_win": "oh.",
+    "rematch_win": "I'll have to have a quiet word with myself. I'M NOT GOOD AT THOSE.",
+    "loss": "DID EVERYBODY SEE THAT?"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 7
+  },
+  {
+   "name": "Cave Bat Counter Ike",
+   "look": "m 2 white|turtleneck black|jeans black|pale|beanie purple|lantern 27",
+   "colour": "purple",
+   "at": "Spot_27",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Six Hundred And Nine",
+   "core": "3 ex5-3+, 3 ex5-1+",
+   "says": {
+    "meet": "There's six hundred and nine bats. I've named them all Keith. It saves time.",
+    "repeat": "Six hundred and ten. Welcome, Keith.",
+    "first_win": "Every Keith saw that.",
+    "rematch_win": "I've lost count. I'll start again. Keith...",
+    "loss": "Go on, Keith!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 7
+  }
+ ]
+}

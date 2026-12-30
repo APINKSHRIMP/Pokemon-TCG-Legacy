@@ -559,10 +559,10 @@ def league(w, land):
 
     # where everything on the real island is: the plaza in the middle on the stadium, a quarter of its size
     def spot(u, v):
-        return round(x + (u - 1120) / 4), round(y - 16 + (v - 1010) / 4)
+        return round(x + (u - 880) / 4), round(y - 16 + (v - 866) / 4)
     w.areas["EX_Hub"] = (0.5, spot(0, 0)[0] * 2, spot(0, 0)[1] * 2)
-    for what, u, v, names in (("trophy", 1120, 330, ("EX_Elite_Hall", "EX_Elite_Sidney", "EX_Elite_Phoebe", "EX_Elite_Glacia", "EX_Elite_Drake", "EX_Elite_Final")),
-                              ("shop", 640, 800, ("EX_Card_Shop",)), ("bed", 1600, 800, ("EX_Hotel", "EX_Hotel_Room"))):
+    for what, u, v, names in (("trophy", 880, 280, ("EX_Elite_Hall", "EX_Elite_Sidney", "EX_Elite_Phoebe", "EX_Elite_Glacia", "EX_Elite_Drake", "EX_Elite_Final")),
+                              ("shop", 326, 710, ("EX_Card_Shop",)), ("bed", 1434, 710, ("EX_Hotel", "EX_Hotel_Room"))):
         w.icon(what, *spot(u, v))
         for name in names:
             w.icons[name] = ("EX_Hub", spot(u, v)[0] * 2, spot(u, v)[1] * 2)

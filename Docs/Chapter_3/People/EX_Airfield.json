@@ -1,0 +1,612 @@
+{
+ "map": "EX_Airfield",
+ "area": "hub",
+ "code": "Air",
+ "coin": "EX Air",
+ "emblems": [
+  "ball",
+  "fan",
+  "card",
+  "cup"
+ ],
+ "waves": [
+  0,
+  5,
+  10,
+  16,
+  0,
+  22,
+  28,
+  34
+ ],
+ "npcs": [
+  {
+   "name": "Pilot Wilma",
+   "look": "f 3 ginger|trench brown|pants and boots beige|light|glasses blue|map 10",
+   "colour": "aqua",
+   "at": "Pilot",
+   "move": "idle_down",
+   "says": {
+    "meet": "(ExLeague.FLIGHTS)",
+    "repeat": "(ExLeague.FLIGHTS)"
+   },
+   "type": "pilot"
+  },
+  {
+   "name": "Pilot Orville",
+   "look": "m 2 white|trench beige|pants and boots navy|medium|glasses blue|telescope 9",
+   "colour": "light_blue",
+   "at": "Pilot_2",
+   "move": "idle_down",
+   "says": {
+    "meet": "(ExLeague.FLIGHTS)",
+    "repeat": "(ExLeague.FLIGHTS)"
+   },
+   "type": "pilot"
+  },
+  {
+   "name": "Lamp Man Keith",
+   "look": "m 3 brown|jumpsuit yellow|jumpsuit yellow|dark|beanie black|lantern 27",
+   "colour": "yellow",
+   "at": "Lamp_Man",
+   "move": "idle_down",
+   "says": {
+    "meet": "I'm the runway light. I stand here and I hold it up, and the plane lands next to me.",
+    "repeat": "She's only missed me the once. That was the fountain."
+   },
+   "times": "E"
+  },
+  {
+   "name": "Toffee Apple Seller Ramona",
+   "look": "f 4 red|v-neck green|long skirt blue|light|bonnet|basket 26",
+   "colour": "light_red",
+   "at": [
+    700,
+    868
+   ],
+   "move": "idle_down",
+   "says": {
+    "meet": "Toffee apples! They're good for you. The middle is, anyway.",
+    "repeat": "Another one? Your dentist sends me flowers, you know."
+   },
+   "type": "food_seller",
+   "shop_id": "beach_desserts",
+   "times": "M,A,E"
+  },
+  {
+   "name": "Terminal Clerk Godfrey",
+   "look": "m 2 black|collared navy|formal blue|pale|glasses blue|newspaper 29",
+   "colour": "grey",
+   "at": "Spot_3",
+   "move": "idle_down",
+   "says": {
+    "meet": "Welcome to the terminal. Your flight's boarding, it's been delayed, or it's already gone. I've got one card with all three on it, and I just turn it a bit.",
+    "repeat": "It's at \"delayed\" at the moment. I dropped it."
+   }
+  },
+  {
+   "name": "Waving Grandma Rhoda",
+   "look": "f 3 white|turtleneck white|long skirt black|light|sun hat|flowers 28",
+   "colour": "light_pink",
+   "at": "Spot_21",
+   "move": "idle_down",
+   "says": {
+    "meet": "I come and wave at every plane. I don't know anybody on them. But what if somebody's looking out of the window with nobody waving?",
+    "repeat": "I waved at you, when you landed. Did you see?"
+   },
+   "times": "M,A"
+  },
+  {
+   "name": "Night Fisher Ludovic",
+   "look": "m 4 brown|trench navy|jeans black|medium|beanie purple|lantern 31",
+   "colour": "dark_blue",
+   "at": "Spot_33",
+   "move": "idle_up",
+   "says": {
+    "meet": "They only bite when the last plane's gone. I think they're scared of it. I am.",
+    "repeat": "Shh. Something nibbled. It was my sandwich. It was me."
+   },
+   "times": "N,B"
+  },
+  {
+   "name": "Early Bird Wanda",
+   "look": "f 1 blond|hoodie red|shorts black|light|youngster yellow|mug 30",
+   "colour": "yellow",
+   "at": "Spot_26",
+   "move": "idle_down",
+   "says": {
+    "meet": "I like to be early. My plane goes in the spring.",
+    "repeat": "I'd rather be early than late. My sister was late once. ONCE."
+   },
+   "times": "M"
+  },
+  {
+   "name": "MR.DEBUG",
+   "at": "Spot_25",
+   "move": "idle_down",
+   "times": "M,A,E,N",
+   "says": {
+    "meet": "I AM MR.DEBUG",
+    "repeat": "I AM MR.DEBUG"
+   }
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Trolley Pusher Clyde",
+   "look": "m 1 ginger|jumpsuit blue|jumpsuit blue|light|youngster red|bucket 1",
+   "colour": "light_blue",
+   "at": "Spot_1",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "One Wonky Wheel",
+   "core": "4 ex1-76, 3 ex1-32, 2 ex1-20, 4 ex2-78, 2 ex2-33",
+   "says": {
+    "meet": "I push the trolleys. This one only goes left. I've been round the terminal nine times today.",
+    "repeat": "Tenth.",
+    "first_win": "You went straight for it. I miss going straight.",
+    "rematch_win": "Left again. It always ends up left.",
+    "loss": "I WON! And I'm facing the right way!"
+   },
+   "wave": 1
+  },
+  {
+   "name": "Lost Tourist Millicent",
+   "look": "f 4 white|v-neck yellow|capri aqua|light|sun hat|map 2",
+   "colour": "yellow",
+   "at": "Spot_24",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Wrong Continent",
+   "core": "3 ex1-68, 2 ex1-34, 2 ex1-7, 3 ex2-54, 2 ex2-26, 2 ex2-8",
+   "says": {
+    "meet": "Excuse me, is this Hoenn? The man at the desk laughed for quite a long time.",
+    "repeat": "I've bought a postcard. It says \"Greetings from Hoenn\". So who's right?",
+    "first_win": "Well, that wasn't on the tour.",
+    "rematch_win": "Is there a bus to the tour?",
+    "loss": "Oh, lovely! Is there a stamp for that?"
+   },
+   "wave": 1
+  },
+  {
+   "name": "Suitcase Sitter Elmer",
+   "look": "m 2 brown|collared white|shorts black|medium|glasses blue|cards 3",
+   "colour": "lime",
+   "at": "Spot_4",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Won't Shut",
+   "core": "4 ex1-71, 3 ex1-29, 2 ex2-34, 4 ex2-85, 2 ex2-44",
+   "says": {
+    "meet": "I can't get up. If I get up it opens, and then everybody sees my pyjamas.",
+    "repeat": "They've got Teddiursa on. There. Now you know.",
+    "first_win": "I nearly stood up then.",
+    "rematch_win": "I can lose sitting down. That's a skill.",
+    "loss": "Ha! And I never left my case!"
+   },
+   "wave": 1
+  },
+  {
+   "name": "Pigeon Counter Blodwen",
+   "look": "f 3 white|trench brown|long skirt black|pale|bonnet|notebook 4",
+   "colour": "grey",
+   "at": "Spot_20",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Bird Six Hundred And Twelve",
+   "core": "3 ex2-81, 2 ex2-37, 3 ex1-72, 2 ex1-46, 3 ex2-69, 2 ex2-55",
+   "says": {
+    "meet": "Shh. Six hundred and twelve. That one had a hat on. I'm counting it twice.",
+    "repeat": "I came for the planes. The planes are never here. The birds are always here.",
+    "first_win": "You put me off. I'll have to start again. One.",
+    "rematch_win": "Two. Three. Was that one a kite?",
+    "loss": "Six hundred and thirteen, and one win!"
+   },
+   "wave": 1
+  },
+  {
+   "name": "Deckhand Osbert",
+   "look": "m 3 black|tank navy|jeans navy|dark|beanie black|bucket 5",
+   "colour": "dark_blue",
+   "at": "Spot_29",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Wrong Kind Of Port",
+   "core": "4 ex1-55+, 2 ex1-21, 3 ex1-51, 2 ex1-22, 2 ex2-68, 1 ex2-30",
+   "says": {
+    "meet": "They told me to wait at the port. I've waited a week. Nobody said AIR port.",
+    "repeat": "I've washed the runway. Nobody asked me to. It's what I know.",
+    "first_win": "That's me sunk.",
+    "rematch_win": "Man overboard. Again.",
+    "loss": "ALL ABOARD! Sorry. Habit."
+   },
+   "wave": 1
+  },
+  {
+   "name": "Snack Trolley Flossie",
+   "look": "f 2 blond|collared navy|pencil skirt navy|light|beret|tray 6",
+   "colour": "light_pink",
+   "at": "Spot_16",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Tea Or Coffee",
+   "core": "3 ex1-54+, 2 ex1-24, 3 ex2-64, 2 ex2-29, 2 ex2-11",
+   "says": {
+    "meet": "Tea or coffee? We've only got tea. I still have to ask.",
+    "repeat": "Tea or tea?",
+    "first_win": "You've earned the biscuit. THE biscuit. We've only got one.",
+    "rematch_win": "That was the last biscuit. You get a spoon.",
+    "loss": "That's my first win since the turbulence!"
+   },
+   "wave": 1
+  },
+  {
+   "name": "Kite Flyer Pascal",
+   "look": "m 4 green|hoodie green|shorts red|light|youngster yellow|flag 7",
+   "colour": "green",
+   "at": "Spot_17",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "String Attached",
+   "core": "3 ex1-77, 2 ex1-19, 3 ex1-72, 2 ex1-46, 2 ex2-81, 2 ex2-37, 1 ex2-14",
+   "says": {
+    "meet": "You're not allowed kites at an airfield. This one's a very light umbrella.",
+    "repeat": "It's got a face and a tail. It's a very happy umbrella.",
+    "first_win": "And down she comes.",
+    "rematch_win": "It's the wind. The wind's on your side.",
+    "loss": "Straight up! Look at it go!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Forklift Driver Winnifred",
+   "look": "f 1 brown|vest brown|pants and boots beige|medium|mining|clipboard 8",
+   "colour": "orange",
+   "at": "Spot_12",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Heavy Lifting",
+   "core": "4 ex1-49, 3 ex1-37, 2 ex1-1, 4 ex1-58, 2 ex1-8",
+   "says": {
+    "meet": "I can lift three tonnes with this. I still can't open a jar of beetroot.",
+    "repeat": "Have you got strong hands? I've got a jar.",
+    "first_win": "You lifted that one right off me.",
+    "rematch_win": "I should've used the forklift.",
+    "loss": "Beep, beep, beep! That's me reversing over you!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Balloon Pilot Inigo",
+   "look": "m 3 white|classy wine|formal black|pale|feather hat|telescope 9",
+   "colour": "purple",
+   "at": "Spot_27",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Eleven Days By Balloon",
+   "core": "4 ex1-73, 3 ex1-27, 2 ex1-15, 4 ex2-65, 2 ex2-15",
+   "says": {
+    "meet": "Planes? So loud. I came here by balloon. I was aiming for the shops.",
+    "repeat": "It took eleven days. I ran out of sandwiches on the second one.",
+    "first_win": "You've let all the air out of me.",
+    "rematch_win": "Psssshhhh. That's the balloon again.",
+    "loss": "UP, up and away!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Customs Officer Hyacinth",
+   "look": "f 3 black|collared navy|formal grey|light|glasses red|clipboard 10",
+   "colour": "dark_red",
+   "at": "Spot_2",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Anything To Declare",
+   "core": "4 ex1-64+, 2 ex1-10, 3 ex2-47, 2 ex2-10, 2 ex1-103",
+   "says": {
+    "meet": "Anything to declare? A deck? How many cards? Sixty. Hmm. Everybody says sixty.",
+    "repeat": "I found a cheese once. It was in a hat. The hat was in a bigger cheese.",
+    "first_win": "You may pass. Go on, before I think of something.",
+    "rematch_win": "I'll be writing this down.",
+    "loss": "CONFISCATED! No? Can't I? Fine."
+   },
+   "wave": 2
+  },
+  {
+   "name": "Mechanic Kendrick",
+   "look": "m 1 black|jumpsuit red|jumpsuit red|dark|headband|scales 11",
+   "colour": "light_red",
+   "at": "Spot_10",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Spare Bolt",
+   "core": "4 ex1-30+, 3 ex1-39, 2 ex2-35, 2 ex2-36, 2 ex1-97",
+   "says": {
+    "meet": "I took the engine apart and put it back together, and I had one bolt left. It flies fine. I keep the bolt in my pocket.",
+    "repeat": "Two bolts now. I try not to think about it.",
+    "first_win": "A bit loose, that. My fault.",
+    "rematch_win": "I must've had a screw missing. Oh no.",
+    "loss": "Purrs like a Skitty!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Parachutist Zinnia",
+   "look": "f 2 red|jumpsuit yellow|jumpsuit yellow|medium|headband|bucket 12",
+   "colour": "yellow",
+   "at": "Spot_30",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Last One Out",
+   "core": "4 ex2-67, 3 ex2-45, 2 ex2-7, 4 ex2-73, 2 ex2-17",
+   "says": {
+    "meet": "I've jumped out of forty planes. Thirty-nine of them were in the air.",
+    "repeat": "The other one was a dare.",
+    "first_win": "I didn't pull the cord in time.",
+    "rematch_win": "Splat. Metaphorically.",
+    "loss": "WHEEEE! That's the noise I make. Every time."
+   },
+   "wave": 3
+  },
+  {
+   "name": "Cloud Painter Auberon",
+   "look": "m 4 blond|scarf brown|jeans grey|pale|beret|notebook 13",
+   "colour": "white",
+   "at": "Spot_31",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Looks Like A Wailord",
+   "core": "4 ex1-48, 2 ex1-14, 1 ex2-100, 4 ex2-68, 2 ex2-30",
+   "says": {
+    "meet": "That cloud looks like a Wailord. That one looks like a Wailord too. They all do. I've got a drawer full of Wailord.",
+    "repeat": "This one's a Skitty! No. It's turned round. It's a Wailord.",
+    "first_win": "You rained on that one.",
+    "rematch_win": "Grey skies again.",
+    "loss": "I'll paint that! It'll look like a Wailord."
+   },
+   "wave": 3
+  },
+  {
+   "name": "Sleepy Passenger Opal",
+   "look": "f 1 blue|turtleneck white|jeans blue|light|hair band|mug 14",
+   "colour": "lilac",
+   "at": "Spot_9",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Next Flight Tuesday",
+   "core": "4 ex1-45, 3 ex1-47, 2 ex1-12, 3 ex2-60, 2 ex2-18",
+   "says": {
+    "meet": "Is it Tuesday? I'm on the Tuesday one. Wake me up on Tuesday.",
+    "repeat": "...Is it Tuesday?",
+    "first_win": "I was asleep for most of that.",
+    "rematch_win": "Five more minutes. And five more after that.",
+    "loss": "I won? Was it a dream? Don't tell me."
+   },
+   "wave": 3
+  },
+  {
+   "name": "Toy Plane Collector Virgil",
+   "look": "m 2 ginger|v-neck green|shorts white|pale|glasses blue|cards 15",
+   "colour": "aqua",
+   "at": "Spot_19",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Do Not Take Out Of The Box",
+   "core": "4 ex2-72, 2 ex2-98, 3 ex2-63, 2 ex2-6, 3 ex1-52, 2 ex1-9",
+   "says": {
+    "meet": "I've got every little plane they've ever made. The big ones won't fit in the cabinet. I've measured.",
+    "repeat": "I've asked my wife about a bigger cabinet. She's asked me about a smaller one.",
+    "first_win": "It was better in its box.",
+    "rematch_win": "The wing's come off again. They always lose a wing.",
+    "loss": "Mint condition!"
+   },
+   "wave": 3
+  },
+  {
+   "name": "Air Traffic Trainee Clovis",
+   "look": "m 1 cyan|collared white|formal blue|medium|headband|microphone 17",
+   "colour": "light_blue",
+   "at": "Spot_8",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Say Again, Over",
+   "core": "4 ex2-62, 3 ex2-4, 4 ex1-67, 2 ex1-34, 2 ex1-7",
+   "says": {
+    "meet": "Hello, over. I'm new, over. I don't know how to stop saying it, over.",
+    "repeat": "I said it to my nan at dinner. She thought dinner was over.",
+    "first_win": "You're cleared for take-off. I'm not, over.",
+    "rematch_win": "It's over, over.",
+    "loss": "Permission to celebrate? OVER!"
+   },
+   "wave": 3
+  },
+  {
+   "name": "Runway Sprinter Bronwyn",
+   "look": "f 3 brown|tank red|shorts red|dark|headband|flag 16",
+   "colour": "dark_pink",
+   "at": "Spot_36",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Faster Than A Plane",
+   "core": "4 ex1-74, 3 ex1-28, 2 ex1-3, 3 ex1-98, 2 ex1-62, 1 ex1-17",
+   "says": {
+    "meet": "I race the planes. I'm winning! Well, up to about there. Then they do that thing where they leave the ground.",
+    "repeat": "It's cheating, if you ask me. I stay on the ground.",
+    "first_win": "I went off too fast.",
+    "rematch_win": "It's a marathon, not a sprint. I hate marathons.",
+    "loss": "NEW RECORD!"
+   },
+   "wave": 4
+  },
+  {
+   "name": "Souvenir Seller Lucian",
+   "look": "m 3 brown|open jacket orange|jeans black|light|straw hat|tray 19",
+   "colour": "orange",
+   "at": "Spot_18",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Two For Ten",
+   "core": "3 ex2-57+, 3 ex2-2, 3 ex2-82, 2 ex2-13, 2 ex2-75, 2 ex2-21",
+   "says": {
+    "meet": "Little Latias on a stick! It nods! Only it's saying no at the moment. I've put the spring in sideways.",
+    "repeat": "This one just stares at you.",
+    "first_win": "Fine. You can have a fridge magnet.",
+    "rematch_win": "I'm going to have to sell the stick as well.",
+    "loss": "No refunds!"
+   },
+   "wave": 4
+  },
+  {
+   "name": "Test Pilot Pandora",
+   "look": "f 4 black|trench brown|pants and boots navy|medium|glasses blue|telescope 18",
+   "colour": "dark_blue",
+   "at": "Spot_13",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "What Does This One Do",
+   "core": "4 ex1-52+, 3 ex1-39, 3 ex1-97, 3 ex2-35, 2 ex1-102, 2 ex2-98, 2 ex2-72",
+   "says": {
+    "meet": "There are four hundred buttons in there. I've pressed most of them. One of them's toast.",
+    "repeat": "I found the horn yesterday. So did everybody asleep.",
+    "first_win": "Mayday. MAYDAY.",
+    "rematch_win": "That was the ejector seat, wasn't it?",
+    "loss": "Smooth landing! First one this month!"
+   },
+   "wave": 5,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Stunt Flyer Peregrine",
+   "look": "m 2 blond|classy navy|pants and boots beige|light|fedora|flag 21",
+   "colour": "light_red",
+   "at": "Spot_14",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Loop The Loop",
+   "core": "4 ex2-69+, 2 ex1-102, 3 ex1-72, 3 ex1-46, 2 ex2-16, 2 ex2-63, 2 ex2-94, 3 ex2-90",
+   "says": {
+    "meet": "I can fly a plane upside down. I had to learn. I got in the wrong way round.",
+    "repeat": "I've never spilt my tea. I've never been able to drink it, either.",
+    "first_win": "I'm going to need a sick bag.",
+    "rematch_win": "Round and round and down.",
+    "loss": "And he sticks the landing!"
+   },
+   "wave": 5,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Lost Luggage Keeper Eudora",
+   "look": "f 3 ginger|collared wine|long skirt blue|pale|glasses red|clipboard 20",
+   "colour": "lilac",
+   "at": "Spot_7",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Nine Hundred Umbrellas",
+   "core": "4 ex2-66+, 3 ex2-46, 3 ex2-7, 3 ex1-99, 2 ex2-100, 3 ex2-83",
+   "says": {
+    "meet": "Nine hundred umbrellas, four tubas and one front door. Who takes their front door on holiday?",
+    "repeat": "He came back for it. He'd left the key in the other suitcase.",
+    "first_win": "I'll file that under L. For lost.",
+    "rematch_win": "It goes on the shelf, next to the tubas.",
+    "loss": "FOUND: one win!"
+   },
+   "wave": 6,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Old Flying Ace Ptolemy",
+   "look": "m 4 white|vest wine|formal grey|light|feather hat|map 23",
+   "colour": "dark_red",
+   "at": "Spot_22",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Back In My Day",
+   "core": "4 ex2-59, 3 ex2-51, 2 ex2-99, 3 ex2-65, 3 ex2-15, 2 ex1-100, 2 ex2-5, 2 ex2-63",
+   "says": {
+    "meet": "I flew for thirty years. No map. No radio. No idea. Lovely time.",
+    "repeat": "I landed in the wrong country so often that they gave me a passport.",
+    "first_win": "They don't make them like you any more. Well, they do. You're right there.",
+    "rematch_win": "Shot down over the biscuit tin.",
+    "loss": "The old wings still work!"
+   },
+   "wave": 6,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Ground Crew Chief Octavius",
+   "look": "m 1 brown|vest beige|jeans blue|dark|mining|scales 25",
+   "colour": "orange",
+   "at": "Spot_11",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Clear The Runway",
+   "core": "4 ex1-25, 3 ex2-41, 3 ex2-95, 3 ex2-71, 2 ex2-23, 2 ex1-98, 2 ex2-9",
+   "says": {
+    "meet": "See these two sticks? When I wave them, a plane goes where I say. My kids just look at me.",
+    "repeat": "I waved them at the dog. The dog looked at me as well.",
+    "first_win": "You came in a bit fast there.",
+    "rematch_win": "I'll get my sticks and wave you off.",
+    "loss": "THIS way to second place!"
+   },
+   "wave": 7,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Sky Diver Yvette",
+   "look": "f 2 purple|hoodie blue|jeans aqua|light|ribbon|cards 22",
+   "colour": "light_pink",
+   "at": "Spot_34",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "You Jump First",
+   "core": "4 ex1-66, 3 ex1-35, 3 ex2-96, 2 ex1-101, 3 ex2-26, 2 ex2-54",
+   "says": {
+    "meet": "My sister jumped first. She said she'd shout up and tell me if it was nice. That was at breakfast.",
+    "repeat": "I heard a shout. I think it was a shout. It might've been a Wingull.",
+    "first_win": "I'm not jumping now. I'm in a mood.",
+    "rematch_win": "I'll do it tomorrow. I said that yesterday.",
+    "loss": "I'm going to tell my sister! ...When she's back."
+   },
+   "wave": 7,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Control Tower Boss Hortense",
+   "look": "f 4 blond|classy wine|pencil skirt grey|pale|glasses red|microphone 24",
+   "colour": "dark_pink",
+   "at": "Spot_5",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "I Can See You",
+   "core": "4 ex1-59, 3 ex1-41, 3 ex1-13, 2 ex2-98, 3 ex2-72, 3 ex2-70, 2 ex2-19, 3 ex2-91",
+   "says": {
+    "meet": "I see everything from up there. You dropped a crisp by the fountain on your first day. It's still there.",
+    "repeat": "I've named it.",
+    "first_win": "I didn't see THAT coming, and I've got binoculars.",
+    "rematch_win": "From up there it looked like I was winning.",
+    "loss": "I saw that one coming from miles away!"
+   },
+   "wave": 8,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Holiday Maker Humbert",
+   "look": "m 3 white|tank navy|shorts white|light|sun hat|ice cream 27",
+   "colour": "lime",
+   "at": "Spot_32",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "All Inclusive",
+   "core": "4 ex1-60, 3 ex1-40, 3 ex1-23, 3 ex1-75, 2 ex1-31, 2 ex1-11, 2 ex1-99",
+   "says": {
+    "meet": "I've been on holiday here for a month. At the airfield. The beach is free, and the planes wave at you.",
+    "repeat": "It's the wings. They wobble. I choose to see it as waving.",
+    "first_win": "I've got sand in my deck. That's my story.",
+    "rematch_win": "It's fine! I'm on HOLIDAY!",
+    "loss": "That's going on the postcard!"
+   },
+   "wave": 8,
+   "requires": "flag: ex_minis"
+  }
+ ]
+}

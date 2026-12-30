@@ -1,0 +1,196 @@
+{
+ "map": "EX_Camp_Magma_Tent",
+ "code": "CampMagma",
+ "coin": "EX Magma",
+ "emblems": [
+  "peak",
+  "lantern"
+ ],
+ "area": "camp",
+ "waves": [
+  0,
+  4,
+  8,
+  11,
+  0,
+  20,
+  27,
+  34
+ ],
+ "npcs": [
+  {
+   "name": "Magma Cook Ignatia",
+   "sprite": "TeamMagma_F",
+   "colour": "orange",
+   "at": "Cook",
+   "move": "idle_down",
+   "says": {
+    "meet": "It's beans today. It's beans because we've got the saucepan. If we had the lid as well, we could do rice.",
+    "repeat": "They've got the lid. Over there. They keep a PLANT in it."
+   },
+   "times": "M,A,E"
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Team Magma Leader Maxie",
+   "sprite": "TeamMagmaMaxie",
+   "colour": "red",
+   "at": "Leader",
+   "move": "idle_down",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "It's My Saucepan",
+   "cards": "4 ex4-68, 3 ex4-22, 4 ex4-64, 3 ex4-19, 4 ex4-9, 4 ex4-82, 3 ex4-70, 3 ex4-80, 2 ex1-92, 2 ex1-90, 2 ex1-91, 2 ex1-86, 4 ex4-87, 7 ex1-108, 13 ex1-105",
+   "side": "magma",
+   "mates": "Red. Sensible. If you see Archie, win a match, and ask when I'm getting my bath back. Half of it. I'd like the end without the taps.",
+   "asks": "And you are? You're not dressed as anything. It's very hard to be suspicious of you.",
+   "restrictions": {
+    "allowed_pokemon_name_prefixes": [
+     "Team Aqua's"
+    ]
+   },
+   "says": {
+    "meet": "You're one of Archie's. I can tell. You're dripping. I suppose you've come to say it's HIS saucepan. It's got my name on. I wrote it on. Sit.",
+    "repeat": "I've kept the saucepan exactly where it was. I check on it. Are you going to be long?",
+    "first_win": "...That was fair. I'll have to redo the whole chart. Don't tell Archie that I said it was fair.",
+    "rematch_win": "Fair again. I'm not made of charts.",
+    "loss": "Tidy. Tell Archie that THAT is what happens when you don't rinse."
+   },
+   "friendly": "Maxie",
+   "cash": 300,
+   "music": "Worrying_Battle (PTCG2 GRs Fire Fighting Forts)",
+   "effects": [
+    {
+     "type": "damage_reduction",
+     "amount": 10,
+     "pokemon_name": "Team Magma's"
+    }
+   ],
+   "moves_out": true,
+   "wave": 4
+  },
+  {
+   "name": "Magma Deputy Courtney",
+   "sprite": "TeamMagmaCourtney",
+   "colour": "red",
+   "at": "Courtney",
+   "move": "idle_down",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Hot Water Bottle",
+   "cards": "4 ex4-62, 2 ex4-34, 2 ex4-10, 4 ex4-32, 3 ex4-8, 2 ex4-12, 4 ex4-82, 3 ex4-70, 3 ex4-80, 2 ex1-92, 2 ex1-90, 2 ex1-91, 2 ex1-86, 2 ex1-89, 1 ex2-88, 2 ex4-87, 14 ex1-108, 6 ex1-107",
+   "side": "magma",
+   "mates": "...You are red. I am red. ...This is nice.",
+   "asks": "...I have looked at you for one minute. ...You are not red. ...You are not blue. ...Interesting.",
+   "restrictions": {
+    "allowed_pokemon_name_prefixes": [
+     "Team Aqua's"
+    ]
+   },
+   "says": {
+    "meet": "...Target is blue. ...I have been told to say something frightening. ...Boo.",
+    "repeat": "...Boo. ...It worked last time.",
+    "first_win": "...I have lost. ...I am fine. ...I am going to stand here.",
+    "rematch_win": "...Again. ...I am still standing here.",
+    "loss": "...I won. ...This is my happy face."
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex4-83"
+    }
+   ],
+   "music": "Medium_Battle 3 (PMDX Thunderwave Cave)",
+   "wave": 4
+  },
+  {
+   "name": "Magma Deputy Tabitha",
+   "sprite": "TeamMagmaTabitha",
+   "colour": "red",
+   "at": "Tabitha",
+   "move": "idle_down",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Any Other Business",
+   "cards": "4 ex4-59, 3 ex4-36, 3 ex4-7, 4 ex4-67, 2 ex4-11, 2 ex4-9, 4 ex4-82, 3 ex4-70, 3 ex4-80, 2 ex1-92, 2 ex1-90, 2 ex1-91, 2 ex1-86, 1 ex2-88, 2 ex1-89, 4 ex4-87, 17 ex1-105",
+   "side": "magma",
+   "mates": "Ah, one of ours! Between you and me, I've met Archie. He's very nice. He lent me a towel. I've had to hide it.",
+   "asks": "I do the welcome speech. It's 40 minutes. You're not dressed for it. You're lucky.",
+   "restrictions": {
+    "allowed_pokemon_name_prefixes": [
+     "Team Aqua's"
+    ]
+   },
+   "says": {
+    "meet": "Heh heh heh! I've been practising that. Was it alright? It's meant to be low, but I've got a cold.",
+    "repeat": "Heh heh... ahem. Sorry. Heh.",
+    "first_win": "I'll put it in the minutes. \"Tabitha was very brave.\"",
+    "rematch_win": "\"Tabitha was brave again.\" It's a good read, the minutes.",
+    "loss": "HEH heh heh! That's the one! Did you hear that? Write that down!"
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex4-83"
+    }
+   ],
+   "music": "jazzy_battle (PTCG Grass Lightning Club)",
+   "wave": 3
+  },
+  {
+   "name": "Magma Grunt Basalt",
+   "sprite": "TeamMagma_M",
+   "colour": "red",
+   "at": "Spot_1",
+   "move": "idle_down",
+   "wave": 1,
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Pot Luck",
+   "core": "3 ex4-8+, 2 ex4-33, 3 ex4-19+, 2 ex4-9, 3 ex4-70, 3 ex4-80, 4 ex4-87",
+   "says": {
+    "meet": "A blue one! In the tent! Hide the saucepan! Not THERE!",
+    "repeat": "You're back! We've moved the saucepan. It's behind me. Forget that I said that.",
+    "first_win": "You can look at it. From there. With one eye.",
+    "rematch_win": "The other eye, then. That's my last offer.",
+    "loss": "The saucepan's safe! I'm going to have a sit down with it."
+   },
+   "side": "magma",
+   "mates": "It's my turn to polish the saucepan. We've got a rota. There's a rota for who holds the rota.",
+   "asks": "If you're not in red, I've got to write you down as \"weather\".",
+   "restrictions": {
+    "allowed_pokemon_name_prefixes": [
+     "Team Aqua's"
+    ]
+   }
+  },
+  {
+   "name": "Magma Grunt Pumice",
+   "sprite": "TeamMagma_F",
+   "colour": "red",
+   "at": "Spot_2",
+   "move": "idle_down",
+   "wave": 2,
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Big Rock Small Rock",
+   "core": "2 ex4-7+, 3 ex4-11+, 2 ex4-59, 3 ex4-70, 3 ex4-80, 4 ex4-87",
+   "says": {
+    "meet": "Did you just step over my rock? You step ROUND a rock.",
+    "repeat": "The rock remembers you.",
+    "first_win": "It's alright. A rock's been through worse.",
+    "rematch_win": "It's only a scratch. It's got 4,000 years to get over it.",
+    "loss": "Rock beats everything! Not paper. We don't talk about paper."
+   },
+   "side": "magma",
+   "mates": "This is my rock. That's my other rock. They don't get on.",
+   "asks": "You look like you'd like a rock. Everybody looks like that to me.",
+   "restrictions": {
+    "allowed_pokemon_name_prefixes": [
+     "Team Aqua's"
+    ]
+   }
+  }
+ ]
+}

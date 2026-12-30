@@ -287,6 +287,7 @@ static func _ex_entries() -> Array:
 		var variants: Dictionary = scene.get("variants", {})
 		for variant: String in variants:
 			groups[group].append([str(variants[variant]), "ex_%s@%s" % [id, variant]])
+	groups[ExHubCutscene.GROUP].append(["Talk to Wilma — the plane takes off", "plane_leaves"])
 	return groups.keys().map(func(group: String) -> Array: return [group, groups[group]])
 
 
@@ -314,6 +315,10 @@ static func launch(id: String) -> void:
 		"plane":
 			_second_player(fam)
 			SceneCache.change_scene(PLANE)
+		"plane_leaves":
+			_ex(fam, "runway")
+			GameState.set_flag(ExDays.SEEN % "runway")
+			GameState.set_clock(12, 11.0)
 		"second_harbour", "second_silver", "handed_over":
 			GameState.give_cards("base1-4, base1-4, base1-58")
 			_second_player(fam)
@@ -732,6 +737,7 @@ static func _ex(fam: String, which: String) -> void:
 		GameState.set_flag(flag)
 	if which.contains("@"):
 		scene["cast"].set_up_variant(which.get_slice("@", 1))
+	_win_some(ExLeague.area_of(scene["map"]), maxi(int(scene.get("wins", 0)), int(scene.get("area_wins", 0))))
 	var map_path: String = Travel.MAPS % scene["map"]
 	if id == "arrive":
 		_go_beside(map_path, ExLeague.PLANE_MARKER, Vector2.ZERO)
@@ -739,6 +745,13 @@ static func _ex(fam: String, which: String) -> void:
 		_go_beside(map_path, scene["mark"], scene.get("debug_from", BESIDE))
 	else:
 		_go(map_path, str(scene.get("from", "")))
+
+
+## The first `how_many` people of an area have been beaten.
+static func _win_some(area: String, how_many: int) -> void:
+	var record: Dictionary = GameState.progress.get_or_add(GameState.OPPONENT_RECORD_KEY, {})
+	for who: String in ExLeague._players(area).keys().slice(0, how_many):
+		record[who] = {"w": 1}
 
 
 static func _cup(fam: String, id: String) -> void:

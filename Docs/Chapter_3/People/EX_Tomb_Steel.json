@@ -1,0 +1,136 @@
+{
+ "map": "EX_Tomb_Steel",
+ "area": "desert",
+ "code": "TombSteel",
+ "coin": "EX Tomb Steel",
+ "emblems": [
+  "dome"
+ ],
+ "waves": [
+  0,
+  4,
+  8,
+  11,
+  0,
+  18,
+  24,
+  30,
+  34
+ ],
+ "npcs": [
+  {
+   "name": "Tin Collector Lancaster",
+   "look": "m 1 white|collared wine|formal grey|pale|glasses red|scales 7",
+   "colour": "grey",
+   "at": "Spot_1",
+   "move": "idle_down",
+   "says": {
+    "meet": "Forty tins. FORTY. That one's from a shop that shut before I was born. It's got a kitten on it. The kitten's looking at me.",
+    "repeat": "I've only got thirty-nine at home. I've asked him about the kitten. He said no. I'll ask again."
+   },
+   "times": "M,A,E"
+  },
+  {
+   "name": "Nap Taker Reynard",
+   "look": "m 4 brown|shirt combo blue|shorts white|medium|sun hat|newspaper 31",
+   "colour": "dark_blue",
+   "at": "Spot_3",
+   "move": "idle_down",
+   "says": {
+    "meet": "Shh. I've booked the deckchair until four. It's the only place out here where the sun can't find me.",
+    "repeat": "I'm not asleep. I'm checking the ceiling. It's fine."
+   },
+   "times": "A,E"
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Tomb Keeper Ferdinand",
+   "look": "m 2 white|classy grey|formal black|light|beret|clipboard 13",
+   "colour": "grey",
+   "at": "Keeper",
+   "stars": 5,
+   "prizes": 6,
+   "deck": "Tins Go On The Left",
+   "cards": "4 ex5-99, 4 ex5-28, 2 ex5-21, 3 ex5-11, 1 ex5-95, 2 ex5-8, 4 ex16-80, 3 ex16-83, 3 ex14-73, 2 ex15-79, 2 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 1 ex16-73, 4 ex16-88, 4 ex7-94, 4 ex16-89, 8 ex1-107",
+   "says": {
+    "meet": "Tins go on the left. Fridge is on the right. I'm Ferdinand, and this is the steel one. It's the only tomb in the desert with a system. My Pokemon haven't got a Weakness in here. I've filed them.",
+    "repeat": "Welcome back. You're in the book. Page four, under \"visitors, noisy\".",
+    "first_win": "I see. I'll have to move you to page one. It's the same book, it's just nearer the front.",
+    "rematch_win": "Beaten again. There isn't a column for that. I'll draw a column.",
+    "loss": "A place for everything, and you're in second."
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex5-88",
+     "locked": true
+    },
+    {
+     "type": "no_weakness",
+     "applies_to": "opponent"
+    },
+    {
+     "type": "attack_damage_bonus",
+     "amount": 10,
+     "applies_to": "opponent"
+    }
+   ],
+   "cash": 400,
+   "music": "Serious Battle (PTCG2 GR Rises to Power)",
+   "reactions": [
+    {
+     "id": "end",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_desert_answer"
+      }
+     ],
+     "first": "The biscuit tin's got its own place now. Third from the left. If it moves, I'll know.",
+     "after": "It moved. It was me. I've had a word with myself."
+    }
+   ],
+   "wave": 9,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Set Completer Valerie",
+   "look": "f 3 black|classy navy|formal black|light|glasses red|notebook 8",
+   "colour": "light_purple",
+   "at": "Spot_4",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "One Of Each Please",
+   "core": "2 ex5-97, 2 ex5-98, 2 ex5-99, 3 ex5-34+",
+   "says": {
+    "meet": "I collect ONE of everything. One spoon. One shoe. One twin. It's a very tidy house.",
+    "repeat": "I've got two of something now. I'm not sleeping.",
+    "first_win": "That's one loss. Nice to have one.",
+    "rematch_win": "That's TWO losses. Oh no.",
+    "loss": "The full set!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 6
+  },
+  {
+   "name": "Tin Percussionist Ferris",
+   "look": "m 1 cyan|hoodie purple|jeans navy|dark|headband|microphone 17",
+   "colour": "purple",
+   "at": "Spot_5",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Bing Bong",
+   "core": "3 ex3-97, 3 ex3-35+, 3 ex3-24+",
+   "says": {
+    "meet": "Hear that? That's shortbread, in B flat. The custard cream one's a semitone sharp.",
+    "repeat": "I've written a piece. It's called \"Tins\". It goes bing.",
+    "first_win": "Bong.",
+    "rematch_win": "Bong, bong, bong. That's the sad bit.",
+    "loss": "BING!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 7
+  }
+ ]
+}

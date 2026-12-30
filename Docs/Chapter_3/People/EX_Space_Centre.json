@@ -1,0 +1,220 @@
+{
+ "map": "EX_Space_Centre",
+ "code": "Control",
+ "coin": "EX Control",
+ "emblems": [
+  "dome",
+  "card"
+ ],
+ "npcs": [
+  {
+   "name": "Navigator Ignatia",
+   "look": "f 2 brown|vest blue|jeans navy|light|glasses red|laptop 14",
+   "colour": "aqua",
+   "at": "Desk_Left",
+   "move": "idle_down",
+   "says": {
+    "meet": "I steer the rocket. It isn't going anywhere, so it's going very well.",
+    "repeat": "Left a bit. No. It's still in the same place. Perfect."
+   },
+   "times": "M,A,E,N",
+   "reactions": [
+    {
+     "id": "later",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_space_sandwich"
+      }
+     ],
+     "first": "I've got a plate now. It's screwed down.",
+     "after": "Cheese and pickle. We're bang on course."
+    }
+   ]
+  },
+  {
+   "name": "Biscuit Arm Operator Thomasina",
+   "look": "f 1 cyan|collared white|pencil skirt black|pale|headband|reader 20",
+   "colour": "white",
+   "at": "Arm",
+   "move": "idle_down",
+   "says": {
+    "meet": "It's a very careful arm. It can pick up a biscuit from here, and put it down there.",
+    "repeat": "I could walk over there. That's not science."
+   },
+   "times": "M,A,E"
+  },
+  {
+   "name": "Quiet Technician Leander",
+   "look": "m 2 blond|collared white|formal blue|light|glasses blue|mug 9",
+   "colour": "grey",
+   "at": "Desk_Right",
+   "move": "idle_down",
+   "says": {
+    "meet": "Shh. It's a very delicate moment. The otters are about to wake up.",
+    "repeat": "Shh."
+   },
+   "times": "M,A,E,N",
+   "reactions": [
+    {
+     "id": "later",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_space_launch"
+      }
+     ],
+     "first": "We missed it. The otter had pups. We missed the ROCKET.",
+     "after": "Four pups. One's called Four Minutes."
+    }
+   ]
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Mission Controller Octavia",
+   "look": "f 4 white|formal blue|pencil skirt navy|medium|glasses red|microphone 34",
+   "colour": "dark_blue",
+   "at": "Octavia",
+   "stars": 3,
+   "prizes": 3,
+   "cash": 250,
+   "deck": "Everybody Stay Calm",
+   "cards": "4 ex8-55, 3 ex8-40, 1 ex8-11, 2 ex8-16, 1 ex8-17, 1 ex8-18, 3 ex8-36, 3 ex8-47, 4 ex9-82, 2 ex9-77, 2 ex6-88, 3 ex9-81, 2 ex1-86, 3 ex6-102, 2 ex6-101, 1 ex8-92, 23 ex9-105",
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex8-91",
+     "locked": true
+    },
+    {
+     "type": "draw_count",
+     "count": 2
+    }
+   ],
+   "says": {
+    "meet": "This is Mission Control. Nobody panic. I've got it on a badge. Everybody here draws two cards a turn. It's called a briefing.",
+    "repeat": "This is Mission Control. Still nobody panic. Two cards a turn, as before.",
+    "first_win": "Houses, we have a problem. I always get that wrong.",
+    "rematch_win": "I'm calm. I'm calm. Who put a mug on the big button?",
+    "loss": "That's one small win for me. It's a big one, actually."
+   },
+   "reactions": [
+    {
+     "id": "later",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_space_launch"
+      }
+     ],
+     "first": "It went UP! I didn't touch anything! That's the secret! Shall we celebrate? Two cards a turn.",
+     "after": "I've got a new badge. It says \"PANIC A LITTLE\". Two cards a turn?"
+    }
+   ],
+   "wave": 4
+  },
+  {
+   "name": "Button Presser Ursula",
+   "look": "f 3 blond|t-shirt blue|shorts red|light|youngster red|cards 28",
+   "colour": "light_blue",
+   "at": "Spot_1",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Do Not Press",
+   "cards": "4 ex9-60, 1 ex9-97, 3 ex9-39, 3 ex9-37, 4 ex9-48, 3 ex9-7, 4 ex9-82, 2 ex9-77, 2 ex6-88, 3 ex9-81, 2 ex1-86, 3 ex6-102, 2 ex6-101, 1 ex8-92, 23 ex9-104",
+   "says": {
+    "meet": "They've got a button here nobody's allowed to press. It's quite a soft one.",
+    "repeat": "I pressed it. It does the blinds.",
+    "first_win": "I've pressed the wrong one.",
+    "rematch_win": "There's a button for this. It's called \"off\".",
+    "loss": "CLICK! Oh, that felt lovely!"
+   }
+  },
+  {
+   "name": "Otter Fan Barnum",
+   "look": "m 1 brown|hoodie blue|jeans grey|medium|headband|mug 15",
+   "colour": "light_blue",
+   "at": "Spot_2",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "The Otters Again",
+   "cards": "4 ex8-63, 3 ex8-34, 2 ex8-10, 1 ex8-19, 4 ex8-81, 3 ex8-21, 2 ex9-53, 4 ex9-82, 2 ex9-77, 2 ex6-88, 3 ex9-81, 2 ex1-86, 3 ex6-102, 2 ex6-101, 1 ex8-92, 2 ex9-83, 20 ex9-103",
+   "says": {
+    "meet": "I only came in for the film. They hold hands when they sleep. The otters. Not the engineers.",
+    "repeat": "It's the bit with the stone! Quick, before the bit with the stone!",
+    "first_win": "I'm floating on my back about it.",
+    "rematch_win": "I need to hold somebody's hand.",
+    "loss": "Slippery! That's the word for me!"
+   }
+  },
+  {
+   "name": "Backup Astronaut Peregrine",
+   "look": "m 3 blond|jumpsuit blue|jumpsuit blue|light|headband|dumbbell 19",
+   "colour": "yellow",
+   "at": "Spot_3",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Second Choice",
+   "cards": "4 ex9-67, 3 ex9-90, 4 ex9-73, 3 ex9-35, 2 ex9-3, 4 ex9-82, 3 ex6-88, 3 ex3-88, 2 ex9-79, 2 ex9-77, 3 ex9-81, 2 ex6-102, 1 ex4-85, 1 ex6-100, 4 ex9-87, 2 ex9-83, 9 ex9-103, 8 ex9-104",
+   "says": {
+    "meet": "I go if Minerva can't. She's never had a cold. I've sat next to people with colds.",
+    "repeat": "I waved a feather at her. Nothing. She's made of iron.",
+    "first_win": "Second again. I've got a shelf for it.",
+    "rematch_win": "I'll wait here. I'm good at waiting here.",
+    "loss": "FIRST? Me? Can I sit down? Can I sit in the SEAT?"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Battery Tester Luna",
+   "look": "f 2 blond|t-shirt red|shorts black|light|youngster yellow|cards 22",
+   "colour": "yellow",
+   "at": "Spot_4",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Batteries Not Included",
+   "core": "4 ex9-97+, 3 ex8-101+, 2 ex9-7",
+   "says": {
+    "meet": "I test the batteries. With my tongue. That one's thine. FINE. That one's fine.",
+    "repeat": "Double A. Triple A. That's not a noise I make on purpose.",
+    "first_win": "Flat.",
+    "rematch_win": "Put me in the drawer with the other ones.",
+    "loss": "Full power! I can taste blue!"
+   },
+   "wave": 7,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Form Filler Selene",
+   "look": "f 4 black|collared white|pencil skirt grey|pale|glasses red|clipboard 48",
+   "colour": "grey",
+   "at": "Spot_5",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Change Of Form",
+   "core": "1 ex8-97, 1 ex8-98, 1 ex8-99, 1 ex9-93, 2 ex8-16, 1 ex8-17, 1 ex8-18, 3 ex9-30+, 3 ex9-12, 2 ex8-93",
+   "says": {
+    "meet": "To go to space you need a form. To change a form you need a different form.",
+    "repeat": "Is that a one or a seven? The rocket went to the wrong moon over that.",
+    "first_win": "Rejected. In triplicate.",
+    "rematch_win": "I'll file that under L.",
+    "loss": "Approved! And stamped! I love the stamp!"
+   },
+   "wave": 7,
+   "requires": "flag: ex_minis"
+  }
+ ],
+ "area": "space",
+ "waves": [
+  0,
+  4,
+  8,
+  12,
+  0,
+  26,
+  30,
+  35
+ ]
+}

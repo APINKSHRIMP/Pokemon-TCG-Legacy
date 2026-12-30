@@ -1,0 +1,632 @@
+{
+  "map": "EX_Airfield",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "Pilot Wilma": {
+      "at": "Pilot",
+      "move": "idle_down",
+      "says": {
+        "meet": "(ExLeague.FLIGHTS)",
+        "repeat": "(ExLeague.FLIGHTS)"
+      }
+    },
+    "Pilot Orville": {
+      "at": "Pilot_2",
+      "move": "idle_down",
+      "says": {
+        "meet": "(ExLeague.FLIGHTS)",
+        "repeat": "(ExLeague.FLIGHTS)"
+      }
+    },
+    "Lamp Man Keith": {
+      "at": "Lamp_Man",
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm the runway light. I stand here and I hold it up, and the plane lands next to me.",
+        "repeat": "She's only missed me the once. That was the fountain."
+      },
+      "times": "E"
+    },
+    "Toffee Apple Seller Ramona": {
+      "at": [
+        700,
+        868
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Toffee apples! They're good for you. The middle is, anyway.",
+        "repeat": "Another one? Your dentist sends me flowers, you know."
+      },
+      "times": "M,A,E"
+    },
+    "Terminal Clerk Godfrey": {
+      "at": "Spot_3",
+      "move": "idle_down",
+      "says": {
+        "meet": "Welcome to the terminal. Your flight's boarding, it's been delayed, or it's already gone. I've got one card with all three on it, and I just turn it a bit.",
+        "repeat": "It's at \"delayed\" at the moment. I dropped it."
+      }
+    },
+    "Waving Grandma Rhoda": {
+      "at": "Spot_21",
+      "move": "idle_down",
+      "says": {
+        "meet": "I come and wave at every plane. I don't know anybody on them. But what if somebody's looking out of the window with nobody waving?",
+        "repeat": "I waved at you, when you landed. Did you see?"
+      },
+      "times": "M,A"
+    },
+    "Night Fisher Ludovic": {
+      "at": "Spot_33",
+      "move": "idle_up",
+      "says": {
+        "meet": "They only bite when the last plane's gone. I think they're scared of it. I am.",
+        "repeat": "Shh. Something nibbled. It was my sandwich. It was me."
+      },
+      "times": "N,B"
+    },
+    "Early Bird Wanda": {
+      "at": "Spot_26",
+      "move": "idle_down",
+      "says": {
+        "meet": "I like to be early. My plane goes in the spring.",
+        "repeat": "I'd rather be early than late. My sister was late once. ONCE."
+      },
+      "times": "M"
+    },
+    "MR.DEBUG": {
+      "at": "Spot_25",
+      "move": "idle_down",
+      "says": {
+        "meet": "I AM MR.DEBUG",
+        "repeat": "I AM MR.DEBUG"
+      },
+      "times": "M,A,E,N"
+    }
+  },
+  "opponents": {
+    "Trolley Pusher Clyde": {
+      "at": [
+        "Spot_1"
+      ],
+      "says": {
+        "meet": "I push the trolleys. This one only goes left. I've been round the terminal nine times today.",
+        "repeat": "Tenth.",
+        "first_win": "You went straight for it. I miss going straight.",
+        "rematch_win": "Left again. It always ends up left.",
+        "loss": "I WON! And I'm facing the right way!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Oricorio_Pink"
+    },
+    "Lost Tourist Millicent": {
+      "at": [
+        "Spot_24"
+      ],
+      "says": {
+        "meet": "Excuse me, is this Hoenn? The man at the desk laughed for quite a long time.",
+        "repeat": "I've bought a postcard. It says \"Greetings from Hoenn\". So who's right?",
+        "first_win": "Well, that wasn't on the tour.",
+        "rematch_win": "Is there a bus to the tour?",
+        "loss": "Oh, lovely! Is there a stamp for that?"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "PikachuPikachu"
+    },
+    "Suitcase Sitter Elmer": {
+      "at": [
+        "Spot_4"
+      ],
+      "says": {
+        "meet": "I can't get up. If I get up it opens, and then everybody sees my pyjamas.",
+        "repeat": "They've got Teddiursa on. There. Now you know.",
+        "first_win": "I nearly stood up then.",
+        "rematch_win": "I can lose sitting down. That's a skill.",
+        "loss": "Ha! And I never left my case!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Pikachu_Pixel"
+    },
+    "Pigeon Counter Blodwen": {
+      "at": [
+        "Spot_20"
+      ],
+      "says": {
+        "meet": "Shh. Six hundred and twelve. That one had a hat on. I'm counting it twice.",
+        "repeat": "I came for the planes. The planes are never here. The birds are always here.",
+        "first_win": "You put me off. I'll have to start again. One.",
+        "rematch_win": "Two. Three. Was that one a kite?",
+        "loss": "Six hundred and thirteen, and one win!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "PokeBalls"
+    },
+    "Deckhand Osbert": {
+      "at": [
+        "Spot_29"
+      ],
+      "says": {
+        "meet": "They told me to wait at the port. I've waited a week. Nobody said AIR port.",
+        "repeat": "I've washed the runway. Nobody asked me to. It's what I know.",
+        "first_win": "That's me sunk.",
+        "rematch_win": "Man overboard. Again.",
+        "loss": "ALL ABOARD! Sorry. Habit."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Pokeball_Black"
+    },
+    "Snack Trolley Flossie": {
+      "at": [
+        "Spot_16"
+      ],
+      "says": {
+        "meet": "Tea or coffee? We've only got tea. I still have to ask.",
+        "repeat": "Tea or tea?",
+        "first_win": "You've earned the biscuit. THE biscuit. We've only got one.",
+        "rematch_win": "That was the last biscuit. You get a spoon.",
+        "loss": "That's my first win since the turbulence!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Porygon_Grass"
+    },
+    "Kite Flyer Pascal": {
+      "at": [
+        "Spot_17"
+      ],
+      "says": {
+        "meet": "You're not allowed kites at an airfield. This one's a very light umbrella.",
+        "repeat": "It's got a face and a tail. It's a very happy umbrella.",
+        "first_win": "And down she comes.",
+        "rematch_win": "It's the wind. The wind's on your side.",
+        "loss": "Straight up! Look at it go!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 5
+      },
+      "sleeve": "Rocket"
+    },
+    "Forklift Driver Winnifred": {
+      "at": [
+        "Spot_12"
+      ],
+      "says": {
+        "meet": "I can lift three tonnes with this. I still can't open a jar of beetroot.",
+        "repeat": "Have you got strong hands? I've got a jar.",
+        "first_win": "You lifted that one right off me.",
+        "rematch_win": "I should've used the forklift.",
+        "loss": "Beep, beep, beep! That's me reversing over you!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 5
+      },
+      "sleeve": "Snorlax_3"
+    },
+    "Balloon Pilot Inigo": {
+      "at": [
+        "Spot_27"
+      ],
+      "says": {
+        "meet": "Planes? So loud. I came here by balloon. I was aiming for the shops.",
+        "repeat": "It took eleven days. I ran out of sandwiches on the second one.",
+        "first_win": "You've let all the air out of me.",
+        "rematch_win": "Psssshhhh. That's the balloon again.",
+        "loss": "UP, up and away!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 5
+      },
+      "sleeve": "Starter_Venusaur"
+    },
+    "Customs Officer Hyacinth": {
+      "at": [
+        "Spot_2"
+      ],
+      "says": {
+        "meet": "Anything to declare? A deck? How many cards? Sixty. Hmm. Everybody says sixty.",
+        "repeat": "I found a cheese once. It was in a hat. The hat was in a bigger cheese.",
+        "first_win": "You may pass. Go on, before I think of something.",
+        "rematch_win": "I'll be writing this down.",
+        "loss": "CONFISCATED! No? Can't I? Fine."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 5
+      },
+      "sleeve": "Type_Blue"
+    },
+    "Mechanic Kendrick": {
+      "at": [
+        "Spot_10"
+      ],
+      "says": {
+        "meet": "I took the engine apart and put it back together, and I had one bolt left. It flies fine. I keep the bolt in my pocket.",
+        "repeat": "Two bolts now. I try not to think about it.",
+        "first_win": "A bit loose, that. My fault.",
+        "rematch_win": "I must've had a screw missing. Oh no.",
+        "loss": "Purrs like a Skitty!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 5
+      },
+      "sleeve": "Unown"
+    },
+    "Parachutist Zinnia": {
+      "at": [
+        "Spot_30"
+      ],
+      "says": {
+        "meet": "I've jumped out of forty planes. Thirty-nine of them were in the air.",
+        "repeat": "The other one was a dare.",
+        "first_win": "I didn't pull the cord in time.",
+        "rematch_win": "Splat. Metaphorically.",
+        "loss": "WHEEEE! That's the noise I make. Every time."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 10
+      },
+      "sleeve": "Wailord"
+    },
+    "Cloud Painter Auberon": {
+      "at": [
+        "Spot_31"
+      ],
+      "says": {
+        "meet": "That cloud looks like a Wailord. That one looks like a Wailord too. They all do. I've got a drawer full of Wailord.",
+        "repeat": "This one's a Skitty! No. It's turned round. It's a Wailord.",
+        "first_win": "You rained on that one.",
+        "rematch_win": "Grey skies again.",
+        "loss": "I'll paint that! It'll look like a Wailord."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 10
+      },
+      "sleeve": "1_Default_Japanese_Old"
+    },
+    "Sleepy Passenger Opal": {
+      "at": [
+        "Spot_9"
+      ],
+      "says": {
+        "meet": "Is it Tuesday? I'm on the Tuesday one. Wake me up on Tuesday.",
+        "repeat": "...Is it Tuesday?",
+        "first_win": "I was asleep for most of that.",
+        "rematch_win": "Five more minutes. And five more after that.",
+        "loss": "I won? Was it a dream? Don't tell me."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 10
+      },
+      "sleeve": "Blissey"
+    },
+    "Toy Plane Collector Virgil": {
+      "at": [
+        "Spot_19"
+      ],
+      "says": {
+        "meet": "I've got every little plane they've ever made. The big ones won't fit in the cabinet. I've measured.",
+        "repeat": "I've asked my wife about a bigger cabinet. She's asked me about a smaller one.",
+        "first_win": "It was better in its box.",
+        "rematch_win": "The wing's come off again. They always lose a wing.",
+        "loss": "Mint condition!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 10
+      },
+      "sleeve": "Charizard_Comic"
+    },
+    "Air Traffic Trainee Clovis": {
+      "at": [
+        "Spot_8"
+      ],
+      "says": {
+        "meet": "Hello, over. I'm new, over. I don't know how to stop saying it, over.",
+        "repeat": "I said it to my nan at dinner. She thought dinner was over.",
+        "first_win": "You're cleared for take-off. I'm not, over.",
+        "rematch_win": "It's over, over.",
+        "loss": "Permission to celebrate? OVER!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 10
+      },
+      "sleeve": "Diglett"
+    },
+    "Runway Sprinter Bronwyn": {
+      "at": [
+        "Spot_36"
+      ],
+      "says": {
+        "meet": "I race the planes. I'm winning! Well, up to about there. Then they do that thing where they leave the ground.",
+        "repeat": "It's cheating, if you ask me. I stay on the ground.",
+        "first_win": "I went off too fast.",
+        "rematch_win": "It's a marathon, not a sprint. I hate marathons.",
+        "loss": "NEW RECORD!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 16
+      },
+      "sleeve": "Eeveelutions_3"
+    },
+    "Souvenir Seller Lucian": {
+      "at": [
+        "Spot_18"
+      ],
+      "says": {
+        "meet": "Little Latias on a stick! It nods! Only it's saying no at the moment. I've put the spring in sideways.",
+        "repeat": "This one just stares at you.",
+        "first_win": "Fine. You can have a fridge magnet.",
+        "rematch_win": "I'm going to have to sell the stick as well.",
+        "loss": "No refunds!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "hub",
+        "min": 16
+      },
+      "sleeve": "Eeveelutions_Sprite"
+    },
+    "Test Pilot Pandora": {
+      "at": [
+        "Spot_13"
+      ],
+      "says": {
+        "meet": "There are four hundred buttons in there. I've pressed most of them. One of them's toast.",
+        "repeat": "I found the horn yesterday. So did everybody asleep.",
+        "first_win": "Mayday. MAYDAY.",
+        "rematch_win": "That was the ejector seat, wasn't it?",
+        "loss": "Smooth landing! First one this month!"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Energy_Dragon"
+    },
+    "Stunt Flyer Peregrine": {
+      "at": [
+        "Spot_14"
+      ],
+      "says": {
+        "meet": "I can fly a plane upside down. I had to learn. I got in the wrong way round.",
+        "repeat": "I've never spilt my tea. I've never been able to drink it, either.",
+        "first_win": "I'm going to need a sick bag.",
+        "rematch_win": "Round and round and down.",
+        "loss": "And he sticks the landing!"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Energy_Water"
+    },
+    "Lost Luggage Keeper Eudora": {
+      "at": [
+        "Spot_7"
+      ],
+      "says": {
+        "meet": "Nine hundred umbrellas, four tubas and one front door. Who takes their front door on holiday?",
+        "repeat": "He came back for it. He'd left the key in the other suitcase.",
+        "first_win": "I'll file that under L. For lost.",
+        "rematch_win": "It goes on the shelf, next to the tubas.",
+        "loss": "FOUND: one win!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "hub",
+            "min": 22
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Gengar_4"
+    },
+    "Old Flying Ace Ptolemy": {
+      "at": [
+        "Spot_22"
+      ],
+      "says": {
+        "meet": "I flew for thirty years. No map. No radio. No idea. Lovely time.",
+        "repeat": "I landed in the wrong country so often that they gave me a passport.",
+        "first_win": "They don't make them like you any more. Well, they do. You're right there.",
+        "rematch_win": "Shot down over the biscuit tin.",
+        "loss": "The old wings still work!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "hub",
+            "min": 22
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Jirachi"
+    },
+    "Ground Crew Chief Octavius": {
+      "at": [
+        "Spot_11"
+      ],
+      "says": {
+        "meet": "See these two sticks? When I wave them, a plane goes where I say. My kids just look at me.",
+        "repeat": "I waved them at the dog. The dog looked at me as well.",
+        "first_win": "You came in a bit fast there.",
+        "rematch_win": "I'll get my sticks and wave you off.",
+        "loss": "THIS way to second place!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "hub",
+            "min": 28
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Leafeon"
+    },
+    "Sky Diver Yvette": {
+      "at": [
+        "Spot_34"
+      ],
+      "says": {
+        "meet": "My sister jumped first. She said she'd shout up and tell me if it was nice. That was at breakfast.",
+        "repeat": "I heard a shout. I think it was a shout. It might've been a Wingull.",
+        "first_win": "I'm not jumping now. I'm in a mood.",
+        "rematch_win": "I'll do it tomorrow. I said that yesterday.",
+        "loss": "I'm going to tell my sister! ...When she's back."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "hub",
+            "min": 28
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Magikarp"
+    },
+    "Control Tower Boss Hortense": {
+      "at": [
+        "Spot_5"
+      ],
+      "says": {
+        "meet": "I see everything from up there. You dropped a crisp by the fountain on your first day. It's still there.",
+        "repeat": "I've named it.",
+        "first_win": "I didn't see THAT coming, and I've got binoculars.",
+        "rematch_win": "From up there it looked like I was winning.",
+        "loss": "I saw that one coming from miles away!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "hub",
+            "min": 34
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Mew_4"
+    },
+    "Holiday Maker Humbert": {
+      "at": [
+        "Spot_32"
+      ],
+      "says": {
+        "meet": "I've been on holiday here for a month. At the airfield. The beach is free, and the planes wave at you.",
+        "repeat": "It's the wings. They wobble. I choose to see it as waving.",
+        "first_win": "I've got sand in my deck. That's my story.",
+        "rematch_win": "It's fine! I'm on HOLIDAY!",
+        "loss": "That's going on the postcard!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "hub",
+            "min": 34
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Miltank"
+    }
+  }
+}

@@ -1,0 +1,1070 @@
+{
+ "map": "EX_Space",
+ "code": "Space",
+ "coin": "EX Space",
+ "emblems": [
+  "dome",
+  "crystal",
+  "peak",
+  "cloud"
+ ],
+ "npcs": [
+  {
+   "name": "MR.DEBUG",
+   "at": [
+    0,
+    0
+   ],
+   "move": "idle_down",
+   "times": "M,A,E,N",
+   "says": {
+    "meet": "I AM MR.DEBUG",
+    "repeat": "I AM MR.DEBUG"
+   }
+  },
+  {
+   "name": "Toffee Apple Seller Bernice",
+   "look": "f 4 ginger|v-neck orange|capri beige|light|sun hat|basket 26",
+   "colour": "orange",
+   "at": "Stall",
+   "move": "idle_down",
+   "says": {
+    "meet": "",
+    "repeat": ""
+   },
+   "type": "food_seller",
+   "shop_id": "beach_desserts",
+   "times": "M,A,E"
+  },
+  {
+   "name": "Meteorite Professor Quigley",
+   "look": "m 4 white|vest wine|formal brown|pale|glasses blue|reader 17",
+   "colour": "yellow",
+   "at": "Meteorite_Prof",
+   "move": "idle_down",
+   "says": {
+    "meet": "That came down at half past ten. Nobody heard it. It came down very politely.",
+    "repeat": "It's four billion years old, or it's from Thursday. I need a better brush."
+   },
+   "times": "M,A,E",
+   "reactions": [
+    {
+     "id": "later",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_space_meteorite"
+      }
+     ],
+     "first": "It was a scone. I've written forty pages about a scone.",
+     "after": "The other one's a real meteorite. I've licked it."
+    }
+   ]
+  },
+  {
+   "name": "Definitely Deoxys",
+   "look": "m 1 red|jumpsuit red|jumpsuit red|pale|cat|cards 15",
+   "colour": "light_red",
+   "at": "Visitor",
+   "move": "idle_down",
+   "says": {
+    "meet": "I am a Deoxys. I am from space. Do you know what time the bus goes?",
+    "repeat": "Beep. That's what we say, up there. Beep."
+   },
+   "times": "A,E",
+   "reactions": [
+    {
+     "id": "later",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_space_visitor"
+      }
+     ],
+     "first": "It's me, Lancelot. From the car park. Please don't tell the car park.",
+     "after": "I've kept it on. It's got a lining."
+    }
+   ]
+  },
+  {
+   "name": "Flag Holder Perdita",
+   "look": "f 2 blond|collared white|pencil skirt navy|light|beret|flag 14",
+   "colour": "aqua",
+   "at": "Flags",
+   "move": "idle_down",
+   "says": {
+    "meet": "I wave the flag when it goes up. It's day eleven. I've changed arms.",
+    "repeat": "My mum says my left side looks marvellous."
+   },
+   "times": "M,A",
+   "reactions": [
+    {
+     "id": "later",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_space_launch"
+      }
+     ],
+     "first": "It went up! I waved so hard, I let go. If you find a flag, it's mine.",
+     "after": "They've given me a new one. It's on a string."
+    }
+   ]
+  },
+  {
+   "name": "Cat Owner Jocasta",
+   "look": "f 3 brown|scarf yellow|long skirt purple|medium||mug 38",
+   "colour": "lilac",
+   "at": "Cat",
+   "move": "idle_down",
+   "says": {
+    "meet": "My cat's in the airlock. She went in one side, and now she wants to go in the other side.",
+    "repeat": "She's got her own helmet. It's a bowl. She put it on herself."
+   },
+   "times": "M,A,E"
+  },
+  {
+   "name": "Ticket Inspector Rudyard",
+   "look": "m 3 white|collared navy|formal grey|pale|youngster blue|clipboard 13",
+   "colour": "dark_blue",
+   "at": "Tickets",
+   "move": "idle_down",
+   "says": {
+    "meet": "Tickets for the rocket, please. No? Good. There aren't any. I do like to ask.",
+    "repeat": "I've been here since the bus. There's no bus either."
+   },
+   "times": "M,A,E,N",
+   "reactions": [
+    {
+     "id": "later",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_space_launch"
+      }
+     ],
+     "first": "It went without a ticket. The whole rocket. I've written to it.",
+     "after": "It's paid the fine. It's a very good rocket."
+    }
+   ]
+  },
+  {
+   "name": "Telescope Cleaner Hildegard",
+   "look": "f 4 white|jumpsuit blue|jumpsuit blue|light|hair band|broom 20",
+   "colour": "light_blue",
+   "at": "Telescope",
+   "move": "idle_down",
+   "says": {
+    "meet": "I polished the big lens. There used to be a second moon. It came off with a bit of vinegar.",
+    "repeat": "Don't touch it. Don't breathe near it. Don't have a face near it."
+   },
+   "times": "A,E,N"
+  },
+  {
+   "name": "Postcard Writer Dorabella",
+   "look": "f 1 purple|open jacket pink|ribbon skirt pink|light|beret|notebook 22",
+   "colour": "light_pink",
+   "at": "Postcards",
+   "move": "idle_down",
+   "says": {
+    "meet": "Dear Mum. I'm in space. It's got a bench.",
+    "repeat": "How do you spell 'nebula'? I'll put 'cloud'."
+   },
+   "times": "M,A,E"
+  },
+  {
+   "name": "Morning Jogger Gilbert",
+   "look": "m 1 ginger|tank red|shorts black|light|headband|mug 21",
+   "colour": "orange",
+   "at": "Coast",
+   "move": "idle_down",
+   "says": {
+    "meet": "One lap of the moon before breakfast. I count this bit as the moon.",
+    "repeat": "I'm not stopping! I've stopped. Don't tell anybody."
+   },
+   "times": "M"
+  },
+  {
+   "name": "Sleepwalker Murdo",
+   "look": "m 2 brown|hoodie blue|jeans blue|pale|beanie black|mug 7",
+   "colour": "lilac",
+   "at": "Bedside",
+   "move": "idle_down",
+   "says": {
+    "meet": "...no, Mum. It's the other rocket...",
+    "repeat": "...two sugars, please... mind the penguin..."
+   },
+   "times": "N"
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Rocket Engineer Eustace",
+   "look": "m 3 white|jumpsuit yellow|jumpsuit yellow|medium|mining|clipboard 11",
+   "colour": "yellow",
+   "at": "Spot_1",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Eleven Days Late",
+   "cards": "4 ex8-68, 3 ex8-4, 4 ex8-75, 2 ex8-20, 1 ex8-37, 3 ex9-72, 2 ex9-38, 4 ex9-82, 2 ex9-77, 2 ex6-88, 3 ex9-81, 2 ex1-86, 3 ex6-102, 2 ex6-101, 1 ex8-92, 22 ex9-102",
+   "says": {
+    "meet": "It goes up today. I said that yesterday as well, but today I've got a pen.",
+    "repeat": "It goes up today. I've lost the pen.",
+    "first_win": "I'll put that on the list. It's a long list. It's got chapters.",
+    "rematch_win": "Fine. That's Wednesday gone.",
+    "loss": "We have ignition! No, it's just me. I'm pleased."
+   },
+   "reactions": [
+    {
+     "id": "later",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_space_launch"
+      }
+     ],
+     "first": "Up and down in four minutes. Eleven days, for four minutes. Best four minutes of my life. Cards?",
+     "after": "The next one's going up for five. We've had to order more tea. Cards?"
+    }
+   ]
+  },
+  {
+   "name": "Stargazer Tabitha",
+   "look": "f 2 black|turtleneck white|long skirt blue|pale|glasses blue|telescope 16",
+   "colour": "dark_blue",
+   "at": "Spot_21",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "The Sun Is Also A Star",
+   "cards": "4 ex8-36, 4 ex8-47, 4 ex8-53, 3 ex8-5, 2 ex9-12, 3 ex9-82, 2 ex9-77, 2 ex9-85, 3 ex9-81, 2 ex1-86, 2 ex6-102, 2 ex6-101, 2 ex1-90, 14 ex9-105, 11 ex9-106",
+   "says": {
+    "meet": "I found a new star last night. It was a lamp. It was a very good lamp.",
+    "repeat": "I've named the lamp. It's called Susan.",
+    "first_win": "I didn't see that coming. I was looking the other way. Upwards.",
+    "rematch_win": "Clouded over.",
+    "loss": "Written in the stars! In very small writing!"
+   }
+  },
+  {
+   "name": "Ladder Man Norbert",
+   "look": "m 1 ginger|tank navy|pants and boots grey|light|youngster yellow|rope 9",
+   "colour": "orange",
+   "at": "Spot_36",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Who Has The Ladder",
+   "cards": "4 ex9-68, 3 ex8-49, 3 ex8-79, 2 ex8-1, 4 ex9-47, 3 ex9-16, 3 ex9-82, 2 ex9-77, 2 ex9-85, 3 ex9-81, 2 ex1-86, 2 ex6-102, 2 ex6-101, 2 ex1-90, 23 ex9-104",
+   "says": {
+    "meet": "Everybody asks me for the ladder. Nobody asks how the ladder is.",
+    "repeat": "It's fine, thank you. A bit up and down.",
+    "first_win": "That's me back on the bottom rung.",
+    "rematch_win": "I'll go down quietly. One step at a time.",
+    "loss": "Top of the ladder! I can see your house!"
+   }
+  },
+  {
+   "name": "Home-Made Alien Zebedee",
+   "look": "m 2 green|hoodie green|jeans black|pale|headband|goggles 29",
+   "colour": "lime",
+   "at": "Spot_13",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Take Me To Your Dealer",
+   "cards": "1 ex8-16, 1 ex8-17, 1 ex8-18, 1 ex9-2, 4 ex8-77, 3 ex8-48, 4 ex8-76, 3 ex9-29, 3 ex9-82, 2 ex9-77, 2 ex9-85, 3 ex9-81, 2 ex1-86, 2 ex6-102, 2 ex6-101, 2 ex1-90, 17 ex9-105, 7 ex9-103",
+   "says": {
+    "meet": "GREETINGS. I come from very far away. Two buses.",
+    "repeat": "GREETINGS AGAIN. My other antenna's in the wash.",
+    "first_win": "Curses! I'll be back! I've got a return ticket!",
+    "rematch_win": "My planet will hear of this. My sister, anyway.",
+    "loss": "Your planet is mine! You can keep it here."
+   }
+  },
+  {
+   "name": "Late Psychic Sybil",
+   "look": "f 4 black|shirt combo red|long skirt purple|medium|flower red|scales 4",
+   "colour": "purple",
+   "at": "Spot_7",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "I Knew That Would Happen",
+   "cards": "4 ex8-66, 3 ex8-29, 4 ex9-61, 3 ex9-33, 1 ex9-4, 2 ex8-58, 2 ex8-7, 4 ex9-82, 2 ex9-77, 2 ex6-88, 3 ex9-81, 2 ex1-86, 3 ex6-102, 2 ex6-101, 1 ex8-92, 1 ex9-83, 21 ex9-105",
+   "says": {
+    "meet": "I see everything before it happens. About a minute after.",
+    "repeat": "You're going to walk up to me and say hello. Oh. Hello.",
+    "first_win": "You're going to win! Oh, it's gone already.",
+    "rematch_win": "I had a feeling about that. I'm having it now.",
+    "loss": "I knew I'd win! Just now!"
+   }
+  },
+  {
+   "name": "Sandwich Maker Hortense",
+   "look": "f 3 blond|t-shirt red|jeans blue|light|bonnet|bread 34",
+   "colour": "light_red",
+   "at": "Spot_6",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Packed Lunch",
+   "cards": "4 ex8-73, 3 ex8-50, 2 ex8-15, 4 ex9-51, 3 ex9-40, 2 ex9-21, 3 ex9-82, 2 ex9-77, 2 ex9-85, 3 ex9-81, 2 ex1-86, 2 ex6-102, 2 ex6-101, 2 ex1-90, 1 ex9-83, 23 ex9-101",
+   "says": {
+    "meet": "I do the sandwiches for the rocket. It's a small rocket. It's a big sandwich.",
+    "repeat": "There's no crust in space. It gets in the buttons.",
+    "first_win": "Well, that's my lunch gone.",
+    "rematch_win": "Crumbs.",
+    "loss": "Cut into triangles! That's how you know it's serious!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Countdown Reader Aloysius",
+   "look": "m 4 white|classy navy|classy black|pale|fedora|microphone 17",
+   "colour": "white",
+   "at": "Spot_2",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Ten Nine Lunch",
+   "cards": "4 ex9-71, 3 ex9-27, 4 ex8-60, 3 ex8-38, 2 ex8-44, 2 ex8-41, 4 ex9-82, 2 ex9-77, 2 ex6-88, 3 ex9-81, 2 ex1-86, 3 ex6-102, 2 ex6-101, 1 ex8-92, 23 ex9-104",
+   "says": {
+    "meet": "Ten. Nine. Eight. That's as far as I've ever been.",
+    "repeat": "Ten. Nine. No, I'll save it.",
+    "first_win": "Zero. So THAT'S what it's like.",
+    "rematch_win": "Three, two, one, and I've lost again.",
+    "loss": "And we have... what comes after one? I've WON, that's what!"
+   },
+   "reactions": [
+    {
+     "id": "later",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_space_launch"
+      }
+     ],
+     "first": "I got to ONE. I've had it framed. The number. Ten, nine, cards?",
+     "after": "I do counting UP now. For the children. Cards?"
+    }
+   ],
+   "wave": 2
+  },
+  {
+   "name": "Moon Gardener Olive",
+   "look": "f 1 green|jumpsuit green|jumpsuit green|light|straw hat|spade 6",
+   "colour": "green",
+   "at": "Garden_One",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Nothing Grows Here",
+   "cards": "4 ex8-72, 3 ex9-22, 4 ex8-71, 3 ex8-43, 2 ex8-25, 2 ex8-27, 3 ex9-82, 2 ex9-77, 2 ex9-85, 3 ex9-81, 2 ex1-86, 2 ex6-102, 2 ex6-101, 2 ex1-90, 1 ex9-83, 23 ex9-101",
+   "says": {
+    "meet": "Everybody said nothing would grow on dust. I can't get it to stop.",
+    "repeat": "The mushrooms came with the soil. The soil came with the mushrooms.",
+    "first_win": "Back to the compost with me.",
+    "rematch_win": "Pruned. Right back.",
+    "loss": "In full bloom! Mind the big one, it leans!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Rover Driver Tarquin",
+   "look": "m 1 brown|trench beige|pants and boots navy|dark|sun hat|map 39",
+   "colour": "light_blue",
+   "at": "Spot_38",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Six Miles An Hour",
+   "cards": "4 ex8-69, 3 ex8-30, 4 ex9-62, 3 ex9-19, 2 ex9-17, 2 ex9-5, 4 ex9-82, 2 ex9-77, 2 ex6-88, 3 ex9-81, 2 ex1-86, 3 ex6-102, 2 ex6-101, 1 ex8-92, 23 ex9-106",
+   "says": {
+    "meet": "She does six miles an hour. Downhill. Hold on to your hat.",
+    "repeat": "I had a parking ticket up here. I drove after him. He walked away.",
+    "first_win": "I've run out of road.",
+    "rematch_win": "I'll reverse. Give me twenty minutes. BEEP. BEEP. BEEP.",
+    "loss": "Overtaken! I've never overtaken anybody!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Space Tourist Millicent",
+   "look": "f 3 pink|v-neck yellow|capri aqua|light|sun hat|camera 38",
+   "colour": "light_pink",
+   "at": "Spot_3",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Window Seat",
+   "cards": "4 ex9-50, 3 ex9-8, 4 ex8-61, 3 ex8-24, 2 ex9-53, 2 ex9-15, 3 ex9-82, 2 ex9-77, 2 ex9-85, 3 ex9-81, 2 ex1-86, 2 ex6-102, 2 ex6-101, 2 ex1-90, 24 ex9-103",
+   "says": {
+    "meet": "I've booked a window seat. It's the only seat. It hasn't got a window.",
+    "repeat": "I've packed for all weathers. There's no weather, is there?",
+    "first_win": "I shall mention this in the visitors' book.",
+    "rematch_win": "Two stars. Lovely view of my own defeat.",
+    "loss": "Smile! That's one for the album!"
+   },
+   "wave": 2
+  },
+  {
+   "name": "Crater Inspector Fenwick",
+   "look": "m 2 brown|scarf brown|pants and boots beige|medium|straw hat|sieve 23",
+   "colour": "grey",
+   "at": "Spot_27",
+   "stars": 2,
+   "prizes": 4,
+   "deck": "It Was Like That",
+   "cards": "4 ex8-54, 3 ex8-28, 4 ex9-54, 3 ex9-31, 3 ex8-42, 3 ex9-82, 2 ex9-77, 2 ex9-85, 3 ex9-81, 2 ex1-86, 2 ex6-102, 2 ex6-101, 2 ex1-90, 25 ex9-106",
+   "says": {
+    "meet": "I count the craters. There's one more than yesterday. I'd put my bag down.",
+    "repeat": "Don't step in that one. It's drying.",
+    "first_win": "That's left a dent.",
+    "rematch_win": "I'll have to measure that. It's deep.",
+    "loss": "Smashing! I mean the match. I haven't touched anything."
+   },
+   "wave": 3
+  },
+  {
+   "name": "Flight Commander Minerva",
+   "look": "f 4 ginger|jumpsuit red|jumpsuit red|medium|headband|clipboard 40",
+   "colour": "dark_red",
+   "at": "Spot_9",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "We Have Liftoff",
+   "cards": "2 ex8-102, 4 ex8-60, 3 ex8-101, 1 ex9-7, 3 ex8-68, 2 ex9-92, 1 ex9-9, 4 ex9-82, 3 ex6-88, 3 ex3-88, 2 ex9-79, 2 ex9-77, 3 ex9-81, 2 ex6-102, 1 ex4-85, 1 ex6-100, 2 ex1-82, 12 ex9-104, 9 ex9-102",
+   "says": {
+    "meet": "I'm the commander. I've been in that seat for eleven days. I've done all the crosswords.",
+    "repeat": "We put on two Energy a turn here. It's that kind of a rocket.",
+    "first_win": "Abort. Abort. Has anybody seen my shoe?",
+    "rematch_win": "I'll be in the seat. I like the seat.",
+    "loss": "And we have LIFTOFF! In here, at least!"
+   },
+   "effects": [
+    {
+     "type": "extra_energy_per_turn",
+     "count": 2
+    }
+   ],
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Astronomer Prospero",
+   "look": "m 4 white|trench navy|formal black|pale|glasses blue|telescope 5",
+   "colour": "dark_blue",
+   "at": "Spot_22",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Medium Moon",
+   "cards": "4 ex9-55, 3 ex9-95, 4 ex8-53, 2 ex8-5, 1 ex9-24, 2 ex9-17, 4 ex9-82, 3 ex6-88, 3 ex3-88, 2 ex9-79, 2 ex9-77, 3 ex9-81, 2 ex6-102, 1 ex4-85, 1 ex6-100, 2 ex1-82, 16 ex9-106, 5 ex9-105",
+   "says": {
+    "meet": "I've measured the moon. It's a medium.",
+    "repeat": "I've measured it again. It's still a medium, but it's lost weight.",
+    "first_win": "Eclipsed. In front of everybody.",
+    "rematch_win": "I shall look at something further away for a while.",
+    "loss": "Full marks! And a full moon! A medium full moon!"
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex8-91",
+     "locked": true
+    }
+   ],
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Meteorite Dealer Cosima",
+   "look": "f 1 white|classy wine|classy grey|light|feather hat|basket 16",
+   "colour": "light_red",
+   "at": "Spot_32",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Rock Rock And Rock",
+   "cards": "3 ex9-99, 3 ex9-100, 1 ex9-98, 4 ex8-65, 2 ex8-100, 2 ex8-9, 4 ex9-82, 3 ex6-88, 3 ex3-88, 2 ex9-79, 2 ex9-77, 3 ex9-81, 2 ex6-102, 1 ex4-85, 1 ex6-100, 4 ex9-88, 3 ex9-89, 2 ex1-82, 15 ex9-106",
+   "says": {
+    "meet": "Genuine rocks from space. That one's from the car park. The car park's IN space.",
+    "repeat": "Buy two and I'll throw in a third. I'll throw it quite near you.",
+    "first_win": "Between a rock and another rock.",
+    "rematch_win": "No refunds. Not even for me.",
+    "loss": "Solid! Absolutely solid!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Night Watch Marmaduke",
+   "look": "m 3 black|trench black|formal black|dark|beanie black|lantern 27",
+   "colour": "grey",
+   "at": "Spot_14",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Nearly Always Night",
+   "cards": "4 ex8-58, 3 ex9-94, 1 ex8-7, 4 ex8-56, 3 ex8-104, 3 ex8-23, 4 ex9-82, 3 ex6-88, 3 ex3-88, 2 ex9-79, 2 ex9-77, 3 ex9-81, 2 ex6-102, 1 ex4-85, 1 ex6-100, 4 ex9-86, 2 ex1-82, 15 ex9-105",
+   "says": {
+    "meet": "I watch the night. It's nearly always night. I've asked for a pay rise.",
+    "repeat": "Quiet tonight. Quiet today, too. It's the same thing.",
+    "first_win": "Lights out for me, then.",
+    "rematch_win": "I'll do my rounds. All the way round.",
+    "loss": "Nothing gets past me! A cat did. Nothing ELSE!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Space Tailor Evadne",
+   "look": "f 2 purple|collared wine|pencil skirt wine|light|ribbon|notebook 44",
+   "colour": "lilac",
+   "at": "Spot_11",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "No Pockets",
+   "cards": "4 ex9-49, 3 ex9-96, 1 ex9-8, 4 ex8-35, 2 ex8-33, 3 ex8-10, 4 ex9-82, 3 ex6-88, 3 ex3-88, 2 ex9-79, 2 ex9-77, 3 ex9-81, 2 ex6-102, 1 ex4-85, 1 ex6-100, 3 ex9-83, 19 ex9-103",
+   "says": {
+    "meet": "I sew the space suits. No pockets. Where would you be going, that you need change?",
+    "repeat": "I've put a pocket in one. It's on the inside. He's furious.",
+    "first_win": "Come apart at the seams.",
+    "rematch_win": "I'll let that out a bit. Myself, I mean.",
+    "loss": "A perfect fit! Hold still, there's a pin in it!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Airlock Cleaner Lettice",
+   "look": "f 3 red|jumpsuit black|jumpsuit black|pale|hair band|broom 46",
+   "colour": "dark_green",
+   "at": "Spot_12",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Bat In The Airlock",
+   "cards": "4 ex8-83, 3 ex8-31, 2 ex8-96, 4 ex8-62, 3 ex8-51, 2 ex9-20, 4 ex9-82, 3 ex6-88, 3 ex3-88, 2 ex9-79, 2 ex9-77, 3 ex9-81, 2 ex6-102, 1 ex4-85, 1 ex6-100, 2 ex9-83, 19 ex9-101",
+   "says": {
+    "meet": "There's a bat in the airlock. There's a cat in the airlock. I'm not going in the airlock.",
+    "repeat": "It smells a bit in there. Poison counts double. It's the vinegar.",
+    "first_win": "Swept away.",
+    "rematch_win": "I'll get the big bucket.",
+    "loss": "Spotless! You're not. You're all over the floor!"
+   },
+   "effects": [
+    {
+     "type": "poison_damage_multiplier",
+     "multiplier": 2
+    }
+   ],
+   "requires": "flag: ex_minis",
+   "wave": 6
+  },
+  {
+   "name": "Psychic Twin Tate",
+   "sprite": "Gym_Leader_Tate",
+   "colour": "light_blue",
+   "friendly": "Tate",
+   "at": "Tate",
+   "stars": 5,
+   "prizes": 6,
+   "cash": 350,
+   "deck": "After You",
+   "cards": "4 ex8-58, 4 ex9-94, 4 ex8-55, 2 ex8-40, 2 ex8-11, 4 ex9-82, 3 ex6-88, 3 ex3-88, 2 ex9-79, 2 ex9-77, 3 ex9-81, 2 ex6-102, 1 ex4-85, 1 ex6-100, 3 ex9-83, 20 ex9-105",
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex8-91",
+     "locked": true
+    },
+    {
+     "type": "weakness_multiplier",
+     "pokemon_type": "Psychic",
+     "multiplier": 3,
+     "applies_to": "opponent"
+    },
+    {
+     "type": "extra_energy_per_turn",
+     "count": 2,
+     "applies_to": "opponent"
+    }
+   ],
+   "says": {
+    "meet": "We always know what the other one's...",
+    "repeat": "Liza was going to say \"thinking\". I put down two Energy a turn. One of them's hers. Shall we play?",
+    "first_win": "We didn't rehearse this bit. What do I do now?",
+    "rematch_win": "I had a line for this. It's on Liza's page.",
+    "loss": "I win! Now she says \"we win\". LIZA!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 8
+  },
+  {
+   "name": "Psychic Twin Liza",
+   "sprite": "Gym_Leader_Liza",
+   "colour": "light_pink",
+   "friendly": "Liza",
+   "at": "Liza",
+   "stars": 5,
+   "prizes": 6,
+   "cash": 350,
+   "deck": "No After You",
+   "cards": "4 ex8-55, 3 ex8-40, 4 ex8-11, 2 ex8-16, 1 ex8-17, 1 ex8-18, 2 ex8-44, 4 ex9-82, 3 ex6-88, 3 ex3-88, 2 ex9-79, 2 ex9-77, 3 ex9-81, 2 ex6-102, 1 ex4-85, 1 ex6-100, 4 ex9-88, 3 ex9-83, 15 ex9-105",
+   "effects": [
+    {
+     "type": "ignore_resistance",
+     "pokemon_type": "Psychic",
+     "applies_to": "opponent"
+    },
+    {
+     "type": "starting_bench",
+     "card_id": "ex8-55",
+     "count": 1
+    }
+   ],
+   "says": {
+    "meet": "...thinking! Sorry. Was I late? I was late.",
+    "repeat": "It isn't telepathy. It's Tuesdays and Thursdays, in the kitchen.",
+    "first_win": "That wasn't in the script. I'd have remembered that.",
+    "rematch_win": "Lost again. Tate says it better. He does a face.",
+    "loss": "We win! And Tate says \"I win\". He's never got it right."
+   },
+   "requires": "flag: ex_minis",
+   "wave": 8
+  },
+  {
+   "name": "Moon Moth Keeper Ebenezer",
+   "look": "m 4 white|vest beige|formal brown|pale|straw hat|sieve 5",
+   "colour": "green",
+   "at": "Garden_Two",
+   "stars": 2,
+   "prizes": 5,
+   "deck": "Round And Round The Lamp",
+   "core": "3 ex8-2+, 3 ex8-39+",
+   "says": {
+    "meet": "Moths love it here. They think the moon's a lamp. I haven't told them.",
+    "repeat": "That one's called Keith. They're all called Keith.",
+    "first_win": "Keith! Not in the soup!",
+    "rematch_win": "They've all gone home with you.",
+    "loss": "They were clapping! With their wings! You can't hear it!"
+   },
+   "wave": 3
+  },
+  {
+   "name": "Astronaut Trainer Aurelia",
+   "look": "f 3 brown|jumpsuit blue|jumpsuit blue|medium|headband|dumbbell 20",
+   "colour": "light_blue",
+   "at": "Spot_35",
+   "stars": 2,
+   "prizes": 5,
+   "deck": "Jump And Stay There",
+   "core": "4 ex8-13+, 3 ex8-14, 4 ex8-26",
+   "says": {
+    "meet": "Up! And stay up! No? We'll work on the staying.",
+    "repeat": "Ten more jumps. Come down when you're ready.",
+    "first_win": "I'm on the ground. That's normal for me, actually.",
+    "rematch_win": "Down again. That's gravity. We're not friends.",
+    "loss": "Floating! In my head, but still!"
+   },
+   "wave": 3
+  },
+  {
+   "name": "Shadow Measurer Gerald",
+   "look": "m 3 black|trench black|formal grey|light|fedora|book 23",
+   "colour": "grey",
+   "at": "Spot_40",
+   "stars": 2,
+   "prizes": 5,
+   "deck": "Longer In The Evening",
+   "core": "3 ex8-12+, 3 ex8-6+, 2 ex8-104+",
+   "says": {
+    "meet": "My shadow's four foot two today. It's been a good day for it.",
+    "repeat": "Don't stand there, please. You've made it six foot nine.",
+    "first_win": "That's put me in the shade.",
+    "rematch_win": "I'll go and lie down. It'll be very long.",
+    "loss": "Look at the SIZE of it! I'm enormous on the floor!"
+   },
+   "wave": 3
+  },
+  {
+   "name": "Night Angler Ulysses",
+   "look": "m 4 white|collared navy|pants and boots beige|medium|sun hat|rope 25",
+   "colour": "dark_blue",
+   "at": "Spot_39",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Fishing For Stars",
+   "core": "4 ex8-8+, 3 ex8-21+, 2 ex8-18, 1 ex8-16",
+   "says": {
+    "meet": "The sea's full of stars. I've had none. I've had a boot.",
+    "repeat": "I had a bite last night. It was me. I bit a sandwich.",
+    "first_win": "The one that got away, and it was me.",
+    "rematch_win": "I'll put that one back.",
+    "loss": "A big one! I'll need my arms for this story!"
+   },
+   "wave": 3
+  },
+  {
+   "name": "Rocket Stoker Venetia",
+   "look": "f 4 red|jumpsuit black|jumpsuit black|light|hair band|spade 14",
+   "colour": "orange",
+   "at": "Spot_4",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "It Says Not To Shake It",
+   "core": "3 ex9-1+, 3 ex9-23+",
+   "says": {
+    "meet": "I do the fire at the bottom. It's not lit. I just stand here looking warm.",
+    "repeat": "They won't give me the matches. They say \"later\". It's been eleven days.",
+    "first_win": "I've gone out.",
+    "rematch_win": "Can somebody blow on me? Gently?",
+    "loss": "Now THAT'S a fire! Who's brought crumpets?"
+   },
+   "wave": 3
+  },
+  {
+   "name": "Moss Inspector Linus",
+   "look": "m 2 green|scarf brown|jeans grey|pale|glasses blue|spade 31",
+   "colour": "lime",
+   "at": "Spot_41",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Growing In Silence",
+   "core": "3 ex9-10+, 3 ex9-22+",
+   "says": {
+    "meet": "Moss starts exactly here. I was away for a day, and it had moved. It won't say why.",
+    "repeat": "Quiet. You can hear it grow. No, that's my stomach.",
+    "first_win": "It's grown over me.",
+    "rematch_win": "I'll lie down here for a century or so.",
+    "loss": "Slow and steady! Mostly slow!"
+   },
+   "wave": 4
+  },
+  {
+   "name": "Mud Expert Gwendolyn",
+   "look": "f 3 ginger|hoodie green|capri beige|light|bonnet|spade 26",
+   "colour": "orange",
+   "at": "Spot_28",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "There Is No Mud On The Moon",
+   "core": "3 ex9-11+, 3 ex8-28+",
+   "says": {
+    "meet": "There's no mud on the moon. I found out when I got here. I've got a certificate in mud.",
+    "repeat": "I've brought my own. It's in the bucket. Have a look. It's lovely.",
+    "first_win": "Stuck.",
+    "rematch_win": "I've lost a boot over this.",
+    "loss": "Splendid! Get in! Both feet!"
+   },
+   "wave": 4
+  },
+  {
+   "name": "Ice Lolly Astronaut Kelvin",
+   "look": "m 1 blond|jumpsuit green|jumpsuit green|dark|sun hat|bread 19",
+   "colour": "aqua",
+   "at": "Spot_8",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Don't Lick The Rocket",
+   "core": "4 ex9-13+, 3 ex9-18, 2 ex9-15",
+   "says": {
+    "meet": "I licked the rocket. It was a cold morning. It took four people and a kettle.",
+    "repeat": "The rocket tastes of spoons.",
+    "first_win": "I'm stuck to it again. In a way.",
+    "rematch_win": "Lick your wounds, they say. I'm not licking anything.",
+    "loss": "Cool! I'm ever so cool! Don't lick me!"
+   },
+   "wave": 4
+  },
+  {
+   "name": "Bird Table Keeper Yolanda",
+   "look": "f 4 white|v-neck purple|long skirt blue|pale|bonnet|basket 40",
+   "colour": "light_blue",
+   "at": "Spot_17",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Nobody's Come Yet",
+   "core": "3 ex9-26+, 2 ex9-107, 3 ex9-41+, 2 ex9-34+",
+   "says": {
+    "meet": "I've put a bird table out. It's the first one in space. Nobody's come yet.",
+    "repeat": "I thought I saw a robin. It was a red light. I gave it some seeds.",
+    "first_win": "They've flown.",
+    "rematch_win": "I'll put some more toast out.",
+    "loss": "Tweet! Sorry. I get carried away."
+   },
+   "wave": 4
+  },
+  {
+   "name": "Planetarium Guide Septimus",
+   "look": "m 3 purple|classy wine|formal black|medium|fedora|microphone 41",
+   "colour": "purple",
+   "at": "Spot_23",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "Please Take Your Seats",
+   "core": "2 ex8-32+, 2 ex9-29, 3 ex9-12, 3 ex9-2",
+   "says": {
+    "meet": "Welcome to the planetarium. The show's at eight. It's always at eight. It's a painting.",
+    "repeat": "It's the same sky as out here, but there's a chair.",
+    "first_win": "And that concludes the show.",
+    "rematch_win": "The exit's on your left. I'll be underneath it.",
+    "loss": "And HERE you see a winner! Please don't touch it!"
+   },
+   "wave": 4
+  },
+  {
+   "name": "Argument Referee Davina",
+   "look": "f 2 black|t-shirt black|shorts black|dark|youngster red|clipboard 32",
+   "colour": "dark_red",
+   "at": "Spot_16",
+   "stars": 3,
+   "prizes": 5,
+   "deck": "They Started It",
+   "core": "4 ex9-20, 4 ex9-21, 3 ex9-40+",
+   "says": {
+    "meet": "Those two have never got on. I bring them both. It's like Christmas.",
+    "repeat": "I've drawn a line down the middle. They've both sat on it.",
+    "first_win": "Foul! No. No, that was fair. Oh dear.",
+    "rematch_win": "I'm sending myself off.",
+    "loss": "Final whistle! I haven't got a whistle! PEEP!"
+   },
+   "wave": 4
+  },
+  {
+   "name": "Stunt Pilot Caspian",
+   "look": "m 1 brown|open jacket red|jeans black|light|headband|map 11",
+   "colour": "dark_red",
+   "at": "Spot_5",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Upside Down On Purpose",
+   "core": "3 ex8-103+, 2 ex8-22, 1 ex8-1+",
+   "says": {
+    "meet": "I flew here upside down. On purpose. That's what I told the airport.",
+    "repeat": "I'm queueing the right way up today. I feel sick.",
+    "first_win": "Mayday. Tuesday. Any day, really.",
+    "rematch_win": "I'll land in that hedge.",
+    "loss": "Loop the loop! Has anybody seen my sandwich?"
+   },
+   "wave": 6,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Weightless Wrestler Clifford",
+   "look": "m 2 ginger|tank red|shorts blue|medium|headband|dumbbell 35",
+   "colour": "light_red",
+   "at": "Spot_37",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "I Weigh Nothing Here",
+   "core": "3 ex8-100+, 3 ex9-31, 3 ex8-3+",
+   "says": {
+    "meet": "Back home I weigh eighteen stone. Up here I'm a leaf. A big leaf.",
+    "repeat": "Try to pick me up. No? It says on the leaflet that you can.",
+    "first_win": "I felt that one. All eighteen stone of it.",
+    "rematch_win": "Floated off like a crisp packet.",
+    "loss": "PINNED! Sorry. Are you all right down there?"
+   },
+   "wave": 6,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Star Swimmer Estelle",
+   "look": "f 1 blue|t-shirt blue|shorts blue|light|hair band|rope 8",
+   "colour": "dark_blue",
+   "at": "Spot_26",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Two Lengths Of The Milky Way",
+   "core": "3 ex8-104+, 3 ex8-6+, 2 ex8-48+",
+   "says": {
+    "meet": "I swim here at night. With the stars. They're cold, and one of them's a jellyfish.",
+    "repeat": "I did two lengths of the Milky Way. It's further than it looks.",
+    "first_win": "I've got a cramp in my deck.",
+    "rematch_win": "I'll get out. My fingers have gone wrinkly.",
+    "loss": "First to the wall! There's no wall! I'm still first!"
+   },
+   "wave": 6,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Space Florist Georgiana",
+   "look": "f 2 pink|collared wine|ribbon skirt pink|light|feather hat|basket 10",
+   "colour": "light_pink",
+   "at": "Spot_42",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Do Not Water",
+   "core": "3 ex9-91+, 3 ex8-25+, 2 ex8-27",
+   "says": {
+    "meet": "A bouquet for the moon, please. That's what the man said. He didn't leave an address.",
+    "repeat": "It's a cactus. It suits the moon. They're both a bit distant.",
+    "first_win": "That's nipped in the bud.",
+    "rematch_win": "I'll send you the bill. And a nice fern.",
+    "loss": "Say it with flowers! The flowers say OUCH!"
+   },
+   "wave": 6,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Lightning Inspector Halley",
+   "look": "f 3 blond|trench purple|pencil skirt black|pale|beret|notebook 24",
+   "colour": "yellow",
+   "at": "Spot_15",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Never In The Same Place Twice",
+   "core": "4 ex8-108, 3 ex8-12+, 4 ex9-86",
+   "says": {
+    "meet": "Lightning never strikes the same place twice. I've stood here for nine years, to be sure.",
+    "repeat": "It struck over there. I'd only gone for a tea.",
+    "first_win": "Struck. Finally. Write it down.",
+    "rematch_win": "Same place. Twice. There goes my book.",
+    "loss": "BOOM! That's the noise I've been waiting for!"
+   },
+   "wave": 7,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Volcano Enthusiast Alaric",
+   "look": "m 4 red|vest wine|formal brown|medium|straw hat|book 33",
+   "colour": "orange",
+   "at": "Spot_29",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "It's Only Sleeping",
+   "core": "3 ex9-92+, 3 ex8-20+, 2 ex9-14",
+   "says": {
+    "meet": "This one's still glowing! It's a volcano! They say it's a crater with a light in. They would.",
+    "repeat": "I've put my sausages on the edge. They've been there since Monday.",
+    "first_win": "Extinct.",
+    "rematch_win": "Dormant. I'm only dormant.",
+    "loss": "ERUPTION! Mind the sausages!"
+   },
+   "wave": 7,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Star Collector Lysander",
+   "look": "m 1 white|open jacket blue|formal grey|pale|headband|lantern 21",
+   "colour": "white",
+   "at": "Spot_24",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Three Of Them And They're Real",
+   "core": "1 ex8-105, 1 ex8-106, 1 ex8-107, 4 ex8-22, 3 ex9-107, 4 ex9-87",
+   "says": {
+    "meet": "I collect stars. I've got three. I can't get the rest down.",
+    "repeat": "People say you can't own a star. I've got a receipt.",
+    "first_win": "A falling star. That's me. Make a wish.",
+    "rematch_win": "I wish I hadn't done that.",
+    "loss": "Out of this world! Which one are we on?"
+   },
+   "wave": 7,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Satellite Repairer Aldous",
+   "look": "m 3 ginger|jumpsuit yellow|jumpsuit yellow|light|mining|rope 13",
+   "colour": "grey",
+   "at": "Spot_31",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Have You Tried The Other Way Up",
+   "core": "3 ex8-11+, 4 ex8-26, 4 ex9-88",
+   "says": {
+    "meet": "A satellite's come down. I've turned it off and on. Now it only gets the snooker.",
+    "repeat": "It fell off the sky. That's what I've put on the form.",
+    "first_win": "I've got a screw left over.",
+    "rematch_win": "It worked yesterday. So did I.",
+    "loss": "Fixed it! With a match! I'll charge for two hours!"
+   },
+   "wave": 8,
+   "requires": "flag: ex_minis",
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex8-91",
+     "locked": true
+    }
+   ]
+  },
+  {
+   "name": "Wind Tunnel Operator Sidonie",
+   "look": "f 1 brown|hoodie green|jeans navy|medium|headband|scales 16",
+   "colour": "dark_green",
+   "at": "Spot_19",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Hold On To Your Leaves",
+   "core": "3 ex8-25+, 2 ex8-2+, 2 ex8-91",
+   "says": {
+    "meet": "I run the wind tunnel. We don't have a tunnel. We just have wind.",
+    "repeat": "There's no wind in space, so I'm rather busy. I have to bring it in.",
+    "first_win": "Blown away.",
+    "rematch_win": "It's only a breeze. It's got in my eyes.",
+    "loss": "WHOOSH! That's the technical word!"
+   },
+   "wave": 8,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Moonlight Dancer Seraphina",
+   "look": "f 4 purple|v-neck purple|long skirt purple|dark|flower red|flag 18",
+   "colour": "lilac",
+   "at": "Spot_25",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "One Small Step And Two Back",
+   "core": "3 ex9-4+, 3 ex8-29+, 2 ex8-36",
+   "says": {
+    "meet": "One small step, two steps back, and turn. I've been to the moon and I've never arrived.",
+    "repeat": "The moon always leads. It's got no sense of rhythm.",
+    "first_win": "I've trodden on my own toes.",
+    "rematch_win": "I'll sit the next one out.",
+    "loss": "And BOW! Don't clap. All right, clap."
+   },
+   "wave": 8,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Tide Reader Tristram",
+   "look": "m 2 blue|scarf blue|pants and boots navy|light|sun hat|telescope 37",
+   "colour": "aqua",
+   "at": "Spot_33",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "In Or Out",
+   "core": "3 ex9-6, 1 ex9-15, 3 ex9-5, 1 ex9-14, 3 ex9-17, 2 ex9-18, 4 ex9-89",
+   "says": {
+    "meet": "The moon pulls the sea about. You'd think it'd ask first.",
+    "repeat": "It's coming in. No. It's going out. It's just stood there. That's a puddle.",
+    "first_win": "I'm out.",
+    "rematch_win": "Well, that's washed over me.",
+    "loss": "I'm in! High tide! Lift up your trousers!"
+   },
+   "wave": 8,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Echo Tester Fitzroy",
+   "look": "m 4 brown|classy beige|classy grey|light|fedora|microphone 43",
+   "colour": "orange",
+   "at": "Spot_18",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Hello Hello Hello",
+   "core": "3 ex9-3+, 3 ex8-49+, 1 ex8-15+",
+   "says": {
+    "meet": "HELLO! Nothing. There's no echo in space. I've written that down eleven times.",
+    "repeat": "HELLO! ...Did you say something? No. Never mind.",
+    "first_win": "Goodbye. Goodbye. Goodbye.",
+    "rematch_win": "I'll say it quietly. Bother.",
+    "loss": "HOORAY! Somebody say it back! Please!"
+   },
+   "wave": 8,
+   "requires": "flag: ex_minis"
+  }
+ ],
+ "area": "space",
+ "waves": [
+  0,
+  4,
+  8,
+  12,
+  0,
+  26,
+  30,
+  35
+ ]
+}

@@ -1,0 +1,196 @@
+{
+ "map": "EX_Camp_Aqua_Tent",
+ "code": "CampAqua",
+ "coin": "EX Aqua",
+ "emblems": [
+  "fish",
+  "dome"
+ ],
+ "area": "camp",
+ "waves": [
+  0,
+  4,
+  8,
+  11,
+  0,
+  20,
+  27,
+  34
+ ],
+ "npcs": [
+  {
+   "name": "Aqua Plumber Walt",
+   "sprite": "TeamAqua_M",
+   "colour": "light_blue",
+   "at": "Plumber",
+   "move": "idle_down",
+   "says": {
+    "meet": "I'm plumbing in the bath. It's outside. The pipes are in here. I can see what's gone wrong, but it's a lovely bit of pipe.",
+    "repeat": "There's a drip. No, that's Gil. Hello, Gil."
+   },
+   "times": "M,A,E"
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Team Aqua Leader Archie",
+   "sprite": "TeamAquaArchie",
+   "colour": "blue",
+   "at": "Leader",
+   "move": "idle_down",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "My Turn For The Bath",
+   "cards": "4 ex4-57, 3 ex4-16, 1 ex4-6, 4 ex4-51, 3 ex4-14, 3 ex4-3, 4 ex4-77, 3 ex4-69, 3 ex4-75, 2 ex1-92, 2 ex1-90, 2 ex1-91, 2 ex1-86, 4 ex4-86, 20 ex1-106",
+   "side": "aqua",
+   "mates": "There you are! Blue suits you. Listen. Go over to Maxie's, win a match, and have a look at my saucepan. See if it's happy.",
+   "asks": "Welcome aboard! It's a tent. Are you with us, or with HIM? You'll have to be dressed as something.",
+   "restrictions": {
+    "allowed_pokemon_name_prefixes": [
+     "Team Magma's"
+    ]
+   },
+   "says": {
+    "meet": "You're one of Maxie's! Did they send you for the saucepan? It's OURS. Mine. I bought half of it. Come on, let's settle this.",
+    "repeat": "Back again? Tell Maxie that the bath's fine. It's better than fine. It's got a little shelf.",
+    "first_win": "Ha! Beaten in my own tent! Take a badge or something. I can't stay cross. I've got a bath at four.",
+    "rematch_win": "You're too good for that lot. We've got a pedalo, you know.",
+    "loss": "And THAT'S for saying I leave the top off the shampoo!"
+   },
+   "friendly": "Archie",
+   "cash": 300,
+   "music": "Nice_battle (PTCG2 GRs Grass Water Forts)",
+   "effects": [
+    {
+     "type": "attack_damage_bonus",
+     "amount": 10,
+     "pokemon_name": "Team Aqua's"
+    }
+   ],
+   "moves_out": true,
+   "wave": 4
+  },
+  {
+   "name": "Aqua Deputy Shelly",
+   "sprite": "TeamAquaShelly",
+   "colour": "blue",
+   "at": "Shelly",
+   "move": "idle_down",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "House Meeting",
+   "cards": "4 ex4-57, 3 ex4-31, 2 ex4-6, 4 ex4-53, 3 ex4-4, 2 ex4-3, 4 ex4-77, 3 ex4-69, 3 ex4-75, 2 ex1-92, 2 ex1-90, 2 ex1-91, 2 ex1-86, 4 ex4-86, 6 ex1-109, 12 ex1-106, 2 ex1-89",
+   "side": "aqua",
+   "mates": "I've read the lease on that old flat. All of it. It's Archie's bath. It's not Archie's TAP. I'm keeping that to myself.",
+   "asks": "Name? Side? Shoe size? It's for the costume. It's for the boots, mostly.",
+   "restrictions": {
+    "allowed_pokemon_name_prefixes": [
+     "Team Magma's"
+    ]
+   },
+   "says": {
+    "meet": "I keep Archie's diary. It says \"bath\", every day, and then on Thursday it says \"BIG bath\". I can fit you in now.",
+    "repeat": "You're not in the diary. I'll put you down as \"bath\".",
+    "first_win": "I'll reschedule. I'll say that it was cancelled.",
+    "rematch_win": "Cancelled again. The poor diary.",
+    "loss": "That's that done. Next is... bath."
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex4-78"
+    }
+   ],
+   "music": "Medium_battle 2 (PMDTD Amp Plains)",
+   "wave": 4
+  },
+  {
+   "name": "Aqua Deputy Matt",
+   "sprite": "TeamAquaMatt",
+   "colour": "blue",
+   "at": "Matt",
+   "move": "idle_down",
+   "stars": 3,
+   "prizes": 4,
+   "deck": "Cannonball",
+   "cards": "4 ex4-25, 3 ex4-5, 1 ex4-18, 4 ex4-26, 3 ex4-2, 3 ex4-3, 4 ex4-77, 3 ex4-69, 3 ex4-75, 2 ex1-92, 2 ex1-90, 2 ex1-91, 2 ex1-86, 4 ex4-86, 18 ex1-106, 2 ex1-89",
+   "side": "aqua",
+   "mates": "Bro! You're blue! We're brothers now! That's how it works! I've got 60 brothers! Do you want a lift? I can lift you.",
+   "asks": "I don't know you, so I can't hug you. It's killing me. Put something blue on!",
+   "restrictions": {
+    "allowed_pokemon_name_prefixes": [
+     "Team Magma's"
+    ]
+   },
+   "says": {
+    "meet": "Archie's the best! Archie says jump in the lake, and I'm IN the lake! And then Archie says \"I didn't mean now\"!",
+    "repeat": "You came back! I know you're red, but I've missed you!",
+    "first_win": "You got me! I'm going in the lake!",
+    "rematch_win": "The LAKE! It's the only thing that helps!",
+    "loss": "ARCHIE! ARCHIE, I WON! He's in the bath. I'll tell him through the door."
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex4-78"
+    }
+   ],
+   "music": "Medium Battle 5 (PMDX Mt Steel)",
+   "wave": 3
+  },
+  {
+   "name": "Aqua Grunt Brine",
+   "sprite": "TeamAqua_M",
+   "colour": "blue",
+   "at": "Spot_1",
+   "move": "idle_down",
+   "wave": 1,
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Only Here For Kyogre",
+   "core": "4 ex4-3, 3 ex4-14+, 3 ex4-17, 1 ex4-94, 3 ex4-69, 3 ex4-75, 4 ex4-86",
+   "says": {
+    "meet": "You've got red on! On THIS carpet?",
+    "repeat": "Mind the carpet! It's my whole job!",
+    "first_win": "Fine. Walk on it. See if I care. I do care.",
+    "rematch_win": "I've hoovered since you were last here. Look at it now.",
+    "loss": "Off the carpet! And NOT that way! Round!"
+   },
+   "side": "aqua",
+   "mates": "It's my job to roll up the carpet if the tide comes in. We're on stilts. I'm still ready.",
+   "asks": "No uniform? I'll have to ask you to look at the wall.",
+   "restrictions": {
+    "allowed_pokemon_name_prefixes": [
+     "Team Magma's"
+    ]
+   }
+  },
+  {
+   "name": "Aqua Grunt Tess",
+   "sprite": "TeamAqua_F",
+   "colour": "blue",
+   "at": "Spot_2",
+   "move": "idle_down",
+   "wave": 2,
+   "stars": 2,
+   "prizes": 4,
+   "deck": "Sealed With A Splash",
+   "core": "2 ex4-6+, 2 ex4-31, 3 ex4-2+, 3 ex4-69, 3 ex4-75, 4 ex4-86",
+   "says": {
+    "meet": "You're flat! I haven't even heard you, and you're flat!",
+    "repeat": "La la LA! That's a warning.",
+    "first_win": "That was a low note.",
+    "rematch_win": "Even lower. That's a tuba.",
+    "loss": "And that's the big finish! Take a bow! Not you!"
+   },
+   "side": "aqua",
+   "mates": "Archie sings in the bath. We've all learnt the harmony. We can't help it.",
+   "asks": "Can you sing? No? Then what ARE you for?",
+   "restrictions": {
+    "allowed_pokemon_name_prefixes": [
+     "Team Magma's"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,1178 @@
+{
+  "map": "EX_Space",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "MR.DEBUG": {
+      "at": [1940, 420],
+      "move": "idle_down",
+      "says": {
+        "meet": "I AM MR.DEBUG",
+        "repeat": "I AM MR.DEBUG"
+      },
+      "times": "M,A,E,N"
+    },
+    "Toffee Apple Seller Bernice": {
+      "at": "Stall",
+      "move": "idle_down",
+      "says": {
+        "meet": "",
+        "repeat": ""
+      },
+      "times": "M,A,E"
+    },
+    "Meteorite Professor Quigley": {
+      "at": "Meteorite_Prof",
+      "move": "idle_down",
+      "says": {
+        "meet": "That came down at half past ten. Nobody heard it. It came down very politely.",
+        "repeat": "It's four billion years old, or it's from Thursday. I need a better brush."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "later",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_space_meteorite"
+            }
+          ],
+          "first": "It was a scone. I've written forty pages about a scone.",
+          "after": "The other one's a real meteorite. I've licked it."
+        }
+      ]
+    },
+    "Definitely Deoxys": {
+      "at": "Visitor",
+      "move": "idle_down",
+      "says": {
+        "meet": "I am a Deoxys. I am from space. Do you know what time the bus goes?",
+        "repeat": "Beep. That's what we say, up there. Beep."
+      },
+      "times": "A,E",
+      "reactions": [
+        {
+          "id": "later",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_space_visitor"
+            }
+          ],
+          "first": "It's me, Lancelot. From the car park. Please don't tell the car park.",
+          "after": "I've kept it on. It's got a lining."
+        }
+      ]
+    },
+    "Flag Holder Perdita": {
+      "at": "Flags",
+      "move": "idle_down",
+      "says": {
+        "meet": "I wave the flag when it goes up. It's day eleven. I've changed arms.",
+        "repeat": "My mum says my left side looks marvellous."
+      },
+      "times": "M,A",
+      "reactions": [
+        {
+          "id": "later",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_space_launch"
+            }
+          ],
+          "first": "It went up! I waved so hard, I let go. If you find a flag, it's mine.",
+          "after": "They've given me a new one. It's on a string."
+        }
+      ]
+    },
+    "Cat Owner Jocasta": {
+      "at": "Cat",
+      "move": "idle_down",
+      "says": {
+        "meet": "My cat's in the airlock. She went in one side, and now she wants to go in the other side.",
+        "repeat": "She's got her own helmet. It's a bowl. She put it on herself."
+      },
+      "times": "M,A,E"
+    },
+    "Ticket Inspector Rudyard": {
+      "at": "Tickets",
+      "move": "idle_down",
+      "says": {
+        "meet": "Tickets for the rocket, please. No? Good. There aren't any. I do like to ask.",
+        "repeat": "I've been here since the bus. There's no bus either."
+      },
+      "times": "M,A,E,N",
+      "reactions": [
+        {
+          "id": "later",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_space_launch"
+            }
+          ],
+          "first": "It went without a ticket. The whole rocket. I've written to it.",
+          "after": "It's paid the fine. It's a very good rocket."
+        }
+      ]
+    },
+    "Telescope Cleaner Hildegard": {
+      "at": "Telescope",
+      "move": "idle_down",
+      "says": {
+        "meet": "I polished the big lens. There used to be a second moon. It came off with a bit of vinegar.",
+        "repeat": "Don't touch it. Don't breathe near it. Don't have a face near it."
+      },
+      "times": "A,E,N"
+    },
+    "Postcard Writer Dorabella": {
+      "at": "Postcards",
+      "move": "idle_down",
+      "says": {
+        "meet": "Dear Mum. I'm in space. It's got a bench.",
+        "repeat": "How do you spell 'nebula'? I'll put 'cloud'."
+      },
+      "times": "M,A,E"
+    },
+    "Morning Jogger Gilbert": {
+      "at": "Coast",
+      "move": "idle_down",
+      "says": {
+        "meet": "One lap of the moon before breakfast. I count this bit as the moon.",
+        "repeat": "I'm not stopping! I've stopped. Don't tell anybody."
+      },
+      "times": "M"
+    },
+    "Sleepwalker Murdo": {
+      "at": "Bedside",
+      "move": "idle_down",
+      "says": {
+        "meet": "...no, Mum. It's the other rocket...",
+        "repeat": "...two sugars, please... mind the penguin..."
+      },
+      "times": "N"
+    }
+  },
+  "opponents": {
+    "Rocket Engineer Eustace": {
+      "at": [
+        "Spot_1"
+      ],
+      "says": {
+        "meet": "It goes up today. I said that yesterday as well, but today I've got a pen.",
+        "repeat": "It goes up today. I've lost the pen.",
+        "first_win": "I'll put that on the list. It's a long list. It's got chapters.",
+        "rematch_win": "Fine. That's Wednesday gone.",
+        "loss": "We have ignition! No, it's just me. I'm pleased."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Pokeball_1_1_Poke",
+      "reactions": [
+        {
+          "id": "later",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_space_launch"
+            }
+          ],
+          "first": "Up and down in four minutes. Eleven days, for four minutes. Best four minutes of my life. Cards?",
+          "after": "The next one's going up for five. We've had to order more tea. Cards?"
+        }
+      ]
+    },
+    "Stargazer Tabitha": {
+      "at": [
+        "Spot_21"
+      ],
+      "says": {
+        "meet": "I found a new star last night. It was a lamp. It was a very good lamp.",
+        "repeat": "I've named the lamp. It's called Susan.",
+        "first_win": "I didn't see that coming. I was looking the other way. Upwards.",
+        "rematch_win": "Clouded over.",
+        "loss": "Written in the stars! In very small writing!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Pokeball_R"
+    },
+    "Ladder Man Norbert": {
+      "at": [
+        "Spot_36"
+      ],
+      "says": {
+        "meet": "Everybody asks me for the ladder. Nobody asks how the ladder is.",
+        "repeat": "It's fine, thank you. A bit up and down.",
+        "first_win": "That's me back on the bottom rung.",
+        "rematch_win": "I'll go down quietly. One step at a time.",
+        "loss": "Top of the ladder! I can see your house!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Psyduck_3"
+    },
+    "Home-Made Alien Zebedee": {
+      "at": [
+        "Spot_13"
+      ],
+      "says": {
+        "meet": "GREETINGS. I come from very far away. Two buses.",
+        "repeat": "GREETINGS AGAIN. My other antenna's in the wash.",
+        "first_win": "Curses! I'll be back! I've got a return ticket!",
+        "rematch_win": "My planet will hear of this. My sister, anyway.",
+        "loss": "Your planet is mine! You can keep it here."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Rocket_Boss"
+    },
+    "Late Psychic Sybil": {
+      "at": [
+        "Spot_7"
+      ],
+      "says": {
+        "meet": "I see everything before it happens. About a minute after.",
+        "repeat": "You're going to walk up to me and say hello. Oh. Hello.",
+        "first_win": "You're going to win! Oh, it's gone already.",
+        "rematch_win": "I had a feeling about that. I'm having it now.",
+        "loss": "I knew I'd win! Just now!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Solrock_Lunatone"
+    },
+    "Sandwich Maker Hortense": {
+      "at": [
+        "Spot_6"
+      ],
+      "says": {
+        "meet": "I do the sandwiches for the rocket. It's a small rocket. It's a big sandwich.",
+        "repeat": "There's no crust in space. It gets in the buttons.",
+        "first_win": "Well, that's my lunch gone.",
+        "rematch_win": "Crumbs.",
+        "loss": "Cut into triangles! That's how you know it's serious!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 4
+      },
+      "sleeve": "Substitute"
+    },
+    "Countdown Reader Aloysius": {
+      "at": [
+        "Spot_2"
+      ],
+      "says": {
+        "meet": "Ten. Nine. Eight. That's as far as I've ever been.",
+        "repeat": "Ten. Nine. No, I'll save it.",
+        "first_win": "Zero. So THAT'S what it's like.",
+        "rematch_win": "Three, two, one, and I've lost again.",
+        "loss": "And we have... what comes after one? I've WON, that's what!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 4
+      },
+      "sleeve": "Type_Green",
+      "reactions": [
+        {
+          "id": "later",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_space_launch"
+            }
+          ],
+          "first": "I got to ONE. I've had it framed. The number. Ten, nine, cards?",
+          "after": "I do counting UP now. For the children. Cards?"
+        }
+      ]
+    },
+    "Moon Gardener Olive": {
+      "at": [
+        "Garden_One"
+      ],
+      "says": {
+        "meet": "Everybody said nothing would grow on dust. I can't get it to stop.",
+        "repeat": "The mushrooms came with the soil. The soil came with the mushrooms.",
+        "first_win": "Back to the compost with me.",
+        "rematch_win": "Pruned. Right back.",
+        "loss": "In full bloom! Mind the big one, it leans!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 4
+      },
+      "sleeve": "Van_Gogh_Eevee"
+    },
+    "Rover Driver Tarquin": {
+      "at": [
+        "Spot_38"
+      ],
+      "says": {
+        "meet": "She does six miles an hour. Downhill. Hold on to your hat.",
+        "repeat": "I had a parking ticket up here. I drove after him. He walked away.",
+        "first_win": "I've run out of road.",
+        "rematch_win": "I'll reverse. Give me twenty minutes. BEEP. BEEP. BEEP.",
+        "loss": "Overtaken! I've never overtaken anybody!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 4
+      },
+      "sleeve": "Weezing"
+    },
+    "Space Tourist Millicent": {
+      "at": [
+        "Spot_3"
+      ],
+      "says": {
+        "meet": "I've booked a window seat. It's the only seat. It hasn't got a window.",
+        "repeat": "I've packed for all weathers. There's no weather, is there?",
+        "first_win": "I shall mention this in the visitors' book.",
+        "rematch_win": "Two stars. Lovely view of my own defeat.",
+        "loss": "Smile! That's one for the album!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 4
+      },
+      "sleeve": "24_Larvitar"
+    },
+    "Crater Inspector Fenwick": {
+      "at": [
+        "Spot_27"
+      ],
+      "says": {
+        "meet": "I count the craters. There's one more than yesterday. I'd put my bag down.",
+        "repeat": "Don't step in that one. It's drying.",
+        "first_win": "That's left a dent.",
+        "rematch_win": "I'll have to measure that. It's deep.",
+        "loss": "Smashing! I mean the match. I haven't touched anything."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 8
+      },
+      "sleeve": "Bulbasaur"
+    },
+    "Flight Commander Minerva": {
+      "at": [
+        "Spot_9"
+      ],
+      "says": {
+        "meet": "I'm the commander. I've been in that seat for eleven days. I've done all the crosswords.",
+        "repeat": "We put on two Energy a turn here. It's that kind of a rocket.",
+        "first_win": "Abort. Abort. Has anybody seen my shoe?",
+        "rematch_win": "I'll be in the seat. I like the seat.",
+        "loss": "And we have LIFTOFF! In here, at least!"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Charizard_Crimson",
+      "match_effects": [
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2
+        }
+      ]
+    },
+    "Astronomer Prospero": {
+      "at": [
+        "Spot_22"
+      ],
+      "says": {
+        "meet": "I've measured the moon. It's a medium.",
+        "repeat": "I've measured it again. It's still a medium, but it's lost weight.",
+        "first_win": "Eclipsed. In front of everybody.",
+        "rematch_win": "I shall look at something further away for a while.",
+        "loss": "Full marks! And a full moon! A medium full moon!"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Ditto",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex8-91",
+          "locked": true
+        }
+      ]
+    },
+    "Meteorite Dealer Cosima": {
+      "at": [
+        "Spot_32"
+      ],
+      "says": {
+        "meet": "Genuine rocks from space. That one's from the car park. The car park's IN space.",
+        "repeat": "Buy two and I'll throw in a third. I'll throw it quite near you.",
+        "first_win": "Between a rock and another rock.",
+        "rematch_win": "No refunds. Not even for me.",
+        "loss": "Solid! Absolutely solid!"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Eeveelutions_5"
+    },
+    "Night Watch Marmaduke": {
+      "at": [
+        "Spot_14"
+      ],
+      "says": {
+        "meet": "I watch the night. It's nearly always night. I've asked for a pay rise.",
+        "repeat": "Quiet tonight. Quiet today, too. It's the same thing.",
+        "first_win": "Lights out for me, then.",
+        "rematch_win": "I'll do my rounds. All the way round.",
+        "loss": "Nothing gets past me! A cat did. Nothing ELSE!"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Electrode"
+    },
+    "Space Tailor Evadne": {
+      "at": [
+        "Spot_11"
+      ],
+      "says": {
+        "meet": "I sew the space suits. No pockets. Where would you be going, that you need change?",
+        "repeat": "I've put a pocket in one. It's on the inside. He's furious.",
+        "first_win": "Come apart at the seams.",
+        "rematch_win": "I'll let that out a bit. Myself, I mean.",
+        "loss": "A perfect fit! Hold still, there's a pin in it!"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Energy_Fighting"
+    },
+    "Airlock Cleaner Lettice": {
+      "at": [
+        "Spot_12"
+      ],
+      "says": {
+        "meet": "There's a bat in the airlock. There's a cat in the airlock. I'm not going in the airlock.",
+        "repeat": "It smells a bit in there. Poison counts double. It's the vinegar.",
+        "first_win": "Swept away.",
+        "rematch_win": "I'll get the big bucket.",
+        "loss": "Spotless! You're not. You're all over the floor!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 26
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Espeon_Timeless",
+      "match_effects": [
+        {
+          "type": "poison_damage_multiplier",
+          "multiplier": 2
+        }
+      ]
+    },
+    "Psychic Twin Tate": {
+      "at": [
+        "Tate"
+      ],
+      "says": {
+        "meet": "We always know what the other one's...",
+        "repeat": "Liza was going to say \"thinking\". I put down two Energy a turn. One of them's hers. Shall we play?",
+        "first_win": "We didn't rehearse this bit. What do I do now?",
+        "rematch_win": "I had a line for this. It's on Liza's page.",
+        "loss": "I win! Now she says \"we win\". LIZA!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 35
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Gengar_Flowers",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex8-91",
+          "locked": true
+        },
+        {
+          "type": "weakness_multiplier",
+          "pokemon_type": "Psychic",
+          "multiplier": 3,
+          "applies_to": "opponent"
+        },
+        {
+          "type": "extra_energy_per_turn",
+          "count": 2,
+          "applies_to": "opponent"
+        }
+      ]
+    },
+    "Psychic Twin Liza": {
+      "at": [
+        "Liza"
+      ],
+      "says": {
+        "meet": "...thinking! Sorry. Was I late? I was late.",
+        "repeat": "It isn't telepathy. It's Tuesdays and Thursdays, in the kitchen.",
+        "first_win": "That wasn't in the script. I'd have remembered that.",
+        "rematch_win": "Lost again. Tate says it better. He does a face.",
+        "loss": "We win! And Tate says \"I win\". He's never got it right."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 35
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Karp",
+      "match_effects": [
+        {
+          "type": "ignore_resistance",
+          "pokemon_type": "Psychic",
+          "applies_to": "opponent"
+        },
+        {
+          "type": "starting_bench",
+          "card_id": "ex8-55",
+          "count": 1
+        }
+      ]
+    },
+    "Moon Moth Keeper Ebenezer": {
+      "at": [
+        "Garden_Two"
+      ],
+      "says": {
+        "meet": "Moths love it here. They think the moon's a lamp. I haven't told them.",
+        "repeat": "That one's called Keith. They're all called Keith.",
+        "first_win": "Keith! Not in the soup!",
+        "rematch_win": "They've all gone home with you.",
+        "loss": "They were clapping! With their wings! You can't hear it!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 8
+      },
+      "sleeve": "Lightning_ETB"
+    },
+    "Astronaut Trainer Aurelia": {
+      "at": [
+        "Spot_35"
+      ],
+      "says": {
+        "meet": "Up! And stay up! No? We'll work on the staying.",
+        "repeat": "Ten more jumps. Come down when you're ready.",
+        "first_win": "I'm on the ground. That's normal for me, actually.",
+        "rematch_win": "Down again. That's gravity. We're not friends.",
+        "loss": "Floating! In my head, but still!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 8
+      },
+      "sleeve": "Magnemite"
+    },
+    "Shadow Measurer Gerald": {
+      "at": [
+        "Spot_40"
+      ],
+      "says": {
+        "meet": "My shadow's four foot two today. It's been a good day for it.",
+        "repeat": "Don't stand there, please. You've made it six foot nine.",
+        "first_win": "That's put me in the shade.",
+        "rematch_win": "I'll go and lie down. It'll be very long.",
+        "loss": "Look at the SIZE of it! I'm enormous on the floor!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 8
+      },
+      "sleeve": "Mew_5"
+    },
+    "Night Angler Ulysses": {
+      "at": [
+        "Spot_39"
+      ],
+      "says": {
+        "meet": "The sea's full of stars. I've had none. I've had a boot.",
+        "repeat": "I had a bite last night. It was me. I bit a sandwich.",
+        "first_win": "The one that got away, and it was me.",
+        "rematch_win": "I'll put that one back.",
+        "loss": "A big one! I'll need my arms for this story!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 8
+      },
+      "sleeve": "Minun"
+    },
+    "Rocket Stoker Venetia": {
+      "at": [
+        "Spot_4"
+      ],
+      "says": {
+        "meet": "I do the fire at the bottom. It's not lit. I just stand here looking warm.",
+        "repeat": "They won't give me the matches. They say \"later\". It's been eleven days.",
+        "first_win": "I've gone out.",
+        "rematch_win": "Can somebody blow on me? Gently?",
+        "loss": "Now THAT'S a fire! Who's brought crumpets?"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 8
+      },
+      "sleeve": "Onions_Far_G"
+    },
+    "Moss Inspector Linus": {
+      "at": [
+        "Spot_41"
+      ],
+      "says": {
+        "meet": "Moss starts exactly here. I was away for a day, and it had moved. It won't say why.",
+        "repeat": "Quiet. You can hear it grow. No, that's my stomach.",
+        "first_win": "It's grown over me.",
+        "rematch_win": "I'll lie down here for a century or so.",
+        "loss": "Slow and steady! Mostly slow!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 12
+      },
+      "sleeve": "PikaPikachu_BL"
+    },
+    "Mud Expert Gwendolyn": {
+      "at": [
+        "Spot_28"
+      ],
+      "says": {
+        "meet": "There's no mud on the moon. I found out when I got here. I've got a certificate in mud.",
+        "repeat": "I've brought my own. It's in the bucket. Have a look. It's lovely.",
+        "first_win": "Stuck.",
+        "rematch_win": "I've lost a boot over this.",
+        "loss": "Splendid! Get in! Both feet!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 12
+      },
+      "sleeve": "Pikachu_Face"
+    },
+    "Ice Lolly Astronaut Kelvin": {
+      "at": [
+        "Spot_8"
+      ],
+      "says": {
+        "meet": "I licked the rocket. It was a cold morning. It took four people and a kettle.",
+        "repeat": "The rocket tastes of spoons.",
+        "first_win": "I'm stuck to it again. In a way.",
+        "rematch_win": "Lick your wounds, they say. I'm not licking anything.",
+        "loss": "Cool! I'm ever so cool! Don't lick me!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 12
+      },
+      "sleeve": "Pikachu_Yurutoo"
+    },
+    "Bird Table Keeper Yolanda": {
+      "at": [
+        "Spot_17"
+      ],
+      "says": {
+        "meet": "I've put a bird table out. It's the first one in space. Nobody's come yet.",
+        "repeat": "I thought I saw a robin. It was a red light. I gave it some seeds.",
+        "first_win": "They've flown.",
+        "rematch_win": "I'll put some more toast out.",
+        "loss": "Tweet! Sorry. I get carried away."
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 12
+      },
+      "sleeve": "Pokeball_1_4_Master"
+    },
+    "Planetarium Guide Septimus": {
+      "at": [
+        "Spot_23"
+      ],
+      "says": {
+        "meet": "Welcome to the planetarium. The show's at eight. It's always at eight. It's a painting.",
+        "repeat": "It's the same sky as out here, but there's a chair.",
+        "first_win": "And that concludes the show.",
+        "rematch_win": "The exit's on your left. I'll be underneath it.",
+        "loss": "And HERE you see a winner! Please don't touch it!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 12
+      },
+      "sleeve": "Pokemon_Sprites"
+    },
+    "Argument Referee Davina": {
+      "at": [
+        "Spot_16"
+      ],
+      "says": {
+        "meet": "Those two have never got on. I bring them both. It's like Christmas.",
+        "repeat": "I've drawn a line down the middle. They've both sat on it.",
+        "first_win": "Foul! No. No, that was fair. Oh dear.",
+        "rematch_win": "I'm sending myself off.",
+        "loss": "Final whistle! I haven't got a whistle! PEEP!"
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "space",
+        "min": 12
+      },
+      "sleeve": "Raichu_2"
+    },
+    "Stunt Pilot Caspian": {
+      "at": [
+        "Spot_5"
+      ],
+      "says": {
+        "meet": "I flew here upside down. On purpose. That's what I told the airport.",
+        "repeat": "I'm queueing the right way up today. I feel sick.",
+        "first_win": "Mayday. Tuesday. Any day, really.",
+        "rematch_win": "I'll land in that hedge.",
+        "loss": "Loop the loop! Has anybody seen my sandwich?"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 26
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Slowpoke"
+    },
+    "Weightless Wrestler Clifford": {
+      "at": [
+        "Spot_37"
+      ],
+      "says": {
+        "meet": "Back home I weigh eighteen stone. Up here I'm a leaf. A big leaf.",
+        "repeat": "Try to pick me up. No? It says on the leaflet that you can.",
+        "first_win": "I felt that one. All eighteen stone of it.",
+        "rematch_win": "Floated off like a crisp packet.",
+        "loss": "PINNED! Sorry. Are you all right down there?"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 26
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Squirtle_2"
+    },
+    "Star Swimmer Estelle": {
+      "at": [
+        "Spot_26"
+      ],
+      "says": {
+        "meet": "I swim here at night. With the stars. They're cold, and one of them's a jellyfish.",
+        "repeat": "I did two lengths of the Milky Way. It's further than it looks.",
+        "first_win": "I've got a cramp in my deck.",
+        "rematch_win": "I'll get out. My fingers have gone wrinkly.",
+        "loss": "First to the wall! There's no wall! I'm still first!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 26
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Toedscool"
+    },
+    "Space Florist Georgiana": {
+      "at": [
+        "Spot_42"
+      ],
+      "says": {
+        "meet": "A bouquet for the moon, please. That's what the man said. He didn't leave an address.",
+        "repeat": "It's a cactus. It suits the moon. They're both a bit distant.",
+        "first_win": "That's nipped in the bud.",
+        "rematch_win": "I'll send you the bill. And a nice fern.",
+        "loss": "Say it with flowers! The flowers say OUCH!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 26
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Umbreon_Chib"
+    },
+    "Lightning Inspector Halley": {
+      "at": [
+        "Spot_15"
+      ],
+      "says": {
+        "meet": "Lightning never strikes the same place twice. I've stood here for nine years, to be sure.",
+        "repeat": "It struck over there. I'd only gone for a tea.",
+        "first_win": "Struck. Finally. Write it down.",
+        "rematch_win": "Same place. Twice. There goes my book.",
+        "loss": "BOOM! That's the noise I've been waiting for!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 30
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Van_Gogh_Sunflora"
+    },
+    "Volcano Enthusiast Alaric": {
+      "at": [
+        "Spot_29"
+      ],
+      "says": {
+        "meet": "This one's still glowing! It's a volcano! They say it's a crater with a light in. They would.",
+        "repeat": "I've put my sausages on the edge. They've been there since Monday.",
+        "first_win": "Extinct.",
+        "rematch_win": "Dormant. I'm only dormant.",
+        "loss": "ERUPTION! Mind the sausages!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 30
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "151_ETB"
+    },
+    "Star Collector Lysander": {
+      "at": [
+        "Spot_24"
+      ],
+      "says": {
+        "meet": "I collect stars. I've got three. I can't get the rest down.",
+        "repeat": "People say you can't own a star. I've got a receipt.",
+        "first_win": "A falling star. That's me. Make a wish.",
+        "rematch_win": "I wish I hadn't done that.",
+        "loss": "Out of this world! Which one are we on?"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 30
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Ancient"
+    },
+    "Satellite Repairer Aldous": {
+      "at": [
+        "Spot_31"
+      ],
+      "says": {
+        "meet": "A satellite's come down. I've turned it off and on. Now it only gets the snooker.",
+        "repeat": "It fell off the sky. That's what I've put on the form.",
+        "first_win": "I've got a screw left over.",
+        "rematch_win": "It worked yesterday. So did I.",
+        "loss": "Fixed it! With a match! I'll charge for two hours!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 35
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Celestial_Umbreon",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex8-91",
+          "locked": true
+        }
+      ]
+    },
+    "Wind Tunnel Operator Sidonie": {
+      "at": [
+        "Spot_19"
+      ],
+      "says": {
+        "meet": "I run the wind tunnel. We don't have a tunnel. We just have wind.",
+        "repeat": "There's no wind in space, so I'm rather busy. I have to bring it in.",
+        "first_win": "Blown away.",
+        "rematch_win": "It's only a breeze. It's got in my eyes.",
+        "loss": "WHOOSH! That's the technical word!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 35
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Charmander_ETB"
+    },
+    "Moonlight Dancer Seraphina": {
+      "at": [
+        "Spot_25"
+      ],
+      "says": {
+        "meet": "One small step, two steps back, and turn. I've been to the moon and I've never arrived.",
+        "repeat": "The moon always leads. It's got no sense of rhythm.",
+        "first_win": "I've trodden on my own toes.",
+        "rematch_win": "I'll sit the next one out.",
+        "loss": "And BOW! Don't clap. All right, clap."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 35
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Eevee_And_Eeveelutions"
+    },
+    "Tide Reader Tristram": {
+      "at": [
+        "Spot_33"
+      ],
+      "says": {
+        "meet": "The moon pulls the sea about. You'd think it'd ask first.",
+        "repeat": "It's coming in. No. It's going out. It's just stood there. That's a puddle.",
+        "first_win": "I'm out.",
+        "rematch_win": "Well, that's washed over me.",
+        "loss": "I'm in! High tide! Lift up your trousers!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 35
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Eeveelutions_ETB_2"
+    },
+    "Echo Tester Fitzroy": {
+      "at": [
+        "Spot_18"
+      ],
+      "says": {
+        "meet": "HELLO! Nothing. There's no echo in space. I've written that down eleven times.",
+        "repeat": "HELLO! ...Did you say something? No. Never mind.",
+        "first_win": "Goodbye. Goodbye. Goodbye.",
+        "rematch_win": "I'll say it quietly. Bother.",
+        "loss": "HOORAY! Somebody say it back! Please!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "space",
+            "min": 35
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Energies_3"
+    }
+  }
+}

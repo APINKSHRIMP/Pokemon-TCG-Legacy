@@ -158,12 +158,17 @@
 		"Pyramid": "It's shut, and dark. Somebody inside is saying \"Left. LEFT. Your other left.\"",
 		"Palace": "It's shut. The Pokemon in here made all their own decisions. They decided to go home.",
 		"Dome": "It's shut. You can hear one person clapping, a long way in.",
+		"Pike": "It's shut. The queue goes in at the head and comes out at the tail. Nobody will say what's in the middle.",
 		"Gold_Ball": "A big gold ball. It says \"DO NOT TOUCH\". It's covered in handprints.",
 		"Candyfloss": "Pink, white and blue candyfloss. The sign says \"SAME FLAVOUR. WE CHECKED.\"",
 		"Dumplings": "Little round dumplings. \"ONE EACH\", it says, and under that, \"YOU KNOW WHO YOU ARE\".",
 		"Darts": "You have to hit the target. The prizes are other targets.",
 		"Raffle": "A raffle. First prize is a chair. Everybody wants the chair.",
 		"Cafe": "The cafe's full. It's always full. Everybody's waiting for somebody else to get up.",
+		"Toffee_Apples": "Toffee apples. \"NOT RESPONSIBLE FOR TEETH.\"",
+		"Goldeen": "Win a Goldeen! They look calm. They've all been won before.",
+		"Lanterns": "Paper lanterns. You're supposed to write a wish on one. This one says \"a bigger lantern\".",
+		"Hoops": "You have to throw a hoop over a bottle. The bottle's bigger than the hoop.",
 		"Scoreboard": "The scoreboard. Four empty boxes, for four badges. Somebody's drawn it all by hand, and rubbed it out a lot."
 	},
 	"EX_Space": {
@@ -244,5 +249,44 @@
 		"Slab": "Seven dots. Ferdinand's hung a tea towel hook in the middle one.",
 		"Fridge": "A fridge. In a tomb. It's not plugged in. It doesn't seem to mind.",
 		"Stone_Box": "Biscuit tins. They've all got sewing things in, except the one that says \"SEWING THINGS\"."
+	},
+	"EX_City_Theatre": {
+		"Programme": "\"Tonight: The Eevee Who Couldn't Decide. A play in five acts. There's a sixth, if it decides.\"",
+		"Costume_Screen": "Behind the screen, somebody's getting changed. \"DON'T COME IN\", says a voice. \"DON'T GO AWAY, EITHER. I'M STUCK.\""
+	},
+	"EX_City_Restaurant": {
+		"Table_For_Five": "A table for five. There's a card on it. \"RESERVED: FRIDAY.\" It's gone yellow. Somebody's dusted it.",
+		"Menu": "The menu. \"Noodles. Better noodles. Noodles that you'll tell people about.\""
+	},
+	"EX_City": {
+		"Pagoda": "The pagoda has five floors. The stairs only go up to the fourth. The fifth is for the view, from outside.",
+		"Temple": "You ring the bell. Somebody a long way off shouts \"IT'S OPEN\".",
+		"Raked_Sand": "Sand, raked into perfect circles. There's one footprint, right in the middle. It's yours. You don't know how.",
+		"Tea_House": "\"TEA\", it says. Then \"NO COFFEE\". Then, smaller, \"PLEASE STOP ASKING HAROLD\".",
+		"Old_Tree": "The tree's 900 years old. There's a card stuck in it, right at the top. Nobody says whose.",
+		"Baths": "The baths. \"HOT\", \"HOTTER\" and \"PLEASE KNOCK\".",
+		"Lantern_Maker": "Lanterns for every occasion. \"Birthday\", \"Festival\", \"Couldn't Find the Switch\".",
+		"Small_Shrine": "A very small shrine. Somebody's left a sandwich, and somebody else has left a note asking whose sandwich it is.",
+		"Bench": "A bench at the end of the path. It looks at some bamboo. The bamboo looks back.",
+		"Garden_Hut": "The hut's for looking at the pond in silence. Four people are inside, arguing about whose turn it is to be silent.",
+		"Apples": "Toffee apples. \"One of them's an onion. Good luck.\"",
+		"Goldfish": "A tank of goldfish. If you win one, you have to come and visit it.",
+		"Noodle_Bar": "The noodle bar. There's one star on the door. It's a sticker. It was there when they moved in.",
+		"Sea_Gate": "A gate, in the sea. You could walk through it, if you were a fish. The fish go round.",
+		"Fish_Stall": "Fresh fish. It's so fresh that one of them's looking at the prices."
+	},
+	"EX_Airfield": {
+		"Terminal": "The terminal. There's one gate, one desk and one chair, and somebody's asleep in the chair.",
+		"Tower": "The control tower. A voice is coming out of it. \"I can SEE you, Orville. I'm waving. Look up.\"",
+		"Hangar_1": "Hangar one. It's full of deckchairs.",
+		"Hangar_2": "Hangar two. There's a plane in there under a very big blanket. It's snoring. That's probably a person.",
+		"Hangar_3": "Hangar three. \"LOST LUGGAGE\". It's stacked to the roof, and most of it is umbrellas.",
+		"Luggage": "A pile of suitcases. The one at the bottom has a label. \"FRAGILE. SORRY.\"",
+		"Fuel": "A big round tank. \"FUEL OR SOUP\". One of the words will have to be crossed out one day.",
+		"Runway_Snacks": "Toffee apples and tea. \"PLEASE DO NOT FEED THE PILOTS\".",
+		"Lanterns": "Paper lanterns. They used to be the runway lights.",
+		"Spotters": "Plane spotters' benches. Somebody's scratched the score into one. \"PLANES 2. BIRDS 611.\"",
+		"Lighthouse": "A lighthouse. It's switched off when a plane's coming, because the pilots keep following it.",
+		"Goldeen": "\"WIN A GOLDEEN\". There's only one left. It's doing very well."
 	}
 }

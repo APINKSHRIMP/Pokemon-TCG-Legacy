@@ -1,5 +1,6 @@
-"""The EX League's hub: a round plaza with a moat round it, the Elite Hall at the top of the steps, the closed halls of the
-last competition along the back, a gate in every corner with the start of its area behind it, and the runway by the sea.
+"""The EX League's plaza, in the middle of the ring of maps: a round island in a moat, the Elite Hall at the top of the
+steps, the closed halls of the last competition along the back, and five ways out: a gate to space beside the hall, the
+desert's on the left, the camp's on the right, and at the bottom the arch to the airfield and the gate to the city.
 """
 import math
 
@@ -12,18 +13,20 @@ from city_kit import City, PAVING, drawn, lit_windows, picture_of, quay_wall, sh
 from drawn import things
 from map_goldridge import DIRT, cover, flowers, night_glow
 from room_kit import Image
-from town_kit import ASPHALT, PAINT, art, ch, recolour, soften
+from town_kit import soften
 
-W, H, MID = 2240, 2080, 1120
+W, H, MID = 1760, 1600, 880
 INK = (52, 40, 48, 255)
-CX, CY = MID, 1010
-RX, RY = 268, 236                   # the island in the middle
-MOAT = 62
-SHORE = 1936
-RUNWAY = (1728, 1852)
-TERRACE = 500
-AVENUE, SOUTH = CY, 1560
-GATES = {"EX_Desert": (290, 900, 1), "EX_Camp": (1950, 900, 2), "EX_Space": (300, 1480, 3), "EX_City": (1940, 1480, 4)}
+CX, CY = MID, 866
+RX, RY = 244, 208                   # the island in the middle
+MOAT = 52
+TERRACE = 480
+AVENUE, SOUTH = CY, 1296
+## map -> (middle, foot, which gate); the first three are walked through upwards, the last two downwards
+GATES = {"EX_Desert": (140, 806, 1), "EX_Camp": (1620, 806, 2), "EX_Space": (512, 420, 3), "EX_City": (1290, 1500, 4)}
+AIRFIELD = (470, 1500)
+## card shop, hotel, cafe, exchange
+SHOPS = ((326, 770), (1434, 770), (330, 1170), (1430, 1170))
 SAND = isl.SAND
 CONCRETE = soften(drawn("34_quay_set", 12, 32, 32).convert("RGB").convert("RGBA"), 0.45)
 
@@ -112,115 +115,41 @@ def bunting(t, *points):
             t.build(post, x, y + 38, depth=6, inset=1)
 
 
-def plane(floats=False):
-    """A little white aeroplane with a blue stripe, seen from the side it's boarded from; with `floats` it lands on water."""
-    k = 8
-    im = Image.new("RGBA", (212 * k, 104 * k))
-    d = ImageDraw.Draw(im)
-
-    def shape(pts, fill, edge=INK):
-        pts = [(x * k, y * k) for x, y in pts]
-        d.polygon(pts, fill=fill)
-        d.line(pts + pts[:2], fill=edge, width=k * 2, joint="curve")
-
-    def oval(x0, y0, x1, y1, fill, edge=INK):
-        d.ellipse((x0 * k, y0 * k, x1 * k, y1 * k), fill=fill, outline=edge, width=k * 2)
-    white, shade, blue, dark = (248, 248, 250, 255), (204, 212, 228, 255), (58, 118, 206, 255), (40, 84, 160, 255)
-    shape([(84, 32), (112, 32), (100, 12), (90, 10)], shade)                                    # the far wing
-    shape([(176, 38), (206, 6), (196, 4), (184, 6), (160, 34)], blue)                            # the tail fin
-    body = [(12, 50), (18, 38), (34, 30), (60, 27), (150, 28), (184, 34), (204, 40), (206, 46), (180, 58), (140, 66), (60, 68), (28, 64), (14, 58)]
-    shape(body, white)
-    d.polygon([(x * k, y * k) for x, y in [(14, 56), (60, 55), (150, 53), (204, 45), (180, 57), (140, 65), (60, 67), (28, 63)]], fill=shade)
-    d.line([(x * k, y * k) for x, y in [(13, 52), (60, 50), (150, 48), (203, 43)]], fill=blue, width=k * 4)
-    shape([(24, 42), (34, 33), (48, 31), (48, 42)], (96, 184, 226, 255))
-    for x in range(58, 150, 13):
-        if x != 84:
-            d.rounded_rectangle((x * k, 34 * k, (x + 7) * k, 43 * k), 2 * k, fill=(96, 184, 226, 255), outline=INK, width=k)
-    d.rounded_rectangle((82 * k, 32 * k, 95 * k, 62 * k), 3 * k, fill=(232, 238, 248, 255), outline=INK, width=k * 2)
-    d.ellipse((91 * k, 47 * k, 93 * k, 49 * k), fill=INK)
-    shape([(176, 44), (208, 50), (210, 54), (184, 52)], blue)                                   # the tailplane
-    shape([(104, 56), (150, 56), (170, 90), (158, 94), (142, 92)], white)                        # the near wing
-    d.line([(108 * k, 58 * k), (150 * k, 91 * k)], fill=blue, width=k * 3)
-    oval(110, 62, 130, 72, dark)
-    if floats:
-        for x in (44, 116):
-            d.line((x * k, 64 * k, (x + 6) * k, 82 * k), fill=INK, width=k * 3)
-        shape([(8, 82), (20, 78), (140, 78), (158, 84), (140, 95), (22, 95)], shade)
-        d.line([(12 * k, 85 * k), (152 * k, 85 * k)], fill=blue, width=k * 3)
-    for x in () if floats else (34, 118):
-        d.line((x * k, 64 * k, x * k, 80 * k), fill=INK, width=k * 3)
-        oval(x - 7, 76, x + 7, 90, (60, 60, 72, 255))
-        oval(x - 2, 81, x + 2, 85, shade)
-    oval(6, 48, 15, 58, (226, 74, 66, 255))
-    d.ellipse((6 * k, 28 * k, 11 * k, 78 * k), fill=(120, 130, 150, 150), outline=(80, 90, 110, 200), width=k)
-    small = im.resize((212, 104), Image.LANCZOS)
-    px = np.array(small)
-    px[:, :, 3] = np.where(px[:, :, 3] > 120, 255, 0)
-    return Image.fromarray(px).convert("RGB").quantize(28, dither=Image.NONE).convert("RGBA"), px[:, :, 3]
-
-
-def plane_picture(floats=False):
-    im, alpha = plane(floats)
-    im.putalpha(Image.fromarray(alpha))
-    return im
-
-
 def hub():
     t = City("EX_Hub", W // 16, H // 16, seed=31)
-    t.spawn = (MID, 1700)
+    t.spawn = (MID, 1400)
     t.start()
     w, t.open = t.where, []
     ys, xs = np.indices((H, W))
-    coast = SHORE + np.array([10 * math.sin(x / 90) + 6 * math.sin(x / 37 + 1) for x in range(W)])
-    land = ys < coast[None, :]
-    w.update(land=land)
-    isl.sea(t)
-    t.fill("grass", 0, 0, W, H, picture_of(land))
-    beach = land & (ys > coast[None, :] - 44 - 8 * np.sin(xs / 61))
-    paint(t, beach, SAND, rim=(196, 170, 112, 255), light=(238, 218, 164, 255))
+    w.update(land=np.ones((H, W), bool))
+    t.fill("grass", 0, 0, W, H)
     # what each gate leads to starts behind it
-    zones = {"desert": blob(t, 200, 720, 290, 190, 3), "space": blob(t, 200, 1292, 270, 178, 5)}
-    zones["desert"] |= t.drawing(("box", 0, 560, 160, 900)) & land
-    zones["space"] |= t.drawing(("box", 0, 1180, 130, 1440)) & land
-    zones["desert"] &= ys > TERRACE + 44
-    cover(t, zones["desert"], SAND, rim=(214, 186, 128, 255), under=(150, 128, 84, 255))
-    cover(t, zones["space"], CONCRETE, rim=(196, 202, 212, 255), under=(98, 104, 116, 255))
-    earth = blob(t, 1980, 720, 210, 128, 9)
+    desert = (blob(t, 110, 660, 170, 124, 3) | t.drawing(("box", 0, 560, 90, 800))) & (ys > TERRACE + 44)
+    earth = (blob(t, 1650, 660, 170, 124, 9) | t.drawing(("box", W - 90, 560, W, 800))) & (ys > TERRACE + 44)
+    moon = blob(t, 512, 280, 124, 100, 5) & (ys < 420)
+    slab = blob(t, AIRFIELD[0], 1560, 150, 70, 7) & (ys > 1470)
+    cover(t, desert, SAND, rim=(214, 186, 128, 255), under=(150, 128, 84, 255))
+    cover(t, moon, CONCRETE, rim=(196, 202, 212, 255), under=(98, 104, 116, 255))
+    cover(t, slab, CONCRETE, rim=(196, 202, 212, 255), under=(98, 104, 116, 255))
     cover(t, earth, DIRT, rim=(150, 122, 90, 255), under=(104, 92, 66, 255))
     # the high ground at the back
     terrace = ys < TERRACE
-    way = t.drawing(("box", 200, 418, 2040, TERRACE), ("box", MID - 260, 300, MID + 260, TERRACE)) & terrace
+    way = t.drawing(("box", 100, 404, W - 100, TERRACE), ("box", MID - 240, 330, MID + 240, TERRACE), ("box", 466, 330, 558, TERRACE)) & terrace
     # the paths
-    outer = ellipse(t, CX, CY, RX + MOAT + 92, RY + MOAT + 84)
+    outer = ellipse(t, CX, CY, RX + MOAT + 84, RY + MOAT + 76)
     moat = ellipse(t, CX, CY, RX + MOAT, RY + MOAT) & ~ellipse(t, CX, CY, RX, RY)
-    island = ellipse(t, CX, CY, RX, RY)
-    paths = outer | t.drawing(("box", 260, AVENUE - 44, 1980, AVENUE + 44), ("box", MID - 60, TERRACE, MID + 60, 1700), ("box", 252, SOUTH - 44, 1988, SOUTH + 44), ("box", MID - 250, SOUTH + 40, MID + 250, 1716))
-    for x, base, _ in GATES.values():
+    paths = outer | t.drawing(("box", 92, AVENUE - 44, W - 92, AVENUE + 44), ("box", MID - 60, TERRACE, MID + 60, 1420), ("box", 170, SOUTH - 44, W - 170, SOUTH + 44),
+                              ("box", MID - 250, SOUTH + 30, MID + 250, 1460), ("box", AIRFIELD[0] - 48, SOUTH, AIRFIELD[0] + 48, H), ("box", 1290 - 48, SOUTH, 1290 + 48, H))
+    for x, base in ((140, 806), (1620, 806)):
         paths |= t.drawing(("box", x - 46, base - 40, x + 46, base + 80))
-    for x, base in ((640, 838), (1600, 838)):
-        paths |= t.drawing(("box", x - 40, base - 4, x + 40, AVENUE))
-    for x, base in ((660, 1408), (1580, 1408)):
-        paths |= t.drawing(("box", x - 40, base - 4, x + 40, SOUTH))
-    paths &= ~moat & land & ~terrace
+    for x, base in SHOPS:
+        paths |= t.drawing(("box", x - 40, base - 4, x + 40, AVENUE if base < AVENUE else SOUTH))
+    paths &= ~moat & ~terrace
     paint(t, paths | way, plaza_tile())
-    ring = ellipse(t, CX, CY, RX - 12, RY - 11) & ~ellipse(t, CX, CY, RX - 74, RY - 66)
+    ring = ellipse(t, CX, CY, RX - 12, RY - 11) & ~ellipse(t, CX, CY, RX - 70, RY - 62)
     paint(t, ring, tile(1), rim=(180, 120, 104, 255))
-    paint(t, ellipse(t, CX, CY, RX - 98, RY - 88), tile(3), rim=(186, 146, 80, 255))
-    paint(t, t.drawing(("box", MID - 34, TERRACE + 60, MID + 34, CY - RY - MOAT - 26), ("box", MID - 34, CY + RY + MOAT + 26, MID + 34, 1704)), tile(2, 48), rim=(96, 128, 180, 255))
-    # the runway
-    px = np.array(t.ground)
-    strip = (ys > RUNWAY[0]) & (ys < RUNWAY[1]) & (xs > 90) & (xs < W - 90)
-    px[strip] = ASPHALT
-    edge = strip & ~(shift(strip, 5, 0) & shift(strip, -5, 0) & shift(strip, 0, 5) & shift(strip, 0, -5))
-    px[edge] = PAINT
-    px[rocks.edge_of(strip)] = (64, 70, 80, 255)
-    t.ground = Image.fromarray(px)
-    d = ImageDraw.Draw(t.ground)
-    for x in list(range(330, MID - 170, 70)) + list(range(MID + 170, W - 330, 70)):
-        d.rectangle((x, 1787, x + 34, 1792), fill=PAINT)
-    for x in (120, W - 176):
-        for y in range(RUNWAY[0] + 14, RUNWAY[1] - 14, 14):
-            d.rectangle((x, y, x + 56, y + 6), fill=PAINT)
+    paint(t, ellipse(t, CX, CY, RX - 94, RY - 84), tile(3), rim=(186, 146, 80, 255))
+    paint(t, t.drawing(("box", MID - 34, TERRACE + 56, MID + 34, CY - RY - MOAT - 22), ("box", MID - 34, CY + RY + MOAT + 22, MID + 34, 1440)), tile(2, 48), rim=(96, 128, 180, 255))
     # the water round the island and its bridges
     t.fill("pond", 0, 0, W, H, picture_of(moat))
     px = np.array(t.ground)
@@ -240,18 +169,17 @@ def hub():
     t.open.append((MID - 96, TERRACE - 30, MID + 96, TERRACE + 48))
     t.take(MID - 130, TERRACE - 30, MID + 130, TERRACE + 60)
     t.face, t.moat, t.terrace = face, moat, terrace
-    t.paths = paths | way | outer | strip
-    t.grass = land & ~t.paths & ~moat & ~face & ~beach & ~zones["desert"] & ~zones["space"] & ~earth
+    t.paths = paths | way | outer
+    t.grass = ~t.paths & ~moat & ~face & ~desert & ~moon & ~earth & ~slab
     t.hard_later = t.paths
-    t.phone = {"path": paths | way, "land": land, "sand": beach | zones["desert"], "slab": zones["space"] | strip, "wet": moat, "green": t.grass}
+    t.phone = {"path": paths | way, "land": w["land"], "sand": desert, "slab": moon | slab, "wet": moat, "green": t.grass}
     back_row(t)
     middle(t)
     around(t)
-    areas(t, zones)
-    runway(t)
+    ways_out(t)
     dressing(t)
     woods(t)
-    walls(t, land)
+    walls(t)
     marks(t)
     return t
 
@@ -278,19 +206,26 @@ def bridge(t, x0, y0, x1, y1, down):
 
 def back_row(t):
     """The Elite Hall, and the halls that were already here: shut, but too good to take down."""
-    lit(t, "64_elite_hall", 1, 436, MID, 352, target="EX_Elite_Hall", size=(44, 14), colours=48)
+    lit(t, "64_elite_hall", 1, 420, MID, 340, target="EX_Elite_Hall", size=(44, 14), colours=48)
     for side in (-1, 1):
-        t.thing(drawn("64_elite_hall", 11, 62), MID + side * 262, 372, depth=30)
+        t.thing(drawn("64_elite_hall", 11, 58), MID + side * 250, 366, depth=30)
     for n, x, wide, name, words in (
-            (1, 330, 108, "Tower", "It's shut. There's a note. \"The lift goes up. It has never said anything about down.\""),
-            (2, 560, 176, "Pyramid", "It's shut, and dark. Somebody inside is saying \"Left. LEFT. Your other left.\""),
-            (3, 1660, 134, "Palace", "It's shut. The Pokemon in here made all their own decisions. They decided to go home."),
-            (5, 1910, 190, "Dome", "It's shut. You can hear one person clapping, a long way in.")):
-        lit(t, "63_frontier_buildings", n, wide, x, 430, "118_night_frontier")
-        t.read(name, words, x, 428, 70)
-    snake = drawn("63_frontier_buildings", 4, 250)
-    t.build(snake, 1600, 236, depth=70, glow=night_glow("63_frontier_buildings", "118_night_frontier", 4, snake.size))
-    t.take(1470, 120, 1730, 246)
+            (1, 136, 104, "Tower", "It's shut. There's a note. \"The lift goes up. It has never said anything about down.\""),
+            (2, 310, 168, "Pyramid", "It's shut, and dark. Somebody inside is saying \"Left. LEFT. Your other left.\""),
+            (3, 1220, 128, "Palace", "It's shut. The Pokemon in here made all their own decisions. They decided to go home."),
+            (5, 1402, 184, "Dome", "It's shut. You can hear one person clapping, a long way in.")):
+        lit(t, "63_frontier_buildings", n, wide, x, 414, "118_night_frontier")
+        t.read(name, words, x, 412, 70)
+    snake = drawn("63_frontier_buildings", 4, 216)
+    t.build(snake, 1612, 408, depth=60, glow=night_glow("63_frontier_buildings", "118_night_frontier", 4, snake.size))
+    t.take(1500, 408 - snake.height - 6, 1724, 416)
+    t.read("Pike", "It's shut. The queue goes in at the head and comes out at the tail. Nobody will say what's in the middle.", 1612, 406, 80)
+
+
+def stall(t, n, x, base, name, words):
+    im = drawn("278_ex_stalls", n, 70)
+    t.thing(im, x, base, depth=34, glow=night_glow("278_ex_stalls", "298_night_ex_stalls", n, im.size))
+    t.read(name, words, x, base - 2, 60)
 
 
 def middle(t):
@@ -302,128 +237,107 @@ def middle(t):
     t.solid(CX - 20, CY - 6, 40, 26)
     t.take(CX - 70, CY - 70, CX + 70, CY + 70)
     t.read("Gold_Ball", "A big gold ball. It says \"DO NOT TOUCH\". It's covered in handprints.", CX, CY + 18, 60)
-    for n, x, base, name, words in (
-            (2, CX - 150, CY - 92, "Candyfloss", "Pink, white and blue candyfloss. The sign says \"SAME FLAVOUR. WE CHECKED.\""),
-            (3, CX + 150, CY - 92, "Dumplings", "Little round dumplings. \"ONE EACH\", it says, and under that, \"YOU KNOW WHO YOU ARE\"."),
-            (7, CX - 160, CY + 122, "Darts", "You have to hit the target. The prizes are other targets."),
-            (8, CX + 160, CY + 122, "Raffle", "A raffle. First prize is a chair. Everybody wants the chair.")):
-        t.thing(drawn("278_ex_stalls", n, 70), x, base, depth=34, glow=night_glow("278_ex_stalls", "298_night_ex_stalls", n, drawn("278_ex_stalls", n, 70).size))
-        t.read(name, words, x, base - 2, 60)
-    bunting(t, ((CX - 108, CY - 158), (CX - 62, CY - 176)), ((CX + 62, CY - 176), (CX + 108, CY - 158)))
+    stall(t, 2, CX - 140, CY - 78, "Candyfloss", "Pink, white and blue candyfloss. The sign says \"SAME FLAVOUR. WE CHECKED.\"")
+    stall(t, 3, CX + 140, CY - 78, "Dumplings", "Little round dumplings. \"ONE EACH\", it says, and under that, \"YOU KNOW WHO YOU ARE\".")
+    stall(t, 7, CX - 144, CY + 110, "Darts", "You have to hit the target. The prizes are other targets.")
+    stall(t, 8, CX + 144, CY + 110, "Raffle", "A raffle. First prize is a chair. Everybody wants the chair.")
+    bunting(t, ((CX - 100, CY - 140), (CX - 58, CY - 156)), ((CX + 58, CY - 156), (CX + 100, CY - 140)))
 
 
 def around(t):
-    for sheet, n, wide, x, base, target in (("62_hub_buildings", 1, 156, 640, 838, "EX_Card_Shop"), ("62_hub_buildings", 4, 158, 1600, 838, "EX_Hotel")):
-        lit(t, sheet, n, wide, x, base, "117_night_hub_buildings", target)
+    (x1, b1), (x2, b2), (x3, b3), (x4, b4) = SHOPS
+    for n, wide, x, base, target in ((1, 152, x1, b1, "EX_Card_Shop"), (4, 154, x2, b2, "EX_Hotel")):
+        lit(t, "62_hub_buildings", n, wide, x, base, "117_night_hub_buildings", target)
         for side in (-1, 1):
-            lantern(t, x + side * 94, base + 10)
-    cafe = lit(t, "62_hub_buildings", 3, 176, 660, 1408, "117_night_hub_buildings")
-    t.read("Cafe", "The cafe's full. It's always full. Everybody's waiting for somebody else to get up.", 660, 1404, 80)
-    lit(t, "62_hub_buildings", 2, 156, 1580, 1408, "117_night_hub_buildings")
-    booth = drawn("17_hub", 3, 132)
-    t.thing(booth, MID - 176, 1648, depth=70, glow=night_glow("17_hub", "104_night_hub", 3, booth.size))
-    for x in (570, 750, 1490, 1670):
-        lantern(t, x, 1424)
+            lantern(t, x + side * 90, base + 10)
+    lit(t, "62_hub_buildings", 3, 170, x3, b3, "117_night_hub_buildings")
+    t.read("Cafe", "The cafe's full. It's always full. Everybody's waiting for somebody else to get up.", x3, b3 - 4, 80)
+    lit(t, "62_hub_buildings", 2, 152, x4, b4, "117_night_hub_buildings")
+    for x in (x3 - 94, x3 + 94, x4 - 90, x4 + 90):
+        lantern(t, x, b3 + 14)
+    booth = drawn("17_hub", 3, 128)
+    t.thing(booth, MID - 172, 1408, depth=70, glow=night_glow("17_hub", "104_night_hub", 3, booth.size))
+    stall(t, 1, 650, 1258, "Toffee_Apples", "Toffee apples. \"NOT RESPONSIBLE FOR TEETH.\"")
+    stall(t, 5, 1110, 1258, "Goldeen", "Win a Goldeen! They look calm. They've all been won before.")
+    stall(t, 4, 250, 1258, "Lanterns", "Paper lanterns. You're supposed to write a wish on one. This one says \"a bigger lantern\".")
+    stall(t, 6, 1510, 1258, "Hoops", "You have to throw a hoop over a bottle. The bottle's bigger than the hoop.")
 
 
-def areas(t, zones):
-    for name, (x, base, n) in GATES.items():
-        gate = drawn("18_gates", n, 142)
-        x0, y0 = round(x - gate.width / 2), base - gate.height
-        glow = night_glow("18_gates", "105_night_gates", n, gate.size)
-        low = round(gate.height * 0.62)
-        t.ground.alpha_composite(gate.crop((0, low, gate.width, gate.height)), (x0, y0 + low))
-        t.over.alpha_composite(gate.crop((0, 0, gate.width, low)), (x0, y0))
-        t.glow_ground.alpha_composite(glow.crop((0, low, gate.width, gate.height)), (x0, y0 + low))
-        t.glow_over.alpha_composite(glow.crop((0, 0, gate.width, low)), (x0, y0))
-        for side in (-1, 1):
-            t.solid(x + side * 54 - 18, base - 44, 36, 40)
-        t.solid(x - 40, base - 64, 80, 20)
-        t.take(x - 80, base - gate.height - 4, x + 80, base + 60)
-        t.door(name, x, base - 34, "below", (62, 16))
-        t.open.append((x - 36, base - 44, x + 36, base + 60))
-        for side in (-1, 1):
-            lantern(t, x + side * 90, base + 8)
-    d = lambda n, wide: drawn("67_desert_nature", n, wide)
-    for n, wide, x, base in ((1, 44, 96, 660), (2, 40, 176, 800), (5, 32, 404, 760), (11, 58, 260, 690), (13, 40, 70, 830), (20, 62, 150, 640), (21, 62, 420, 660), (12, 40, 340, 640), (4, 38, 48, 740), (10, 34, 200, 720), (8, 30, 120, 740)):
-        t.thing(d(n, wide), x, base, depth=14)
-    t.take(20, 560, 470, 860)
-    c = lambda n, wide: drawn("74_camp_things", n, wide)
-    for n, wide, x, base in ((6, 92, 1830, 700), (6, 92, 2110, 720), (9, 46, 1970, 720), (4, 60, 2060, 640), (5, 60, 1880, 830), (11, 38, 1770, 760), (12, 38, 2170, 800), (3, 62, 2090, 836)):
-        t.thing(c(n, wide), x, base, depth=18)
-    t.light(1970, 706, 2.2, 0.7)
-    s = lambda n, wide: drawn("77_space_base", n, wide)
-    for n, wide, x, base in ((3, 74, 90, 1300), (4, 74, 390, 1330), (10, 62, 200, 1240), (8, 66, 96, 1400), (9, 44, 330, 1240)):
-        t.thing(s(n, wide), x, base, depth=26)
-    t.take(0, 1140, 460, 1440)
-    o = lambda sheet, n, wide: drawn(sheet, n, wide)
-    for sheet, n, wide, x, base in (("80_old_city_more", 1, 118, 2110, 1316), ("80_old_city_more", 6, 122, 1816, 1300), ("22_old_city", 1, 82, 1962, 1300), ("22_old_city", 7, 66, 2050, 1352), ("22_old_city", 7, 66, 1860, 1372),
-                                    ("22_old_city", 7, 62, 2190, 1372), ("22_old_city", 5, 20, 1898, 1320), ("22_old_city", 5, 20, 2026, 1320)):
-        im = o(sheet, n, wide)
-        t.thing(im, x, base, depth=round(im.height * 0.4))
-
-
-def runway(t):
-    arch = drawn("279_ex_gates", 2, 128)
-    base = 1716
-    x0 = MID - 64
-    low = round(arch.height * 0.5)
-    t.ground.alpha_composite(arch.crop((0, low, 128, arch.height)), (x0, base - arch.height + low))
-    t.over.alpha_composite(arch.crop((0, 0, 128, low)), (x0, base - arch.height))
+def standing(t, im, glow, x, base, legs, door):
+    """Something the road goes through: its feet stand on the ground, its top over whoever walks under it."""
+    low = round(im.height * 0.6)
+    x0, y0 = round(x - im.width / 2), base - im.height
+    t.ground.alpha_composite(im.crop((0, low, im.width, im.height)), (x0, y0 + low))
+    t.over.alpha_composite(im.crop((0, 0, im.width, low)), (x0, y0))
+    if glow is not None:
+        t.glow_ground.alpha_composite(glow.crop((0, low, im.width, im.height)), (x0, y0 + low))
+        t.glow_over.alpha_composite(glow.crop((0, 0, im.width, low)), (x0, y0))
     for side in (-1, 1):
-        t.solid(MID + side * 50 - 12, base - 24, 24, 20)
-    t.take(x0, base - arch.height, x0 + 128, base + 6)
+        t.solid(x + side * legs - 18, base - 44, 36, 40)
+    t.take(x - im.width / 2 - 8, y0 - 4, x + im.width / 2 + 8, base + 50)
+    if door:
+        t.door(door, x, base - 34, "below", (62, 16))
+        t.solid(x - 40, base - 64, 80, 20)
+    t.open.append((x - 36, base - 44, x + 36, base + 60))
+
+
+def ways_out(t):
+    for name, (x, base, n) in GATES.items():
+        gate = drawn("18_gates", n, 138)
+        standing(t, gate, night_glow("18_gates", "105_night_gates", n, gate.size), x, base, 53, name if n < 4 else None)
+        for side in (-1, 1):
+            lantern(t, x + side * 88, base + 8)
+    standing(t, drawn("279_ex_gates", 2, 128), None, *AIRFIELD, 50, None)
+    for x, name in ((AIRFIELD[0], "EX_Airfield"), (1290, "EX_City")):
+        t.door(name, x, H - 14, "above", (92, 16))
+        t.open.append((x - 44, 1440, x + 44, H))
     for side in (-1, 1):
         for k in range(3):
-            t.thing(drawn("279_ex_gates", 6 + k, 28), MID + side * (110 + 44 * k), 1716, depth=8)
-    im = plane_picture()
-    x, base = MID + 176, 1836
-    t.ground.alpha_composite(Image.new("RGBA", (170, 10), (30, 26, 48, 70)), (x - 88, base - 10))
-    t.build(im, x, base, depth=34, inset=8)
-    t.take(x - 110, base - 110, x + 110, base + 10)
-    for x in range(140, W - 120, 160):
-        for y in (RUNWAY[0] - 2, RUNWAY[1] + 12):
-            if t.free(x - 8, y - 12, x + 8, y + 2):
-                light = Image.new("RGBA", (10, 12))
-                d = ImageDraw.Draw(light)
-                d.rectangle((3, 6, 6, 11), fill=(90, 96, 110, 255), outline=INK)
-                d.ellipse((1, 0, 8, 7), fill=(110, 196, 240, 255), outline=INK)
-                glow = Image.new("RGBA", (10, 12))
-                ImageDraw.Draw(glow).ellipse((2, 1, 7, 6), fill=(150, 226, 255, 255))
-                t.build(light, x, y, depth=6, inset=2, glow=glow)
-                t.light(x, y - 6, 0.9, 0.5)
+            t.thing(drawn("279_ex_gates", 6 + k, 28), AIRFIELD[0] + side * (92 + 34 * k), 1500, depth=8)
+    d = lambda n, wide: drawn("67_desert_nature", n, wide)
+    for n, wide, x, base in ((1, 44, 40, 620), (2, 40, 236, 690), (11, 56, 176, 606), (13, 38, 50, 740), (20, 58, 96, 580), (12, 36, 226, 600), (4, 36, 30, 700), (10, 32, 112, 654), (21, 58, 262, 640)):
+        t.thing(d(n, wide), x, base, depth=14)
+    c = lambda n, wide: drawn("74_camp_things", n, wide)
+    for n, wide, x, base in ((6, 88, 1570, 634), (6, 88, 1704, 654), (9, 44, 1638, 664), (4, 56, 1712, 590), (11, 34, 1508, 700), (12, 34, 1716, 752), (3, 50, 1712, 712)):
+        t.thing(c(n, wide), x, base, depth=18)
+    t.light(1638, 650, 2.2, 0.7)
+    s = lambda n, wide: drawn("77_space_base", n, wide)
+    for n, wide, x, base in ((3, 70, 436, 250), (10, 58, 590, 240), (9, 42, 512, 216)):
+        t.thing(s(n, wide), x, base, depth=26)
+    for sheet, n, wide, x, base in (("80_old_city_more", 6, 116, 1424, 1520), ("22_old_city", 7, 62, 1382, 1420), ("22_old_city", 7, 62, 1196, 1440), ("22_old_city", 5, 20, 1206, 1530), ("22_old_city", 5, 20, 1372, 1540), ("22_old_city", 7, 66, 1530, 1530)):
+        im = drawn(sheet, n, wide)
+        t.thing(im, x, base, depth=round(im.height * 0.4))
 
 
 def dressing(t):
     """Fountains, boards, flower boxes, benches, lamps: always in the same few places."""
     for side in (-1, 1):
-        t.thing(drawn("281_ex_decor", 2, 76), MID + side * 176, 470, depth=26)
-        t.thing(drawn("281_ex_decor", 7, 92), MID + side * 170, 1482, depth=20)
-        for y in (640, 1440):
-            t.thing(drawn("281_ex_decor", 4 if side < 0 else 9, 54), MID + side * 102, y, depth=14)
-        for dx, dy in ((358, -210), (358, 214), (214, -300), (214, 316)):
+        t.thing(drawn("281_ex_decor", 2, 72), MID + side * 170, 452, depth=26)
+        t.thing(drawn("281_ex_decor", 7, 88), MID + side * 124, 1246, depth=20)
+        t.thing(drawn("281_ex_decor", 4 if side < 0 else 9, 52), MID + side * 100, 570, depth=14)
+        for dx, dy in ((328, -196), (328, 196), (196, -270), (196, 280)):
             lantern(t, CX + side * dx, CY + dy)
-        for x in (330, 470, 800):
+        for x in (330, 560, 690):
             lantern(t, MID + side * x, SOUTH + 60)
-        for x in (520, 700):
-            lantern(t, MID + side * x, AVENUE - 56)
-        for y in (560, 690):
-            lantern(t, MID + side * 78, y)
-        lantern(t, MID + side * 128, 448)
-        for x in (440, 690, 900):
-            lantern(t, MID + side * x, 482)
+        for x in (470, 620):
+            lantern(t, MID + side * x, AVENUE + 62)
+        lantern(t, MID + side * 78, 540)
+        lantern(t, MID + side * 122, 430)
+        for x in (330, 520, 690):
+            lantern(t, MID + side * x, 464)
     board = drawn("281_ex_decor", 1, 84)
-    t.thing(board, MID + 190, 1648, depth=16)
+    bx, by = MID + 176, 1408
+    t.thing(board, bx, by, depth=16)
     for i, c in enumerate(((226, 74, 66), (250, 204, 74), (72, 132, 214), (92, 176, 98))):
-        x = MID + 190 - 26 + i % 2 * 30
-        y = 1648 - board.height + 18 + i // 2 * 30
+        x = bx - 26 + i % 2 * 30
+        y = by - board.height + 18 + i // 2 * 30
         ImageDraw.Draw(t.over).rounded_rectangle((x, y, x + 20, y + 22), 3, outline=c + (255,), width=2)
-    t.read("Scoreboard", "The scoreboard. Four empty boxes, for four badges. Somebody's drawn it all by hand, and rubbed it out a lot.", MID + 190, 1646, 80)
+    t.read("Scoreboard", "The scoreboard. Four empty boxes, for four badges. Somebody's drawn it all by hand, and rubbed it out a lot.", bx, by - 2, 80)
     bench = drawn("15_lookout", 4, 44)
-    for x, y in ((MID - 300, CY - 268), (MID + 300, CY - 268), (480, AVENUE - 56), (1760, AVENUE - 56), (900, SOUTH - 58), (1340, SOUTH - 58), (820, 466), (1420, 466)):
+    for x, y in ((MID - 280, CY - 232), (MID + 280, CY - 232), (460, AVENUE + 62), (1300, AVENUE + 62), (640, 448), (1120, 448)):
         if t.free(x - 24, y - 20, x + 24, y + 4):
             t.thing(bench, x, y, depth=10)
-    flowers(t, (520, 900, 3), (780, 900, 1), (1470, 900, 5), (1730, 900, 3), (540, 1470, 5), (780, 1470, 1), (1450, 1470, 3), (1700, 1470, 1), (860, 640, 3), (1380, 640, 5), (930, 700, 1), (1310, 700, 1), (480, 1640, 3), (720, 1660, 5), (1560, 1660, 1), (1800, 1640, 3))
+    flowers(t, (440, 800, 3), (1320, 800, 5), (470, 1200, 5), (1290, 1200, 3), (740, 570, 3), (1020, 570, 5), (380, 1400, 1), (620, 1440, 3), (1130, 1400, 5), (200, 940, 1), (1560, 940, 3), (560, 620, 1), (1200, 620, 1))
 
 
 def woods(t):
@@ -431,56 +345,48 @@ def woods(t):
     grass = t.grass
     ys, xs = np.indices((H, W))
     leafy = ("round", "round_dark", "oak", "oak_dark", "small", "small_dark")
-    t.grass = grass & ((ys < 300) | (xs < 60) | (xs > W - 60))
+    t.grass = grass & ((ys < 290) | (xs < 60) & (ys > 900) | (xs > W - 60) & (ys > 900) | (ys > 1440) & ((xs < 330) | ((xs > 610) & (xs < 1150)) | (xs > 1480)) | (ys > 1360) & ((xs < 200) | (xs > W - 180)))
     for _ in range(9):
-        t.grow(leafy, 24, 60, W - 24, 1700, 42, 34, 0.8, keep=17, loose=16, tall=38)
-    t.grass = grass & (ys > 560) & (ys < 860) & (xs > 1700)
+        t.grow(leafy, 14, 50, W - 14, H - 4, 40, 32, 0.85, keep=16, loose=14, tall=38)
+    t.grass = grass & (ys > 540) & (ys < 800) & (xs > 1480)
     for _ in range(3):
-        t.grow(("oak", "oak_dark", "round_dark", "pine", "pine_broad"), 1720, 600, W - 24, 860, 54, 44, 0.8, keep=22, loose=12, tall=54)
-    t.grass = grass & (ys > 1140) & (ys < 1440) & (xs > 1700)
+        t.grow(("oak", "oak_dark", "round_dark", "pine", "pine_broad"), 1490, 560, W - 14, 800, 54, 44, 0.8, keep=22, loose=12, tall=54)
+    t.grass = grass & (ys > 1360) & (xs > 1100)
     for _ in range(3):
-        t.grow(("blossom", "blossom", "pink_small", "round"), 1720, 1160, W - 24, 1440, 54, 44, 0.7, keep=22, loose=12, tall=54)
+        t.grow(("blossom", "blossom", "pink_small", "round"), 1110, 1380, W - 30, H - 6, 52, 42, 0.7, keep=22, loose=12, tall=54)
     t.grass = grass
-    t.grow(leafy, 480, 560, 1000, 960, 120, 90, 0.5)
-    t.grow(leafy, 1240, 560, 1720, 960, 120, 90, 0.5)
-    t.grow(leafy, 480, 1080, 780, 1500, 120, 90, 0.5)
-    t.grow(leafy, 1460, 1080, 1760, 1500, 120, 90, 0.5)
-    t.grow(leafy, 60, 1630, 820, 1700, 90, 60, 0.6)
-    t.grow(leafy, 1440, 1630, W - 60, 1700, 90, 60, 0.6)
-    t.grow(("palm_tall", "palm_mid", "palm_low"), 60, 1880, W - 60, 1920, 170, 60, 0.8)
-    beach = ("palm_mid", "palm_low", "palm_tall")
-    for x in range(90, W - 60, 210):
-        u = x + t.rng.randint(-40, 40)
-        if t.free(u - 30, 1840, u + 30, 1912):
-            t.plant(t.rng.choice(beach), u, 1908)
+    t.grow(leafy, 250, 540, 700, 800, 110, 84, 0.5)
+    t.grow(leafy, 1060, 540, 1500, 800, 110, 84, 0.5)
+    t.grow(leafy, 90, 960, 560, 1240, 110, 84, 0.5)
+    t.grow(leafy, 1200, 960, W - 90, 1240, 110, 84, 0.5)
 
 
-def walls(t, land):
-    shut = ~land | t.face | t.moat
+def walls(t):
+    shut = t.face | t.moat
     shut |= t.terrace & ~shift(t.terrace, 0, -8)
     ys, xs = np.indices((H, W))
-    shut |= (ys > SHORE - 14) | (ys < 150) | (xs < 28) | (xs > W - 28)
+    shut |= (ys < 150) | (xs < 24) | (xs > W - 24) | (ys > H - 60)
+    # behind the gates is only there to be looked at
+    for x0, y0, x1, y1 in ((0, 540, 296, 746), (1464, 540, W, 746), (380, 130, 640, 356)):
+        shut[y0:y1, x0:x1] = True
     for x0, y0, x1, y1 in t.open:
         shut[round(y0):round(y1), round(x0):round(x1)] = False
-    # behind the gates is only there to be looked at
-    for x0, y0, x1, y1 in ((0, 540, 470, 838), (1730, 540, W, 838), (0, 1120, 470, 1420), (1730, 1120, W, 1420)):
-        shut[y0:y1, x0:x1] = True
     t.block(picture_of(shut), 8)
-    t.fishing.append(("Fish_Down", MID, SHORE - 22, 900, 26))
     for x in (-10, W - 6):
         t.solid(x, 0, 16, H)
 
 
 def marks(t):
-    for name, at in {"Plane_Arrival": (MID + 60, 1800), "Welcome": (MID, 1650), "Scott": (MID - 176, 1668), "Pilot": (MID + 66, 1840), "Pilot_2": (MID - 180, 1800),
-                     "Queue_1": (MID + 214, CY + 146), "Queue_2": (MID + 190, CY + 178), "Queue_3": (MID + 160, CY + 164), "Queue_4": (MID + 130, CY + 158), "Queue_5": (MID + 100, CY + 150), "Queue_End": (MID + 72, CY + 140),
-                     "Scoreboard_Mark": (MID + 170, 1660), "Hall_Steps": (MID, TERRACE + 74), "Hall_Front": (MID, 420), "Meet": (MID, 1470)}.items():
+    for name, at in {"From_Airfield": (470, 1370), "Welcome": (MID, 1390), "Scott": (MID - 172, 1430),
+                     "Queue_1": (MID + 206, CY + 82), "Queue_2": (MID + 192, CY + 106), "Queue_3": (MID + 168, CY + 126), "Queue_4": (MID + 140, CY + 134), "Queue_5": (MID + 112, CY + 142), "Queue_End": (MID + 84, CY + 146),
+                     "Scoreboard_Mark": (MID + 158, 1424), "Hall_Steps": (MID, TERRACE + 70), "Hall_Front": (MID, 400), "Meet": (MID, 1310)}.items():
         t.marker(name, *at)
-    spots = [(560, 990), (740, 1000), (900, 900), (900, 1120), (1340, 900), (1340, 1120), (1500, 1000), (1690, 990), (420, 1010), (1840, 1010), (1010, 940), (1230, 940), (1010, 1080), (1190, 1100), (420, 1560), (600, 1570), (760, 1560),
-             (860, 1590), (1450, 1604), (1480, 1560), (1660, 1570), (1820, 1560), (1030, 690), (1210, 690), (460, 466), (780, 470), (1460, 470), (1760, 466), (1000, 460), (1240, 460), (1010, 1660), (1240, 1664), (700, 1690), (1500, 1690)]
+    spots = [(330, 850), (440, 880), (700, 780), (700, 950), (1060, 780), (1060, 950), (1320, 880), (1440, 850), (220, 880), (1540, 880), (790, 800), (970, 800), (790, 940), (960, 950), (250, 1290), (360, 1310), (470, 1290),
+             (570, 1310), (1190, 1310), (1290, 1290), (1400, 1310), (1510, 1290), (800, 620), (960, 620), (214, 454), (400, 446), (1290, 446), (1500, 440), (780, 430), (980, 430), (820, 1430), (960, 1430), (600, 1330), (1160, 1330),
+             (520, 700), (1240, 700), (520, 1040), (1240, 1040), (730, 1180), (1030, 1180), (820, 1364), (950, 1370)]
     for i, at in enumerate(spots, 1):
         t.marker("Spot_%d" % i, *at)
-    t.person("MR.DEBUG", MID + 90, 1630)
+    t.person("MR.DEBUG", MID + 90, 1360)
 
 
 MAPS = {"EX_Hub": hub}

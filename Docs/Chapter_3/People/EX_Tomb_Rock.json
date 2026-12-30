@@ -1,0 +1,137 @@
+{
+ "map": "EX_Tomb_Rock",
+ "area": "desert",
+ "code": "TombRock",
+ "coin": "EX Tomb Rock",
+ "emblems": [
+  "crystal"
+ ],
+ "waves": [
+  0,
+  4,
+  8,
+  11,
+  0,
+  18,
+  24,
+  30,
+  34
+ ],
+ "npcs": [
+  {
+   "name": "Cheese Taster Emmeline",
+   "look": "f 1 brown|v-neck orange|long skirt black|light|flower red|basket 6",
+   "colour": "orange",
+   "at": "Spot_1",
+   "move": "idle_down",
+   "says": {
+    "meet": "I'm just here for the cheese. It's been in that box since Obadiah's birthday. I'm not saying which one.",
+    "repeat": "It hums. I don't mean the smell. Well, I do."
+   },
+   "times": "M,A,E"
+  },
+  {
+   "name": "Tomb Shouter Winslow",
+   "look": "m 4 ginger|hoodie green|jeans blue|medium|headband|microphone 17",
+   "colour": "yellow",
+   "at": "Spot_2",
+   "move": "idle_down",
+   "says": {
+    "meet": "HELLO! ...Hear that? It says it back. I said \"what's for tea\" yesterday, and it said \"tea\".",
+    "repeat": "I told it a secret. It told EVERYBODY."
+   },
+   "times": "M,A"
+  }
+ ],
+ "opponents": [
+  {
+   "name": "Tomb Keeper Obadiah",
+   "look": "m 3 white|classy beige|formal brown|medium|fedora|lantern 27",
+   "colour": "orange",
+   "at": "Keeper",
+   "stars": 5,
+   "prizes": 6,
+   "deck": "Best Before Forever",
+   "cards": "4 ex5-98, 2 ex5-93, 4 ex5-64, 2 ex5-41, 3 ex5-9, 4 ex16-80, 3 ex16-83, 3 ex14-73, 2 ex15-79, 2 ex14-78, 2 ex10-88, 2 ex15-83, 4 ex13-90, 1 ex16-75, 1 ex16-73, 20 ex1-105, 1 ex16-89",
+   "says": {
+    "meet": "Wipe your feet. It's a tomb, not a barn. I'm Obadiah, I've got the key to the rock one. It keeps the bread lovely. In here my Fighting Pokemon hit harder, and nobody's Resistant to them. It's the acoustics.",
+    "repeat": "You again. You didn't shut the door last time. There was a DRAUGHT. In my TOMB.",
+    "first_win": "Hm. Solid. My aunt left me this place, and all that she said was \"don't slam the door\". She never said what to do if I lost.",
+    "rematch_win": "I've been keeper for forty years, and you've beaten me twice before lunch.",
+    "loss": "Like a rock. Like a big, old, bready rock."
+   },
+   "effects": [
+    {
+     "type": "starting_stadium",
+     "card_id": "ex5-87",
+     "locked": true
+    },
+    {
+     "type": "ignore_resistance",
+     "pokemon_type": "Fighting",
+     "applies_to": "opponent"
+    },
+    {
+     "type": "attack_damage_bonus",
+     "amount": 10,
+     "applies_to": "opponent"
+    }
+   ],
+   "cash": 400,
+   "music": "Important_battle (PTCG2 GRs Challenge Cup)",
+   "reactions": [
+    {
+     "id": "end",
+     "if": [
+      {
+       "type": "flag_set",
+       "flag": "ex_day_desert_answer"
+      }
+     ],
+     "first": "The digging club's asked for a shelf. I've given them the damp one.",
+     "after": "They've labelled my bread. \"BREAD.\" I must say, it's very helpful."
+    }
+   ],
+   "wave": 9,
+   "requires": "flag: ex_minis"
+  },
+  {
+   "name": "Tomb Mapper Adelaide",
+   "look": "f 2 red|vest blue|capri beige|light|straw hat|map 32",
+   "colour": "aqua",
+   "at": "Spot_4",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "You Are Here",
+   "core": "3 ex3-4+, 2 ex3-89+",
+   "says": {
+    "meet": "I've drawn a map of the tomb. It's a square. I've put \"YOU ARE HERE\" on all of it.",
+    "repeat": "I've added the door. It's selling much better.",
+    "first_win": "I'm lost.",
+    "rematch_win": "I'm still lost. It's one room.",
+    "loss": "I know EXACTLY where I am!"
+   },
+   "requires": "flag: ex_minis",
+   "wave": 5
+  },
+  {
+   "name": "Bread Inspector Noel",
+   "look": "m 3 white|classy navy|formal grey|medium|glasses blue|scales 17",
+   "colour": "grey",
+   "at": "Spot_5",
+   "stars": 4,
+   "prizes": 6,
+   "deck": "Slightly Stale",
+   "core": "2 ex5-9+, 2 ex5-10+, 3 ex5-98",
+   "says": {
+    "meet": "Forty years old, and not a spot of mould on it. I'd eat that. I HAVE eaten that.",
+    "repeat": "I've had another slice. I can't close my mouth.",
+    "first_win": "Toast.",
+    "rematch_win": "Both sides.",
+    "loss": "Crusty, but fair."
+   },
+   "requires": "flag: ex_minis",
+   "wave": 7
+  }
+ ]
+}

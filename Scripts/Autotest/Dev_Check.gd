@@ -465,6 +465,7 @@ func _shoot(map_name: String) -> void:
 		GameState.progress[flag] = true
 	for who in String(_args.get("beaten", "")).split("|", false):
 		GameState.mark_opponent_beaten(who)
+		GameState.progress.get_or_add(GameState.OPPONENT_RECORD_KEY, {})[who] = {"w": 1}
 	for who in String(_args.get("met", "")).split("|", false):
 		GameState.mark_npc_met(who)
 	for item in String(_args.get("items", "")).split(",", false):

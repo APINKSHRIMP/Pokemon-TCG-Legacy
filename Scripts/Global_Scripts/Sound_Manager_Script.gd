@@ -194,6 +194,7 @@ const BGM_GOLDRIDGE_RIDGE                := BGM_DIR + "Goldridge Ridge (DP Route
 const BGM_GOLDRIDGE_AQUARIUM             := BGM_DIR + "Goldridge Aquarium (ORAS Dive)" + BGM_EXT
 const BGM_GOLDRIDGE_MINE                 := BGM_DIR + "Goldridge Mine (BW2 Cave of Being)" + BGM_EXT
 const BGM_EX_HUB                         := BGM_DIR + "EX Hub (ORAS Slateport City)" + BGM_EXT
+const BGM_EX_AIRFIELD                    := BGM_DIR + "EX Airfield (RS Slateport City)" + BGM_EXT
 const BGM_EX_CAMP                        := BGM_DIR + "EX Camp (ORAS Route 101)" + BGM_EXT
 const BGM_EX_DESERT                      := BGM_DIR + "EX Desert (BW Anville Town GBA Remix)" + BGM_EXT
 const BGM_EX_TOMBS                       := BGM_DIR + "EX Tombs (HGSS Rock Tunnel)" + BGM_EXT

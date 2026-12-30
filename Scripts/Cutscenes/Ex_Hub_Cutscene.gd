@@ -4,7 +4,7 @@ extends ExCutscene
 
 const GROUP := "EX LEAGUE — THE ISLAND"
 const SCENES := {
-	"arrive": {"title": "Off the plane — Scott, choose a deck", "map": "EX_Hub"},
+	"arrive": {"title": "Off the plane — Scott, choose a deck", "map": "EX_Airfield"},
 	"hotel": {"title": "The hotel — room 9", "map": "EX_Hotel", "from": "EX_Hub", "after": "arrive", "chain": true},
 	"queue_1": {"title": "The queue — nobody knows what it's for", "map": "EX_Hub", "mark": "Queue_End", "times": ["Morning", "Afternoon", "Evening"], "after": "arrive"},
 	"queue_2": {"title": "The queue — it moved", "map": "EX_Hub", "mark": "Queue_End", "times": ["Morning", "Afternoon", "Evening"], "after": "queue_1", "wins": 4},
@@ -12,7 +12,7 @@ const SCENES := {
 	"scoreboard_1": {"title": "The scoreboard — your name, nearly", "map": "EX_Hub", "mark": "Scoreboard_Mark", "times": ["Morning", "Afternoon", "Evening"], "after": "arrive", "wins": 2},
 	"scoreboard_2": {"title": "The scoreboard — up a row", "map": "EX_Hub", "mark": "Scoreboard_Mark", "times": ["Morning", "Afternoon", "Evening"], "after": "scoreboard_1", "flag": "ex_first_mini"},
 	"scoreboard_3": {"title": "The scoreboard — the telephone", "map": "EX_Hub", "mark": "Scoreboard_Mark", "times": ["Morning", "Afternoon", "Evening"], "after": "scoreboard_2", "flag": "ex_minis"},
-	"runway": {"title": "Evening — you're the end of the runway", "map": "EX_Hub", "mark": "Plane_Arrival", "times": ["Evening"], "after": "arrive", "wins": 4},
+	"runway": {"title": "Evening — you're the end of the runway", "map": "EX_Airfield", "mark": "Lamp_Man", "times": ["Evening"], "after": "arrive", "wins": 4},
 	"chairs_1": {"title": "400 chairs", "map": "EX_Hub", "mark": "Welcome", "times": ["Morning", "Afternoon"], "after": "arrive", "flag": "ex_first_mini"},
 	"chairs_2": {"title": "400 more chairs", "map": "EX_Hub", "mark": "Welcome", "times": ["Morning", "Afternoon"], "after": "chairs_1", "wins": 4, "flag": "ex_minis"},
 }
@@ -32,7 +32,7 @@ const DECK_KEY := "ex_starter_deck"
 const DECKS := {"Ruby": ["EX Ruby & Sapphire", "ex1"], "Sapphire": ["EX Ruby & Sapphire", "ex1"]}
 
 const TITLE := "The Pokémon EX League"
-const LANDED := [WILMA, "There we are. If anybody asks, that was a landing. Mind the propeller, it hasn't stopped. It doesn't."]
+const LANDED := [WILMA, "There we are. If anybody asks, that was a landing. Mind the steps. There's one missing. You'll know which one when you get to it."]
 const HELLO := [
 	[SCOTT, "[!] You CAME! Everybody says that they'll come, and then they look at how far it is."],
 	[SCOTT, "I'm Scott. I saw you at the e-Card Championship. Row 14. You stood up when [OTHER] won, and you didn't sit down again. The man behind you wrote me a letter."],
@@ -42,7 +42,7 @@ const HELLO := [
 ]
 const SURE := "%s? That's the one I'd have picked. I'd have said that about the other one as well. Sure?"
 const RULES := [
-	[SCOTT, "Now, it's four gates. Desert, camp, space and the old city. There's somebody in charge behind each one. They'll go easy on you. I've asked them to."],
+	[SCOTT, "Now, it's four gates. Desert, camp, space and the old city, and the plaza's in the middle. There's somebody in charge behind each one. They'll go easy on you. I've asked them to."],
 	[SCOTT, "Beat all four, and they stop going easy on you. I've asked them to do that as well."],
 	[SCOTT, "One thing. If it says \"ex\" after a Pokémon's name, it's big, it's strong, and whoever knocks it out takes two Prizes. Everybody forgets. It's written on the card. Nobody reads the card."],
 	[SCOTT, "You'll want to sit down after all that! You can't. I arranged everything. The gates, the fountain, the queue. I didn't arrange enough chairs."],
@@ -169,7 +169,13 @@ func run_arrive() -> void:
 	player.global_position = plane
 	player.visible = true
 	player_face("up")
+	await fade_out(0.01)
 	await title_card(TITLE, 72)
+	player.visible = false
+	pilot.visible = false
+	await _plane_comes_in()
+	player.visible = true
+	pilot.visible = true
 	await fade_in()
 	await line(LANDED)
 	close_box()
@@ -185,6 +191,17 @@ func run_arrive() -> void:
 	await notice(JOINED)
 	await send_away(SCOTT, marker("Scott"))
 	end("arrive")
+
+
+## All of the runway, with the red plane landing on it. Behind a black sheet before and after.
+func _plane_comes_in() -> void:
+	var zoom: Vector2 = player.camera.zoom
+	PlaneLeavesCutscene.look_at_runway(self)
+	fade_in()
+	await map.land(LeaguePlane.RED)
+	await fade_out()
+	player.camera.zoom = zoom
+	player.camera.offset = Vector2.ZERO
 
 
 func run_hotel() -> void:
@@ -256,12 +273,12 @@ func run_scoreboard_3() -> void:
 
 
 func run_runway() -> void:
-	call_on(KEITH, marker("Plane_Arrival") + Vector2(60, 20))
+	call_on(KEITH, marker("Lamp_Man"))
 	take_over([WILMA])
 	await go_to(KEITH, 40.0)
 	await talk(RUNWAY)
 	await fade_out()
-	await wait(0.6)
+	await _plane_comes_in()
 	add_person(WILMA, player.global_position + Vector2(-30, 8), "right")
 	await fade_in()
 	await talk(RUNWAY_AFTER)
@@ -271,7 +288,7 @@ func run_runway() -> void:
 
 func run_chairs_1() -> void:
 	call_on(SCOTT, marker("Scott"))
-	call_on(WILMA, marker("Pilot"))
+	call_on(WILMA, marker("From_Airfield"))
 	await come_here(SCOTT, 32.0, 120.0)
 	await line(CHAIRS_ONE[0])
 	close_box()
@@ -283,7 +300,7 @@ func run_chairs_1() -> void:
 
 func run_chairs_2() -> void:
 	call_on(SCOTT, marker("Scott"))
-	call_on(WILMA, marker("Pilot"))
+	call_on(WILMA, marker("From_Airfield"))
 	call_on(KEEPER, marker("Scoreboard_Mark"))
 	await come_here(SCOTT, 32.0, 120.0)
 	await line(CHAIRS_TWO[0])

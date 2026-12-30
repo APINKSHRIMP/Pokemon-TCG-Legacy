@@ -97,7 +97,7 @@ func _fly() -> void:
 	await _fade(1.0)
 	GameState.entering_from = ""
 	GameState.arrive_at_marker = ExLeague.PLANE_MARKER
-	SceneCache.change_scene(Travel.MAPS % ExLeague.HUB)
+	SceneCache.change_scene(Travel.MAPS % ExLeague.AIRFIELD)
 
 
 func _say(who: String, words: String) -> void:

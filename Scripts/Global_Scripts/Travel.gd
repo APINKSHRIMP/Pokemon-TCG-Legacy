@@ -46,7 +46,7 @@ const BOATS := {"Celeste_Harbour": "Southern_Island", "Southern_Island": "Celest
 		SILVER_DOCKS: GOLD_STATION, GOLD_STATION: SILVER_DOCKS}
 ## Which way the picture of a boat trip runs: a trip to a lower number is a trip home.
 const DISTANCE := {HARBOUR_STATION: 0, "Celeste_Harbour": 0, SILVER_STATION: 1, SILVER_DOCKS: 1, "Southern_Island": 1, GOLD_STATION: 2,
-		ExLeague.HUB: 3, ExLeague.FOREST: 4}
+		ExLeague.AIRFIELD: 3, ExLeague.FOREST: 4}
 const TRAIN_MARKER := "Train_Arrival"
 const PLATFORM_2_MARKER := "Train_Arrival_2"
 const BOAT_MARKER := "Boat_Arrival"

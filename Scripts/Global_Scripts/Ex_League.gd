@@ -105,10 +105,10 @@ const PLANE_MARKER := "Plane_Arrival"
 ## pilot -> where to, and what they say.
 const FLIGHTS := {
 	"Pilot Wilma": {"to": Travel.SILVER_DOCKS, "ask": "I fly to Port Silver and back. Three hours, one biscuit. Shall we go?"},
-	"Pilot Amelia": {"to": HUB, "ask": "The EX League's straight over there, about three hours. The seats go back, but only the one. Shall we go?"},
-	"Pilot Orville": {"to": FOREST, "ask": "Holon? Nobody can land at Holon, the compass goes round and round. I can put you down in the forest next to it. Shall we go?",
+	"Pilot Amelia": {"to": AIRFIELD, "ask": "The EX League's straight over there, about three hours. The seats go back, but only the one. Shall we go?"},
+	"Pilot Orville": {"to": FOREST, "plane": LeaguePlane.BLUE, "ask": "Holon? Nobody can land at Holon, the compass goes round and round. I can put you down in the forest next to it. Shall we go?",
 		"shut": "This one goes to Holon. You need an invitation, and I need a compass that works."},
-	"Pilot Bessie": {"to": HUB, "ask": "Back to the EX League? I've left the engine running. I couldn't work out how to stop it. Shall we go?"},
+	"Pilot Bessie": {"to": AIRFIELD, "ask": "Back to the EX League? I've left the engine running. I couldn't work out how to stop it. Shall we go?"},
 }
 const PLANE_FULL := "This one goes to the EX League. It's got six seats and they're all taken until the spring. One of them's taken by a cello."
 const PLANE_LATE := "It's too dark to take off now. The runway's only lit by a man called Keith, and he's gone home. Come back in the morning."
@@ -330,12 +330,16 @@ static func _pilot_steps(npc: Node) -> Array:
 
 
 static func fly(pilot: String) -> void:
-	fly_to(FLIGHTS[pilot]["to"])
+	var go := fly_to.bind(FLIGHTS[pilot]["to"])
+	if MapManager.get_map_data() == AIRFIELD:
+		PlaneLeavesCutscene.start(MapManager._player.get_parent(), FLIGHTS[pilot].get("plane", LeaguePlane.RED), go)
+	else:
+		go.call()
 
 
 static func fly_to(to_map: String, quick: bool = true) -> void:
 	var leaves := GameState.clock_hours()
-	Travel.pass_hours(PLANE_HOURS, {HUB: Travel.EX, FOREST: Travel.HOLON}.get(to_map, Travel.SILVER))
+	Travel.pass_hours(PLANE_HOURS, {AIRFIELD: Travel.EX, FOREST: Travel.HOLON}.get(to_map, Travel.SILVER))
 	Travel.leave_for(to_map, PLANE_MARKER, TravelCrossing.PLANE, leaves, PLANE_HOURS, quick)
 
 
@@ -353,7 +357,7 @@ static func scott_says(seen: bool) -> String:
 	var minis := LEAGUE_AREAS.filter(func(area: String) -> bool: return GameState.has_flag(MINI_FLAG % area)).size()
 	if minis > 0:
 		return "That's %d of the four areas! Win in the other %d and everybody stops going easy on you. They've promised me." % [minis, 4 - minis]
-	return "Camp to the east, desert to the west, space and the old city to the south. Every one has somebody in charge. Start wherever you like! I'd bring a hat for the desert." if seen \
+	return "Desert to the west, camp to the east, space up at the top, and the old city down past the camp. They're all joined up, so you can go round and round. Every one has somebody in charge. Start wherever you like! I'd bring a hat for the desert." if seen \
 		else "I'm Scott! I arranged all of this. The arenas, the gates, the fountain, the queue. Everything except enough chairs."
 
 

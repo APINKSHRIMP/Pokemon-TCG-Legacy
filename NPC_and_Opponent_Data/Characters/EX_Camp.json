@@ -1,0 +1,1270 @@
+{
+  "map": "EX_Camp",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "MR.DEBUG": {
+      "at": [280, 1296],
+      "move": "idle_down",
+      "says": {
+        "meet": "I AM MR.DEBUG",
+        "repeat": "I AM MR.DEBUG"
+      },
+      "times": "M,A,E,N"
+    },
+    "Stall Holder Beryl": {
+      "at": "Stall",
+      "move": "idle_down",
+      "says": {
+        "meet": "Snacks! I'm on the line, dear, so I'm on nobody's side. Which half of me are you talking to? The red half does buns.",
+        "repeat": "I've got one foot in each camp. I've had it measured. It's bad for my hips."
+      },
+      "times": "M,A,E"
+    },
+    "Tent Pitcher Chester": {
+      "at": "tent",
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm putting my tent up. I started on Tuesday. What's today? No. Don't tell me.",
+        "repeat": "I've got a pole left over. I've had the whole tent down four times. It's always a different pole."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "mini",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_mini_camp"
+            }
+          ],
+          "first": "It's up! It's UP! I put the last pole in, and I'm so happy. I'm inside out. It is. I'm fine.",
+          "after": "I can't find the door. There's no rush. I've got sandwiches in here with me. Not with me. Out there."
+        }
+      ]
+    },
+    "Scout Leader Edna": {
+      "at": "s4",
+      "move": "idle_down",
+      "says": {
+        "meet": "I came with 12 scouts. I've just counted 13. I'm not going to say anything. It's a very polite one.",
+        "repeat": "11. I looked away for a SECOND."
+      },
+      "times": "M,A",
+      "reactions": [
+        {
+          "id": "minis",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_minis"
+            }
+          ],
+          "first": "I've worked it out! The thirteenth scout's 46. He came for the soup. He's got more badges than the rest of them.",
+          "after": "He's teaching them knots. I haven't got the heart."
+        }
+      ]
+    },
+    "Scout Pippin": {
+      "at": "s3",
+      "move": "idle_down",
+      "says": {
+        "meet": "I've got my badge in fires, my badge in knots, and my badge in putting out fires that I made with knots.",
+        "repeat": "There's a badge for being quiet. I've never even seen it."
+      },
+      "times": "M,A"
+    },
+    "Rower Hobart": {
+      "at": "b8",
+      "move": "idle_down",
+      "says": {
+        "meet": "That's the submarine. I'm the captain. It doesn't go under. If it goes under, we stop.",
+        "repeat": "Dive, dive, dive! That's just me ringing the bell. I like the bell."
+      },
+      "times": "M,A,E",
+      "reactions": [
+        {
+          "id": "boss",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_camp"
+            }
+          ],
+          "first": "She went under! On purpose! For nearly a minute! I'm wet through. I've never been so proud.",
+          "after": "I'm calling it a success. Archie's calling it \"where's the pedalo?\""
+        }
+      ]
+    },
+    "Line Painter Stanton": {
+      "at": "l7",
+      "move": "idle_down",
+      "says": {
+        "meet": "I paint the line. Every morning, straight down the middle. And every morning, it's an inch to the left. I haven't told Magma.",
+        "repeat": "It moves at night. I've stopped asking. I'm paid by the inch."
+      },
+      "times": "M,A",
+      "reactions": [
+        {
+          "id": "peace",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_camp_giovanni"
+            }
+          ],
+          "first": "They don't need a line now they've made up. So I've done a zebra crossing. I've had the best week.",
+          "after": "I'm doing a hopscotch next. I got to nine and I cried a bit."
+        }
+      ]
+    },
+    "Rambler Cyril": {
+      "at": "s5",
+      "move": "idle_down",
+      "says": {
+        "meet": "Is this Port Silver? I turned left at a bush. It was a big bush.",
+        "repeat": "I've got a map. It's a very good map. It's of somewhere else."
+      },
+      "times": "M,A,E"
+    },
+    "Stargazer Fleur": {
+      "at": "s16",
+      "move": "idle_down",
+      "says": {
+        "meet": "Shh. I'm counting stars. I was at 4,106. Now I'm at... hello.",
+        "repeat": "One."
+      },
+      "times": "E,N"
+    },
+    "Fire Watcher Enoch": {
+      "at": "fire",
+      "move": "idle_down",
+      "says": {
+        "meet": "I watch the fire. I've never taken my eyes off it. What do you look like?",
+        "repeat": "It's still there. Don't tell me about the lake. I like to imagine it."
+      },
+      "times": "E,N",
+      "reactions": [
+        {
+          "id": "boss",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_boss_camp"
+            }
+          ],
+          "first": "They asked me to stir the soup. I had to look at the SOUP. My replacement was a boy called Pippin. It's fine. It's mostly out.",
+          "after": "Back at my post. The fire's been asking about me."
+        }
+      ]
+    },
+    "Night Walker Dorcas": {
+      "at": "s12",
+      "move": "idle_down",
+      "says": {
+        "meet": "I can't sleep, so I walk. I've been to the moon and back tonight. It's just up that path. It's dustier than you'd think.",
+        "repeat": "I'm going to see the cherry trees next. They're no better at sleeping than I am."
+      },
+      "times": "N"
+    }
+  },
+  "opponents": {
+    "Aqua Grunt Brooke": {
+      "at": [
+        "b1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Red! There's a red one in our half! Have you come to surrender, or have you come for the toilets?",
+        "repeat": "You again! The toilets are still on the left.",
+        "first_win": "Fine. You win. I'm telling Archie it was the wind.",
+        "rematch_win": "The wind again! It's a very windy spot.",
+        "loss": "And stay out! Unless you need the toilet. It's on the left."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Charizard_Sugi",
+      "side": "aqua",
+      "mates": "You're in blue! You're one of us! Go and beat somebody in red. I'd go, but I've just sat down.",
+      "asks": "Which side are you on? You can't just wear clothes. This is a camp.",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Magma's"
+        ]
+      }
+    },
+    "Aqua Grunt Wesley": {
+      "at": [
+        "b2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "What's the password?\nNo, it's not \"red\".",
+        "repeat": "The password's changed. It's still \"water\", but we say it differently.",
+        "first_win": "Alright. The password's \"water\". Well done.",
+        "rematch_win": "You didn't even need the password. I needed it. I'd forgotten it.",
+        "loss": "No password, no win! That's why we've got a password."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 4
+      },
+      "sleeve": "Dragonite_4",
+      "side": "aqua",
+      "mates": "Psst. What's the password? It's \"water\". I'm not supposed to tell you. You look trustworthy.",
+      "asks": "What's the password? You don't know it? You're not even in a costume! How did you get past me? I was standing here!",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Magma's"
+        ]
+      }
+    },
+    "Aqua Grunt Delilah": {
+      "at": [
+        "b3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Don't touch the lake! It's OURS. We found it. It was next to the path.",
+        "repeat": "Back for the lake? It's not going anywhere. That's the best thing about it.",
+        "first_win": "You can have a bit of it. That bit. With the leaf.",
+        "rematch_win": "You can have the leaf as well.",
+        "loss": "The lake's safe! I'm going to tell it."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 8
+      },
+      "sleeve": "Eeveelutions_ETB_1",
+      "side": "aqua",
+      "mates": "Hello! We're the ones who want more water. We've got a lake. We want another one. I don't make the rules.",
+      "asks": "Are you new? Go and see the ones by the gate. They'll give you something to wear. It's a bit tight round the ears.",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Magma's"
+        ]
+      }
+    },
+    "Aqua Grunt Gil": {
+      "at": [
+        "b4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I can't let a red one near the pedalo. I'm fourth on the list. I've been fourth since May.",
+        "repeat": "Third! I'm THIRD now!",
+        "first_win": "If I lose, I go down a place. I'm fourth. I'm fourth again.",
+        "rematch_win": "Fifth. There were only four of us.",
+        "loss": "I've gone up one! I can nearly smell it! It smells of pond."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Energies_2",
+      "side": "aqua",
+      "mates": "I joined for the boats. There's one boat. It's a pedalo. I'm on the list for it.",
+      "asks": "No costume, no pedalo. I don't mind. It makes the list shorter.",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Magma's"
+        ]
+      }
+    },
+    "Aqua Grunt Nerissa": {
+      "at": [
+        "b5"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm meant to say \"give up, you're all wet\". But you're not. We are. Who writes these?",
+        "repeat": "They've written me a new one. \"You're sunk.\" That's still us, isn't it?",
+        "first_win": "I'm sunk. There! It works if I say it.",
+        "rematch_win": "Sunk again. I'm getting really good at it.",
+        "loss": "You're all wet! Oh, that felt lovely."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 8
+      },
+      "sleeve": "Energy_Grass",
+      "side": "aqua",
+      "mates": "Can I tell you something? I like the rocks. I think that they're nice. Don't tell anybody. Up the lake!",
+      "asks": "You don't have to pick a side, you know. I didn't. I put my hand up to ask a question.",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Magma's"
+        ]
+      }
+    },
+    "Magma Grunt Cole": {
+      "at": [
+        "r1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Halt! You're blue! That's against the rules! I've got the rules here. It just says \"RED\".",
+        "repeat": "Still blue? You should see somebody about that.",
+        "first_win": "I'm not crying. I've got lava in my eye.",
+        "rematch_win": "It's both eyes now.",
+        "loss": "Red wins! I'll put it on the chart. There's a chart. I made a chart."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Espeon_Umbreon_Day_Night",
+      "side": "magma",
+      "mates": "Red! Good choice. It doesn't show the beans. We have a lot of beans. We've got a lot of shirts, too.",
+      "asks": "You can't stand there in ordinary clothes. People will think that you're on holiday.",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Aqua's"
+        ]
+      }
+    },
+    "Magma Grunt Cindy": {
+      "at": [
+        "r2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Stop! Not another step! That's LAND you're standing on!",
+        "repeat": "You're on it again! Lift your feet up!",
+        "first_win": "Alright, you can stand on it. You can't have it.",
+        "rematch_win": "Go on, then. Keep the bit under your shoes.",
+        "loss": "That's a win for land! It can't clap, but it knows."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Gyarados",
+      "side": "magma",
+      "mates": "We want more land. That's the whole thing. I've got a flowerpot, so I've made a start.",
+      "asks": "Red or blue? Take your time. It's only the biggest decision of your life. We do a nice hood.",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Aqua's"
+        ]
+      }
+    },
+    "Magma Grunt Ashley": {
+      "at": [
+        "r3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Not now, I'm doing six things! Go on, then. Seven.",
+        "repeat": "You again! I'd just got it down to five!",
+        "first_win": "I've dropped one. It was you.",
+        "rematch_win": "I've dropped the beans as well. It's fine. They weren't mine.",
+        "loss": "Seven things! At once! I'm going to have a lie-down. That's eight."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 4
+      },
+      "sleeve": "Koffing",
+      "side": "magma",
+      "mates": "It's my turn to stir the beans, and my turn on guard. I've been stirring them from here. In my head.",
+      "asks": "Nobody knows which side you're on. It's making the beans nervous.",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Aqua's"
+        ]
+      }
+    },
+    "Magma Grunt Bernie": {
+      "at": [
+        "r4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Blue? You must be freezing. Come here and lose by the fire.",
+        "repeat": "You came back for the warm! Everybody does.",
+        "first_win": "I've gone cold. This is what it's like, is it? Being you?",
+        "rematch_win": "Brr.",
+        "loss": "Toasty! That's the word for it. Toasty."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 4
+      },
+      "sleeve": "Ludicolo",
+      "side": "magma",
+      "mates": "Alright? It's lovely and warm in these, isn't it? It's the lava. And the wool. It's mostly the wool.",
+      "asks": "You look cold. Everybody who isn't in red looks cold to me. I'm boiling, and I love it.",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Aqua's"
+        ]
+      }
+    },
+    "Magma Grunt Phyllis": {
+      "at": [
+        "r5"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Look at you, DRIPPING. I've just swept that rock!",
+        "repeat": "You're dripping again! Stand on the paper!",
+        "first_win": "Fine! Drip! I'll do it all again tomorrow.",
+        "rematch_win": "I'm putting a mat down. You're going on the mat.",
+        "loss": "There. Now wring yourself out, and off you go."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 8
+      },
+      "sleeve": "Meowth",
+      "side": "magma",
+      "mates": "I sweep the volcano. Somebody has to. It's never done, love. It's never done.",
+      "asks": "Wipe your feet. I've just done this gravel.",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Aqua's"
+        ]
+      }
+    },
+    "Business Partner Archer": {
+      "at": [
+        "l1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Good [TIME]! Have you got two minutes to talk about synergy? I haven't. I don't know what it is. Take a leaflet.",
+        "repeat": "Did you read the leaflet? Page two? There isn't a page two. We ran out of money.",
+        "first_win": "Beaten! I'll be putting that down as \"growth\".",
+        "rematch_win": "More growth! We can't afford much more of it.",
+        "loss": "Thank you for your custom! There's a form."
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Mew_Mewtwo_ETB",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex7-87"
+        }
+      ]
+    },
+    "Business Partner Ariana": {
+      "at": [
+        "l2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I used to steal Pokemon. The HOURS. Now I sell tea towels, and I'm home by five.",
+        "repeat": "It's a nice tea towel, isn't it? It's got a picture of a tea towel on it.",
+        "first_win": "You're wasted out here. Do you want a job? It's mostly folding.",
+        "rematch_win": "The job's still going. It's still folding.",
+        "loss": "A pleasure doing business! I've always wanted to say that and mean it."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 20
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Muk"
+    },
+    "Business Partner Petrel": {
+      "at": [
+        "s10"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Hello! I'm Giovanni! No? I'm Archie! I'm... I'm a tree. Who gave it away?",
+        "repeat": "It's me! It's really me this time. It's Petrel. You weren't sure, were you?",
+        "first_win": "You haven't beaten me. You've beaten a man DRESSED as me.",
+        "rematch_win": "That was my twin. I haven't got a twin. That's how good he is.",
+        "loss": "Nobody expects to lose to a tree!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 27
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Opening_Scene",
+      "match_effects": [
+        {
+          "type": "poison_damage_multiplier",
+          "multiplier": 2
+        }
+      ]
+    },
+    "Business Partner Proton": {
+      "at": [
+        "l8"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "People used to say that I was the scariest man in Team Rocket. I do the phones now. I'm still the scariest.",
+        "repeat": "\"Your call is important to us.\" Say it slowly. See? Terrifying.",
+        "first_win": "You'll be hearing from me. Between two and four. It might be five.",
+        "rematch_win": "I'll put you on hold. I'll do the music. Doo, doo, doo.",
+        "loss": "Is there anything else that I can help you with today? No? THEN GOODBYE."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 27
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Pikachu",
+      "match_effects": [
+        {
+          "type": "heads_chance",
+          "percent": 65,
+          "applies_to": "opponent"
+        }
+      ]
+    },
+    "Rocket Rep Sheldon": {
+      "at": [
+        "l12"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Free pen! It's got our name on it! It doesn't write. It's more of a stick.",
+        "repeat": "You've come back for another pen. Nobody's ever come back for another pen.",
+        "first_win": "You win a pen! They all win a pen. Please take a pen.",
+        "rematch_win": "I've got 9,000 of them. They're in my tent. I'm not in my tent.",
+        "loss": "I win! I'd give myself a prize, but it's a pen."
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Pikachu_Kzzzap_White"
+    },
+    "Rocket Rep Mildred": {
+      "at": [
+        "r8"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Before we start, I've got to read you the terms and conditions. \"Term one.\" There's 80. Shall I just hum it?",
+        "repeat": "You've agreed to it already. You agreed to it by walking over here.",
+        "first_win": "That's covered in term 61. \"She might lose.\"",
+        "rematch_win": "Term 62. \"Again.\"",
+        "loss": "You should've read term nine. Nobody reads term nine."
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Plushies",
+      "match_effects": [
+        {
+          "type": "trainer_discard_cost",
+          "count": 1
+        }
+      ]
+    },
+    "Rocket Rep Norbert": {
+      "at": [
+        "l11"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Leaflet? Go on. If I give them all out, I can go home. I've got 11,000.",
+        "repeat": "You took one last time. You could take one for a friend. You could take 11,000 for a friend.",
+        "first_win": "Take two. Please. My arms.",
+        "rematch_win": "I'm down to 10,998.",
+        "loss": "Ha! Loser takes a leaflet! Loser takes the box!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 20
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Pokeball_3"
+    },
+    "Rocket Partner Archie": {
+      "at": [
+        "Boss_Archie"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "We're partners now. All three of us. It says so on the leaflet. It spells my name with a Q. Shall we? I'm on washing-up at six.",
+        "repeat": "Go on, then. It's Maxie's turn on the washing-up. It's DEFINITELY Maxie's turn.",
+        "first_win": "Ha! Good! You'll want Maxie next. Don't say I sent you. Say it was the bath.",
+        "rematch_win": "You're soaked! No, that's me. That's just what I'm like.",
+        "loss": "Never play a man who's got a bath in ten minutes!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_day_camp_giovanni"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 34
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Porygon",
+      "match_effects": [
+        {
+          "type": "attack_damage_bonus",
+          "amount": 10,
+          "pokemon_name": "Team Aqua's",
+          "applies_to": "opponent"
+        },
+        {
+          "type": "no_weakness",
+          "pokemon_name": "Team Aqua's",
+          "applies_to": "opponent"
+        }
+      ],
+      "as": "Team Aqua Leader Archie"
+    },
+    "Rocket Partner Maxie": {
+      "at": [
+        "Boss_Maxie"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm a businessman now. I've got a tie on, under this. Did Archie send you? He'll have said something about a bath.",
+        "repeat": "I've washed up. TWICE. I'd like that written down somewhere. In the meantime, cards.",
+        "first_win": "Very good. Very organised. Go and see Giovanni. Wipe your feet first.",
+        "rematch_win": "I've made a note of that. I've made a note of all of them.",
+        "loss": "Order! Everything in its place! You, there. The cards, there. The saucepan, HERE."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_day_camp_giovanni"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 34
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Rayquaza",
+      "match_effects": [
+        {
+          "type": "weakness_multiplier",
+          "pokemon_type": "Fighting",
+          "multiplier": 3,
+          "applies_to": "opponent"
+        },
+        {
+          "type": "damage_reduction",
+          "amount": 10,
+          "pokemon_name": "Team Magma's",
+          "applies_to": "opponent"
+        }
+      ],
+      "then": "Rocket Partner Archie",
+      "waits": "I can't yet. It's Archie, then me, then Giovanni. We drew it up on a chart. I'd only just finished colouring it in.",
+      "as": "Team Magma Leader Maxie"
+    },
+    "Businessman Giovanni": {
+      "at": [
+        "Boss_Giovanni"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I ran the biggest gang in the world. Meetings, day and night. And then somebody said, \"Have you ever thought about snacks?\" Come on. One for the shareholders.",
+        "repeat": "Ah, [NAME]. Sit down. There's nowhere to sit. We'll invest in a chair.",
+        "first_win": "Marvellous. Best meeting that I've ever had. I'll have it minuted. The camp's yours, and I'm keeping nine percent of the buns.",
+        "rematch_win": "I've lost again, and I've never slept better. That's retirement.",
+        "loss": "That's business. It's not personal. The buns are personal."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_day_camp_giovanni"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 34
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Small_Fellas",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex7-87",
+          "locked": true
+        },
+        {
+          "type": "ignore_resistance",
+          "pokemon_type": "Darkness",
+          "applies_to": "opponent"
+        },
+        {
+          "type": "attack_damage_bonus",
+          "amount": 10,
+          "pokemon_name": "Rocket's",
+          "applies_to": "opponent"
+        }
+      ],
+      "then": "Rocket Partner Maxie",
+      "waits": "Good [TIME]. I'm retired. If it's a match you're after, see my partners first. Archie, then Maxie, then me. If one of them isn't here, he's sulking in his tent. I'm the pudding."
+    },
+    "Aqua Grunt Marlin": {
+      "at": [
+        "b6"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Halt! I'm guarding this tent peg!",
+        "repeat": "The peg's still here. You're welcome.",
+        "first_win": "Take it, then! Take the peg!",
+        "rematch_win": "I've got a spare peg. You're not having that.",
+        "loss": "Nobody gets past me and the peg!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 4
+      },
+      "sleeve": "Starter_Charizard",
+      "side": "aqua",
+      "mates": "I'm the only one in here who can't swim. I've told them it's a rash.",
+      "asks": "Red, blue or lost? Lost is the queue behind me.",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Magma's"
+        ]
+      }
+    },
+    "Aqua Grunt Coral": {
+      "at": [
+        "b7"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've trained for this! I've beaten a scarecrow nine times!",
+        "repeat": "It's you! You're much harder than the scarecrow.",
+        "first_win": "The scarecrow never does THAT.",
+        "rematch_win": "I'm going back to the scarecrow. It respects me.",
+        "loss": "Down! Just like the scarecrow!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 8
+      },
+      "sleeve": "Totodile",
+      "side": "aqua",
+      "mates": "I've been at the scarecrows again. I'm winning.",
+      "asks": "You can't come in like that. You can't go out like that, either.",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Magma's"
+        ]
+      }
+    },
+    "Magma Grunt Flint": {
+      "at": [
+        "r6"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Have you come to laugh at the volcano? It heard you.",
+        "repeat": "It's been practising. It did a puff this morning.",
+        "first_win": "It's only a small volcano, and I'm only a small man!",
+        "rematch_win": "We've had a talk, me and the volcano. We're fine.",
+        "loss": "Fourth place! That's how it feels! It feels GREAT!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 4
+      },
+      "sleeve": "Umbreon_Timeless",
+      "side": "magma",
+      "mates": "It came fourth, you know. The volcano. There were five in it, and one was a cake.",
+      "asks": "I can't lend you a hood. I've only got the one, and there's a sandwich in it.",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Aqua's"
+        ]
+      }
+    },
+    "Magma Grunt Scoria": {
+      "at": [
+        "r7"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "You woke me up! I was having a dream about soup!",
+        "repeat": "I'd just got back to the soup!",
+        "first_win": "I'm going back to bed. Turn the sun off.",
+        "rematch_win": "It's always the same spoon, and I never get to the soup.",
+        "loss": "Good. Quiet. Night night."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 8
+      },
+      "sleeve": "Vulpixes",
+      "side": "magma",
+      "mates": "I snore. They've given me a tent of my own. And they've moved it. Twice.",
+      "asks": "Shh. Everybody's asleep. It's the middle of the day, and it's lovely.",
+      "restrictions": {
+        "allowed_pokemon_name_prefixes": [
+          "Team Aqua's"
+        ]
+      }
+    },
+    "Scout Bertha": {
+      "at": [
+        "s1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "If I beat you, I get my badge in cards! If I don't, I get my badge in trying.",
+        "repeat": "I've got 14 badges for trying.",
+        "first_win": "That's another one for trying! I need a bigger sash.",
+        "rematch_win": "My sash is dragging on the floor now.",
+        "loss": "CARDS! I got CARDS! It's got a card on it!"
+      },
+      "times": "M,A,E,N",
+      "sleeve": "1_Default_Japanese_New"
+    },
+    "Scout Ernie": {
+      "at": [
+        "s2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've built a hotel for bugs. Nobody's booked. I've left a mint on every leaf.",
+        "repeat": "We've had a guest! It ate the hotel.",
+        "first_win": "You'd make a very good bug. That's the best thing I can say to anybody.",
+        "rematch_win": "The bugs all watched. They were very quiet about it.",
+        "loss": "Room for one more win! We've got plenty of rooms."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Articuno_Zapdos_Moltres_ETB"
+    },
+    "Camper Myrtle": {
+      "at": [
+        "s6"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I come here every year for the peace and quiet. There isn't any. I bring a chair and I tut.",
+        "repeat": "Tut. Oh, it's you! I wasn't tutting at you.",
+        "first_win": "Tut!",
+        "rematch_win": "TUT! That was a double.",
+        "loss": "No tut at all. I'm quite content."
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Charizard_Black"
+    },
+    "Camper Oswald": {
+      "at": [
+        "s15"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've been fishing in that pond for a week. There's a swan in it, and it's made of wood. We've got quite close.",
+        "repeat": "The swan says hello. It doesn't. I know it doesn't.",
+        "first_win": "Beaten! And the swan saw it all.",
+        "rematch_win": "The swan's not speaking to me. Well. You know.",
+        "loss": "Did you see that, swan? Did you SEE that?"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 4
+      },
+      "sleeve": "Cleffa"
+    },
+    "Swimmer Kitty": {
+      "at": [
+        "s8"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I've swum in both seas! The big one, and the one in the hole. I got my foot stuck in the hole.",
+        "repeat": "I did a length of the hole today. I turned round. That's a length.",
+        "first_win": "You've sunk me! I touched the bottom! It's about THERE.",
+        "rematch_win": "I'm wrinkly and I've lost. It's still a nice day.",
+        "loss": "First to the wall! There's no wall! I still win!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 4
+      },
+      "sleeve": "Eeveelutions_2"
+    },
+    "Baker Doug": {
+      "at": [
+        "l3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I do the buns for the stall. Beryl says they're hers. I say nothing. I say it loudly.",
+        "repeat": "Try a bun. It's yesterday's. They're all yesterday's, by tomorrow.",
+        "first_win": "Flat as my last batch.",
+        "rematch_win": "I've dropped the tray. It's fine. They bounced.",
+        "loss": "Risen! Golden! On the TOP shelf!"
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 8
+      },
+      "sleeve": "Eeveelutions_ETB_4"
+    },
+    "Keeper Yorick": {
+      "at": [
+        "s7"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I keep the lighthouse. Magma say it's red, and Aqua say it's blue. I'm colour blind. It's been a lovely job.",
+        "repeat": "It goes round, and then it goes round again. I never get tired of that.",
+        "first_win": "Well, that's put my light out!",
+        "rematch_win": "Out again! I'll fetch the big matches.",
+        "loss": "Shine on, you lot! That's what I tell the ducks."
+      },
+      "times": "M,A,E,N",
+      "requires": {
+        "type": "area_wins",
+        "area": "camp",
+        "min": 8
+      },
+      "sleeve": "Energy_Darkness"
+    },
+    "Rocket Rep Jed": {
+      "at": [
+        "l13"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "They sent me on a course about being likeable. There was an exam. Hello! That's the first question.",
+        "repeat": "Hello! How's your... thing? See? I remembered that you've got a thing.",
+        "first_win": "I'm still smiling. That's module four.",
+        "rematch_win": "Module five's crying. I'm ahead of the class.",
+        "loss": "And how did THAT make you feel? Module six!"
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Energy_Psychic"
+    },
+    "Rocket Rep Zara": {
+      "at": [
+        "l5"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm giving a talk on Thursday. It's called \"Short Meetings\". It's three hours.",
+        "repeat": "I've cut it down to two and a half. I took out the bit about being short.",
+        "first_win": "Any questions? No? I've got eight.",
+        "rematch_win": "That's in the talk now. It's slide 90.",
+        "loss": "And in conclusion! Which isn't the end!"
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Gardevoir"
+    },
+    "Accountant Wendell": {
+      "at": [
+        "l6"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I do the sums in the black tent. It's nine percent of a bun. It's always the crumbs that get you.",
+        "repeat": "I've found another crumb. That's the whole of March to do again.",
+        "first_win": "I'll write you off. That's a compliment.",
+        "rematch_win": "Written off twice. You're costing us a fortune.",
+        "loss": "It balances! IT BALANCES! Nobody breathe!"
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Jigglypuff"
+    },
+    "Gardener Primrose": {
+      "at": [
+        "s14"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "Giovanni wanted \"growth\". So he hired a gardener. Nobody's had the heart to tell him.",
+        "repeat": "It's up nine percent! It's a hedge.",
+        "first_win": "I'll come back in the spring. I always do.",
+        "rematch_win": "You've been very thorough. Do you do lawns?",
+        "loss": "That's how you deal with weeds, my love."
+      },
+      "requires": "flag: ex_minis",
+      "times": "M,A,E,N",
+      "sleeve": "Latias_Latios_3"
+    },
+    "Rocket Rep Connie": {
+      "at": [
+        "k1"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "You've found the boardroom! It's secret. I made the sign for it.",
+        "repeat": "The meeting's in five minutes. It's been in five minutes since Monday.",
+        "first_win": "Meeting over! That was the best one we've had.",
+        "rematch_win": "I'll put \"lost again\" under any other business.",
+        "loss": "All those in favour of me? That's me. Carried!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 20
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Machamp"
+    },
+    "Rocket Rep Reg": {
+      "at": [
+        "k2"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I carried this desk here. On my own. And then he said, \"Left a bit.\"",
+        "repeat": "He wants it a bit to the right now. I'm pretending that I can't hear.",
+        "first_win": "My back's gone. It went before you did.",
+        "rematch_win": "I'm going to lie on the desk. Don't tell anybody. It's lovely.",
+        "loss": "I can lift a desk AND I can win at cards! I'm wasted here!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 20
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Mew_3"
+    },
+    "Rocket Rep Pam": {
+      "at": [
+        "l4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I cut costs. I cut the biscuits first. Nobody's spoken to me since.",
+        "repeat": "I've brought back one biscuit. It's a trial.",
+        "first_win": "I'd cut that match, if I could.",
+        "rematch_win": "We can't afford you. We couldn't afford you last time.",
+        "loss": "That's a saving of one defeat!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 20
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Mewtwo_Silhouette"
+    },
+    "Camper Bert": {
+      "at": [
+        "s9"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "My tent's older than I am. It was my dad's. There's still a sandwich of his in it. We've left it as it was.",
+        "repeat": "The sandwich moved. I'm not worried. It's always been a light sleeper.",
+        "first_win": "My dad would've liked you. He didn't like anybody.",
+        "rematch_win": "That's twice. The sandwich is on your side.",
+        "loss": "That was for Dad! And for the sandwich!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 20
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Ninetales"
+    },
+    "Rocket Rep Vic": {
+      "at": [
+        "k3"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm in charge of ideas. I had one in April.",
+        "repeat": "I've got a new one! It's the April one, but on its side.",
+        "first_win": "I didn't have a plan for that. I'll have one in April.",
+        "rematch_win": "Losing twice! NOW that's an idea. No, it isn't.",
+        "loss": "That was the April idea! It WORKED!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 27
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Oricorio_Yellow"
+    },
+    "Lifeguard Seth": {
+      "at": [
+        "s16b"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I'm the lifeguard for the hole. It's ankle deep. I take it very seriously.",
+        "repeat": "Nobody's drowned in it yet. I've put that on my card.",
+        "first_win": "I should've blown the whistle.",
+        "rematch_win": "I blew it that time! You didn't even look round!",
+        "loss": "OUT of the water, please! And off my beach!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 27
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Pikachu_Ditto"
+    },
+    "Rocket Rep Greta": {
+      "at": [
+        "k4"
+      ],
+      "move": "idle_down",
+      "says": {
+        "meet": "I look after the buns when nobody's buying them. That's all night. I've named most of them.",
+        "repeat": "This one's Colin. You can't have Colin.",
+        "first_win": "I'm going back to the buns. They don't answer back.",
+        "rematch_win": "Even Colin's surprised.",
+        "loss": "Cool head! That's what comes of sleeping in a bun store."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "camp",
+            "min": 27
+          }
+        ]
+      },
+      "times": "M,A,E,N",
+      "sleeve": "Pikachu_Sky"
+    }
+  }
+}

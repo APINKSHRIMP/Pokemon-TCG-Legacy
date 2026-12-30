@@ -1,0 +1,138 @@
+{
+  "map": "EX_Tomb_Ice",
+  "calendar": {
+    "opens": 1,
+    "authored_through": 1,
+    "loop": {
+      "from": 1,
+      "period": 1
+    }
+  },
+  "npcs": {
+    "Ice Lolly Seller Gwendoline": {
+      "at": "Spot_2",
+      "move": "idle_down",
+      "says": {
+        "meet": "Isidora lets me have the corner. I bring them in soft, and they go out hard. I don't ask how.",
+        "repeat": "I had one break a tooth. It wasn't mine. Nobody's come back for it."
+      },
+      "times": "M,A,E"
+    },
+    "Too Warm Stanislaus": {
+      "at": "Spot_1",
+      "move": "idle_down",
+      "says": {
+        "meet": "I only came in for a minute. That was on Monday. I can't feel my knees, and I've never been happier.",
+        "repeat": "Shut the door! You'll let the outside in!"
+      },
+      "times": "M,A"
+    }
+  },
+  "opponents": {
+    "Tomb Keeper Isidora": {
+      "at": [
+        "Keeper"
+      ],
+      "says": {
+        "meet": "In or out, please, you're letting the cold go. I'm Isidora. My brothers got the dry ones. I got the one with the milk in. It's good for the skin, and for Water Pokemon. They take a bit less damage in here.",
+        "repeat": "Back for another? Mind the step. It isn't a step, it's the floor. It's just slippy.",
+        "first_win": "Well, that's thawed me out. Do you want a yoghurt? It's got a date on it, but nobody can read the alphabet.",
+        "rematch_win": "You've beaten me twice. I'm going to stand in the sun and have a think.",
+        "loss": "Ice cold! I've been wanting to say that since we got the keys."
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "desert",
+            "min": 34
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Pikachus",
+      "match_effects": [
+        {
+          "type": "starting_stadium",
+          "card_id": "ex5-89",
+          "locked": true
+        },
+        {
+          "type": "type_damage_reduction",
+          "pokemon_type": "Water",
+          "amount": 10,
+          "applies_to": "opponent"
+        },
+        {
+          "type": "attack_damage_bonus",
+          "amount": 10,
+          "applies_to": "opponent"
+        }
+      ],
+      "reactions": [
+        {
+          "id": "end",
+          "if": [
+            {
+              "type": "flag_set",
+              "flag": "ex_day_desert_answer"
+            }
+          ],
+          "first": "Hepzibah has got the top shelf now. She's put a doily on it. There's a doily in my tomb.",
+          "after": "I quite like it. I've ordered a second doily."
+        }
+      ]
+    },
+    "Penguin Impressionist Sylvia": {
+      "at": [
+        "Spot_4"
+      ],
+      "says": {
+        "meet": "Watch this. That's a penguin. And this is a penguin from the front.",
+        "repeat": "I've got a new one. It's a penguin, but he's had some news.",
+        "first_win": "He's fallen over.",
+        "rematch_win": "That's a penguin going home early.",
+        "loss": "And he SLIDES!"
+      },
+      "requires": "flag: ex_minis",
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Pokeball_2"
+    },
+    "Yoghurt Guard Terrence": {
+      "at": [
+        "Spot_5"
+      ],
+      "says": {
+        "meet": "Halt! Whose yoghurt is it? It's a simple question. There've been incidents.",
+        "repeat": "I'm down to half rations. It was my own yoghurt. I had to let myself off.",
+        "first_win": "You can have the strawberry one.",
+        "rematch_win": "Take the lot. Leave the spoon.",
+        "loss": "Hands off the yoghurt!"
+      },
+      "requires": {
+        "type": "all",
+        "conditions": [
+          {
+            "type": "flag_set",
+            "flag": "ex_minis"
+          },
+          {
+            "type": "area_wins",
+            "area": "desert",
+            "min": 18
+          }
+        ]
+      },
+      "move": "idle_down",
+      "times": "M,A,E,N",
+      "sleeve": "Poliwrath"
+    }
+  }
+}
