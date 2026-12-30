@@ -14,6 +14,7 @@ SKY_FROM = 480
 HORIZON = 340
 CLOUD_FADE = 90
 SUN = (380, 620)
+GLOW_FADE = 200
 GLINTS = ((1120, 1215), (2110, 2205))
 GLINT_ROWS = (335, 385)
 
@@ -44,15 +45,18 @@ def only_one_sun(wide):
     a = np.asarray(wide).astype(float)
     x = np.arange(wide.width)
     away = (x > SUN[1]) & (x < wide.width - 260)
+    evenly = np.clip(np.minimum(x - SUN[1], wide.width - 260 - x) / GLOW_FADE, 0, 1)[:, None]
     for x0, x1 in GLINTS:
         box = a[GLINT_ROWS[0]:GLINT_ROWS[1], x0:x1]
         warm = box[..., 0] > box[..., 2] * 0.62
         calm = np.median(box[~warm], axis=0)
         box[warm] = calm + (box[warm].mean(axis=1, keepdims=True) - box[warm].mean()) * 0.12
     for y in range(HORIZON - 70):
+        glowing = a[y].copy()
         yellow = away & (a[y, :, 0] - a[y, :, 2] > np.median((a[y, :, 0] - a[y, :, 2])[away]) + 22)
         if yellow.any() and (away & ~yellow).any():
             a[y, yellow] = np.median(a[y, away & ~yellow], axis=0)
+            a[y] = glowing + (a[y] - glowing) * evenly
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
