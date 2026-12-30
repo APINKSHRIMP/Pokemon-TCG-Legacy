@@ -22,7 +22,7 @@ Written 29 December 2026 for a fresh Claude. The first part is what Olly asked f
 
 ## 2. Where things stand (30 December)
 - **Chapters 1 to 2.5:** built and playable from start to finish; Olly's notes of 29 December are done (forest lights, SS Anne, lighthouse, half-hour train, Gym announcer, windmill).
-- **Chapter 3:** built. Hub, airfield, camp, desert, space and old city are separate maps in a ring, 264 opponents that come out by wins, minibosses and bosses, the Elite Four, the last final, handing over and swapping. Phone picture: `phone_league.py`.
+- **Chapter 3:** built. Hub, airfield, camp, desert, space and old city are separate maps, each joined to the hub only, 264 opponents that come out by wins, minibosses and bosses, the Elite Four, the last final, handing over and swapping. Phone picture: `phone_league.py`.
 - **Chapter 4:** built. Mirage Forest, Holon (with laboratory, guest house and card shop), Holon Lake, Crystal Island and Crystal Cave are maps of their own in a row, 127 opponents, 24 scenes; each opens when whoever is in charge of the one before is beaten; the end writes the next invitation and runs the credits. Phone picture: `phone_holon.py`.
 - **Maps rebuilt on 30 December 2026** to the list below: all eleven outdoor maps and Port Silver, smaller, closer together, thin outlines, straight streets. How: `Chapter_3/REBUILD_BRIEF.md`. Pictures: `Map_Pictures/Day_And_Night`.
 - **How long:** at two matches in every part of the day chapter 3 is about 35 days, chapter 4 about 18, with every opponent beaten and every scene seen; the story alone needs far fewer matches.
@@ -75,7 +75,7 @@ Everything in the "Goes" lists and among the vetoes: always-visible displays in 
 
 ## Olly's wishes of 2026-12-29, evening (they win over everything above)
 Night work: go on for as long as possible, don't stop to ask.
-1. **EX League huge, all separate maps connected**, one circle round the plaza; Mirage Forest, Holon, Holon Lake, Crystal Island, Crystal Cave each its own map with its own mood. See THE RING in `Chapter_3/AREA_BRIEF.md`.
+1. **EX League huge, all separate maps connected**, each joined to the hub only (no ring since 30 December, see `MAP_NOTES_2026-12-30.md`); Mirage Forest, Holon, Holon Lake, Crystal Island, Crystal Cave each its own map with its own mood.
 2. **The plane is the red one with Latias on the tail** (`Image_Assets/Map_Objects/Plane`, made by `Room_Builder/planes.py`), door shut to fly; the wing seen out of the window is red too.
 3. Verdant Forest: the giant mushrooms go; the others smaller, off the paths, behind trees; duller, more saturated glows in each mushroom's colour. The old windmill is a ruin, it must not turn.
 4. Celeste Harbour: a scene of the SS Anne slowly pulling in; a better lighthouse light. The train to Port Silver takes 30 minutes, not 4 hours.

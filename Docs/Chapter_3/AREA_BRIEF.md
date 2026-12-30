@@ -11,6 +11,8 @@ For a fresh agent that builds ONE area completely. Read this, then your area at 
 6. **Its picture on the phone**: write `Image_Assets/Map_Maps/<MAP>.png` from your builder's shapes the way `gold_mine()` in `phone_maps.py` does (flat colours, dark outlines, simple icons, no shrunk screenshot), about 700 to 1000 px wide, and report the scale (picture px per world px). Do not edit `World_Map.gd` or `world_map.py`: report the line instead.
 7. **Tested** with every tool below, no mistakes left, pictures of day and night looked at.
 
+> **Since 30 December evening there is no ring any more:** every EX League area has one way in and out, to the hub (`Docs/MAP_NOTES_2026-12-30.md` wins over this section). Holon stays forest > village > lake > island > cave.
+
 ## THE RING (Olly, 2026-12-29: this wins over everything below about maps)
 "I want the entire EX Battle League to be HUGE. ALL SEPARATE MAPS CONNECTED." The plaza is one big map of its own in the middle. Every area is its own map with a road to the plaza, just like walking from Celeste Harbour into Verdant Forest, **and it shares an edge with the area on either side of it**, so that all of them together make one giant circle around the plaza:
 

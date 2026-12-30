@@ -318,7 +318,7 @@ def space():
         t.bench(x, y, "back")
     walls(t, sea)
     marks(t, MARKS, {"Spot_%d" % n: at for n, at in SPOTS.items()})
-    t.person("MR.DEBUG", 1000, 276)
+    t.person("MR.DEBUG", 1000, 280)
     t.gather_lights()
     t.phone = {"land": land, "path": path, "cliff": north, "garden": garden}
     return t
