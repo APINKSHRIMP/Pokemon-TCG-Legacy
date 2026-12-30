@@ -141,6 +141,7 @@ func _physics_process(delta: float) -> void:
 	# Arrive.
 	if to_target.length() <= maxf(2.0, _path_speed * delta):
 		global_position = target
+		_stuck_time = 0.0
 		_path_index += 1
 		if _path_index >= _path.size():
 			_walking = false
@@ -158,6 +159,10 @@ func _physics_process(delta: float) -> void:
 		_path_speed / ANIM_REFERENCE_SPEED, ANIM_SCALE_RANGE.x, ANIM_SCALE_RANGE.y)
 	animated_sprite.play("walk_" + current_facing)
 
+	# Something solid is in the way for good: straight through it, or the scene never ends.
+	if _stuck_time > STUCK_GRACE:
+		global_position += heading * _path_speed * delta
+		return
 	move_and_slide()
 
 	var shoving: bool = false
@@ -172,8 +177,6 @@ func _physics_process(delta: float) -> void:
 		_stuck_time = 0.0
 	else:
 		_stuck_time += delta
-		if _stuck_time > STUCK_GRACE:
-			global_position += heading * _path_speed * delta
 
 
 # ============================================================

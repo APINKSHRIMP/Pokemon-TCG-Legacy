@@ -215,9 +215,9 @@ def aquarium():
         r.marker("Tank_%d" % i, x, 28 + 15 + 30)
         r.signs.append(("Tank_%d" % i, SAYS[i - 1], x, 124, 90, 20))
         r.light(x, 84, 1.7, 0.45)
-    bench = drawn(TANKS, 6, 42)
+    bench = drawn("256_aquarium_viewing", 5, 62, 24)        # without a back: they are there for the tanks
     for x in (155, 297, 663, 805):
-        r.stand(bench, x, 206, depth=12)
+        r.stand(bench, x, 206, depth=10, tall=False)
     # the fishing desk on the left, the presents on the right
     case, till = drawn("44_gift_shop", 5, 32, 25), drawn(CARDS, 4, 34, 30)
     r.counter(beside(drawn("44_gift_shop", 4, 30, 25), till), 96, 270, (("Rod_Desk", 11),), lift=5)

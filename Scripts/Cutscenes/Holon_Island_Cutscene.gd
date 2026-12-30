@@ -226,7 +226,7 @@ const LANE := 22.0
 const FILE_GAP := 36.0
 const PASSAGE_END := 34.0
 ## Where everybody stands round the champion's circle at the end, as steps from the player.
-const RING := {BERENICE: Vector2(-62, -26), GERVASE: Vector2(66, -12), OLLY: Vector2(-68, 22), ALEXANDER: Vector2(40, 12), ELLIE: Vector2(-36, 14)}
+const RING := {BERENICE: Vector2(-62, -2), GERVASE: Vector2(68, 18), OLLY: Vector2(-68, 26), ALEXANDER: Vector2(38, 22), ELLIE: Vector2(-36, 14)}
 
 
 func run_island_arrive() -> void:
