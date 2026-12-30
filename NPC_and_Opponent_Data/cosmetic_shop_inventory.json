@@ -332,11 +332,35 @@
 	"forest_costumes": {
 		"kind": "costume",
 		"title": "Poké Maniac Costumes",
-		"items": [
+		"pages": [
+			{"title": "Poké Maniacs", "kind": "costume", "columns": 4, "items": [
 			{"name": "Pokemaniac_Red",    "cost": 200},
 			{"name": "Pokemaniac_Blue",   "cost": 200},
 			{"name": "Pokemaniac_Green",  "cost": 200},
 			{"name": "Pokemaniac_Purple", "cost": 200}
+			]},
+			{"title": "Heroes", "kind": "costume", "columns": 5, "items": [
+			{"name": "PokemonTrainer_Red", "cost": 400},
+			{"name": "1GreenFRLG", "cost": 400},
+			{"name": "1BrendanEmerald", "cost": 400},
+			{"name": "1MayEmerald", "cost": 400},
+			{"name": "1BrendanORAS", "cost": 400},
+			{"name": "1Hilbert", "cost": 400},
+			{"name": "1Hilda", "cost": 400},
+			{"name": "1Nate", "cost": 400},
+			{"name": "1Rosa", "cost": 400}
+			]},
+			{"title": "Trainers", "kind": "costume", "columns": 5, "items": [
+			{"name": "1PokemonTrainer_PlayerM", "cost": 300},
+			{"name": "1PokemonTrainer_PlayerF", "cost": 300},
+			{"name": "1PokemonTrainer_PlayerM_1", "cost": 300},
+			{"name": "1PokemonTrainer_PlayerF_1", "cost": 300},
+			{"name": "1PokemonTrainer_Rival", "cost": 300},
+			{"name": "1PokemonTrainer_RivalM", "cost": 300},
+			{"name": "1PokemonTrainer_RivalF", "cost": 300},
+			{"name": "1Barry", "cost": 300},
+			{"name": "1WallyEmerald", "cost": 300}
+			]}
 		]
 	},
 	"league_shop": {
@@ -473,6 +497,23 @@
           { "name": "Cameraman2", "cost": 250 },
           { "name": "PunkGuy2", "cost": 250 },
           { "name": "PunkGirl2", "cost": 250 }
+        ]
+      },
+      {
+        "title": "Your Friends",
+        "kind": "costume",
+        "columns": 5,
+        "items": [
+          { "name": "1Ellie_Dress", "cost": 300 },
+          { "name": "1Ellie_Hoodie", "cost": 300 },
+          { "name": "1Ellie_Shorts", "cost": 300 },
+          { "name": "1Alexander", "cost": 300 },
+          { "name": "1Olly", "cost": 300 },
+          { "name": "1Olly_White", "cost": 300 },
+          { "name": "1Olly_White_Bag", "cost": 300 },
+          { "name": "1Olly_white_Fish", "cost": 300 },
+          { "name": "1Olly_Jeans_Bag", "cost": 300 },
+          { "name": "1Olly_Jeans_Bag_Fish", "cost": 300 }
         ]
       },
       {

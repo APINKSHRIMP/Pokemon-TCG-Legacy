@@ -13,6 +13,10 @@ extends RefCounted
 ## over (is_retired), fishes, catches, eats, dresses and buys dolls, but has no cards: nobody challenges them, no card
 ## counter serves them and no shop shows them a sleeve or a coin (sells).
 
+## The looks each of them can start with: a boy and a girl. Only the one that's chosen is theirs; the shops sell the rest.
+const FIRST_LOOKS := ["PokemonTrainer_Red", "1GreenFRLG"]
+const SECOND_LOOKS := ["1BrendanEmerald", "1MayEmerald"]
+
 ## In both saves once the first player has given everything away.
 const HANDED_OVER := "handed_over"
 ## Puts the Swap app on the phone: from the end of chapter 2.5, where it starts chapter 3.
@@ -51,7 +55,7 @@ static func begin(fields: Dictionary) -> void:
 	GameState.update_current_data(fields)
 	GameState.progress["trainer_since"] = GameState.today_string()
 	GameState.progress["familiarity"] = GameState.FAMILIARITY_EXPERT
-	GameState.add_costumes_to_collection(starting_looks())
+	GameState.add_costume_to_collection(str(fields["sprite"]))
 	_open_the_world()
 	GameState.mark_first_launch_complete()
 
@@ -172,12 +176,6 @@ static func steps(npc: Node, seen: bool) -> Array:
 static func refusal() -> String:
 	var unknown := is_active() and Travel.in_harbour() and not GameState.league_active()
 	return str(_text("not_registered")) if unknown else ""
-
-
-## The looks a new player can choose from, which are theirs to keep.
-static func starting_looks() -> Array:
-	return Array(GameState.list_asset_files(GameState.COSTUME_ASSET_FOLDER).keys()).filter(func(file: String) -> bool:
-		return file.begins_with("1") and file.ends_with(".webp"))
 
 
 ## The other player's name, look and place, read off their files without loading them.

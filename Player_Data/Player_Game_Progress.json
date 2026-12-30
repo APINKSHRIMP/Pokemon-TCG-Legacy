@@ -7,17 +7,7 @@
 	"coins": [
 		"Pikachu Silver.webp"
 	],
-	"costumes": [
-		"1greenfrlg.webp",
-		"1mayemerald.webp",
-		"1pokemontrainer_playerf.webp",
-		"1pokemontrainer_playerf_1.webp",
-		"1pokemontrainer_playerm.webp",
-		"1pokemontrainer_playerm_1.webp",
-		"1wallyemerald.webp",
-		"1barry.webp",
-		"1ash.webp"
-	],
+	"costumes": [],
 	"date": 1,
 	"energy_styles": [
 		"Base1"

@@ -14,7 +14,7 @@
     "3": {"kind": "coin", "id": "Flareon Red"},
     "4": [{"kind": "costume", "id": "CoolTrainer_F2"}, {"kind": "costume", "id": "CoolTrainer_M2"}],
     "5": {"kind": "coin", "id": "Zz Charizard Red 2"},
-    "6": {"kind": "costume", "id": "PokemonTrainer_Red"},
+    "6": {"kind": "costume", "id": "1Ash"},
     "7": [{"kind": "costume", "id": "Mewtwo"}, {"kind": "coin", "id": "Charizard Silver"}]
   },
   "tier_prefixes": ["", "Super", "Mega", "Ultra", "Crazy", "Insane"],

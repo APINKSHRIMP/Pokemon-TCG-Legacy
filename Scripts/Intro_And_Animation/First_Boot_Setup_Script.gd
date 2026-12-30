@@ -2,14 +2,8 @@ extends Control
 
 # ─── Constants ───────────────────────────────────────────────────────────────
 
-const SPRITE_FOLDER := "res://Image_Assets/Character_Sprites/In_Battle_Sprites"
-const CELL_SIZE_BASE := Vector2(260, 260)  # SQUARE cell — makes minf constrain all sprites to same height
-## Live: grown with UIKit.item_scale() and fitted to the screen width (see the sprite grid).
-var CELL_SIZE         := CELL_SIZE_BASE
-const COLUMNS_BASE  := 6
-var COLUMNS           := COLUMNS_BASE
-const H_SEP         := 15
-const V_SEP         := 15
+const LOOK_GAP := 90
+const LOOK_MARGIN := 40.0
 
 # ─── State ───────────────────────────────────────────────────────────────────
 
@@ -31,7 +25,8 @@ var _name_box   : LineEdit
 var _dob_box    : LineEdit
 var _save_btn   : Button          # the forward button: "Next" or "Start New Game"
 var _back_btn   : Button
-var _grid       : GridContainer
+var _looks      : HBoxContainer
+var _cell       : Vector2
 var _header_label : Label
 var _fam_holders: Array[Control] = []
 var _fam_ring_layer: Control
@@ -47,8 +42,8 @@ func _ready() -> void:
 	_build_ui()
 	_play_bgm()
 	_fade_in()
-	await get_tree().process_frame
-	await _load_sprites()
+	for look: String in SecondPlayer.FIRST_LOOKS:
+		_add_look(look)
 
 
 # The two swapped: the plaza now shares the Gym Challenge Hall track it adjoins.
@@ -80,14 +75,14 @@ func _fade_in() -> void:
 # Layout (1920x1080, centred on x=960), inside the 92..988 content band:
 #   Name box   x=660  w=600   y=132
 #   DoB box    x=780  w=360   y=212
-#   Grid       x=142  w=1636  y=306   (6 x 260 + 5 x 15 = 1635)
+#   Two looks  centred   y=306   as tall as the room allows
 #   Save       on the footer bar
 const FIELD_W       := 600.0
 const DOB_W         := 360.0
 const FIELD_H       := 58.0
 const NAME_Y        := 132.0
 const DOB_Y         := 212.0
-const GRID_Y        := 306.0
+const LOOKS_Y       := 306.0
 const SAVE_BTN_W    := 420.0
 const FIELD_FONT    := 30
 
@@ -113,27 +108,13 @@ func _build_ui() -> void:
 	OnScreenKeyboard.attach(_name_box, _name_kb_opts())
 	OnScreenKeyboard.attach(_dob_box, _dob_kb_opts())
 
-	# ── Sprite grid ──────────────────────────────────────────
-	# Width = 6 x 260 + 5 x 15 = 1635 -> start x = (1920 - 1635) / 2 = 142 at 1920x1080.
-	# ANY SCREEN SHAPE: the cells grow with UIKit.item_scale() and as many columns fit as
-	# the width (less the same 142 margins) holds; the grid stays centred.
-	var fit := UIKit.fit_grid(Vector2(UIKit.screen_w() - 284.0, UIKit.content_h()), CELL_SIZE_BASE,
-		Vector2(H_SEP, V_SEP))
-	CELL_SIZE = (fit["cell"] as Vector2).floor()
-	COLUMNS = int(fit["columns"])
-	var grid_w: float = COLUMNS * CELL_SIZE.x + (COLUMNS - 1) * H_SEP + 1.0
-	var scroll := ScrollContainer.new()
-	scroll.position = Vector2((UIKit.screen_w() - grid_w) * 0.5, GRID_Y)
-	scroll.size = Vector2(grid_w, UIKit.content_bottom() - GRID_Y - 18.0)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	_pages[0].add_child(scroll)
-
-	_grid = GridContainer.new()
-	_grid.columns = COLUMNS
-	_grid.add_theme_constant_override("h_separation", H_SEP)
-	_grid.add_theme_constant_override("v_separation", V_SEP)
-	scroll.add_child(_grid)
+	# ── The two looks, side by side in the room under the boxes ──
+	var room := UIKit.content_bottom() - LOOKS_Y - LOOK_MARGIN
+	_cell = Vector2(room, room).floor()
+	_looks = HBoxContainer.new()
+	_looks.add_theme_constant_override("separation", LOOK_GAP)
+	_looks.position = Vector2((UIKit.screen_w() - _cell.x * 2.0 - LOOK_GAP) * 0.5, LOOKS_Y)
+	_pages[0].add_child(_looks)
 
 	# ── Footer buttons ───────────────────────────────────────
 	# On the footer bar, and CHILDREN of it: a sibling floated over a chrome bar is
@@ -174,39 +155,20 @@ func _make_field(placeholder: String, max_len: int, w: float, y: float,
 	return box
 
 
-# ─── Sprite loading ───────────────────────────────────────────────────────────
+# ─── The looks ────────────────────────────────────────────────────────────────
 
-func _load_sprites() -> void:
-	var files: Array = []
-	for fname in GameState.list_asset_files(SPRITE_FOLDER):
-		if String(fname).to_lower().begins_with("1") and String(fname).ends_with(".webp"):
-			files.append(fname)
+func _add_look(look: String) -> void:
+	var texture := GameState.costume_texture(look)
 
-	files.sort()
-
-	for f in files:
-		_add_sprite_to_grid(f)
-		await get_tree().process_frame
-
-
-func _add_sprite_to_grid(file_name: String) -> void:
-	var texture := load(SPRITE_FOLDER + "/" + file_name) as Texture2D
-	if texture == null:
-		return
-
-	# Fitting the whole image made every canvas the same size, but the canvases are
-	# not padded alike: the Black/White sprites (Hilda, Hilbert, Rosa, Nate) are
-	# 128px squares with the character in barely half of it, so they came out at
-	# about half the height of everyone else.
+	# The canvases aren't padded alike, so only what is drawn on them is fitted.
 	texture = UIKit.visible_sprite(texture)
 	var tex_size  := texture.get_size()
-	var s         := minf(CELL_SIZE.x / tex_size.x, CELL_SIZE.y / tex_size.y)
+	var s         := minf(_cell.x / tex_size.x, _cell.y / tex_size.y)
 	var disp_size := Vector2(tex_size.x * s, tex_size.y * s)
 
-	# Fixed-size cell governs the GridContainer column width.
 	var cell := Control.new()
-	cell.custom_minimum_size = CELL_SIZE
-	cell.set_meta("sprite_name", file_name)
+	cell.custom_minimum_size = _cell
+	cell.set_meta("sprite_name", look)
 	cell.gui_input.connect(_on_sprite_clicked.bind(cell))
 	UIKit.make_nav_tile(cell)   # D-pad / arrows move onto it, A / Space picks it
 
@@ -216,12 +178,12 @@ func _add_sprite_to_grid(file_name: String) -> void:
 	rect.expand_mode  = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_SCALE
 	rect.size         = disp_size
-	rect.position     = (CELL_SIZE - disp_size) / 2.0  # centre within cell
+	rect.position     = (_cell - disp_size) / 2.0  # centre within cell
 	rect.modulate     = Color(0.8, 0.8, 0.8)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	cell.add_child(rect)
-	_grid.add_child(cell)
+	_looks.add_child(cell)
 
 
 # ─── Sprite selection ─────────────────────────────────────────────────────────
@@ -310,15 +272,14 @@ func _after_name_done() -> void:
 		OnScreenKeyboard.open(_dob_box, _dob_kb_opts())
 
 
-## Birthday entered: a keyboard / pad player's cursor moves onto the sprite grid.
+## Birthday entered: a keyboard / pad player's cursor moves onto the looks.
 func _after_dob_done() -> void:
 	if _page != 0 or not UIKit.nav_active():
 		return
 	var target: Control = _selected_cell
-	if target == null and _grid.get_child_count() > 0:
-		target = _grid.get_child(0) as Control
-	if target != null:
-		target.grab_focus()
+	if target == null:
+		target = _looks.get_child(0) as Control
+	target.grab_focus()
 
 
 func _refresh_save_btn() -> void:
@@ -342,20 +303,12 @@ func _start_game() -> void:
 
 	if not GameState.update_current_data({
 		"name": _name_box.text.strip_edges(),
-		"sprite": (_selected_cell.get_meta("sprite_name", "") as String).trim_suffix(".webp"),
+		"sprite": _selected_cell.get_meta("sprite_name"),
 		"date_of_birth": _dob_box.text,
 	}):
 		return
 
-	# Batch-add all "1"-prefixed sprites to owned costumes (single save at end)
-	var costumes: Array = GameState.progress.get("costumes", [])
-	for fname in GameState.list_asset_files(SPRITE_FOLDER):
-		var f := String(fname)
-		if f.to_lower().begins_with("1") and f.ends_with(".webp"):
-			var key := f.to_lower()
-			if key not in costumes:
-				costumes.append(key)
-	GameState.progress["costumes"] = costumes
+	GameState.progress["costumes"] = [str(_selected_cell.get_meta("sprite_name")).to_lower() + ".webp"]
 
 	# Familiarity + Hard Mode, and the start day/time they imply (hidden from the
 	# player — see GameState.INTRO_PROFILES).

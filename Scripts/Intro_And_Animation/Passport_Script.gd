@@ -1,6 +1,6 @@
 extends Control
 ## THE PASSPORT: the second player's name, birthday and look, filled in on an open passport (SecondPlayer.begin).
-## The photo is leafed through with its two arrows; "Stamp it" brings the stamp down and moves on to `next_scene`.
+## The photo is one of two, changed with its arrows; "Stamp it" brings the stamp down and moves on to `next_scene`.
 
 const BOOK := Vector2(1380, 800)
 const PAGE_PAD := 56.0
@@ -25,7 +25,6 @@ var _name: LineEdit
 var _birthday: LineEdit
 var _strip: Label
 var _stamp_button: Button
-var _looks: Array = []
 var _look := 0
 var _leaving := false
 
@@ -33,8 +32,6 @@ var _leaving := false
 func _ready() -> void:
 	var bars := UIKit.convert_legacy_screen(self, "Passport")
 	SoundManagerScript.play_bgm(SoundManagerScript.BGM_STARTING_MENU)
-	_looks = SecondPlayer.starting_looks()
-	_looks.sort()
 	_build_book()
 	_stamp_button = UIKit.make_footer_button("Stamp it", "primary")
 	_stamp_button.custom_minimum_size.x = 420.0
@@ -168,8 +165,8 @@ func _draw_book() -> void:
 
 
 func _show_look(step: int) -> void:
-	_look = posmod(_look + step, _looks.size())
-	_photo.texture = UIKit.visible_sprite(load("%s/%s" % [GameState.COSTUME_ASSET_FOLDER, _looks[_look]]))
+	_look = posmod(_look + step, SecondPlayer.SECOND_LOOKS.size())
+	_photo.texture = UIKit.visible_sprite(GameState.costume_texture(SecondPlayer.SECOND_LOOKS[_look]))
 
 
 func _refresh(_text: String) -> void:
@@ -212,6 +209,6 @@ func _stamp() -> void:
 	shake.tween_property(_book, "position:y", _book.position.y + 7.0, 0.04)
 	shake.tween_property(_book, "position:y", _book.position.y, 0.09)
 	SecondPlayer.begin({"name": _name.text.strip_edges(), "date_of_birth": _birthday.text,
-		"sprite": str(_looks[_look]).trim_suffix(".webp")})
+		"sprite": SecondPlayer.SECOND_LOOKS[_look]})
 	await get_tree().create_timer(STAMP_REST).timeout
 	SceneCache.change_scene(next_scene)
