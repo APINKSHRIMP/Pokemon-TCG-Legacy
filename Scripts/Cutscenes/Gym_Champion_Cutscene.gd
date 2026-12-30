@@ -105,9 +105,9 @@ const ELLIE_BYE := [
 	"Go and enjoy the rest of your day. You're the CHAMPION! You can do whatever you like!",
 ]
 
-const BED_TEXT := "What a day! I can't believe after everything I finally won the gym challenge."
-const BED_PROMPT := "My travel pass should arrive first thing tomorrow morning, who knows where I'll go next!"
-const PASS_TEXT := "My unlimited travel pass has arrived from winning the Gym Challenge!"
+const BED_TEXT := "(You won the Gym Challenge. It still hasn't quite sunk in.)"
+const BED_PROMPT := "(The travel pass should be here first thing in the morning.) Go to sleep now?"
+const PASS_TEXT := "Your unlimited travel pass for winning the Gym Challenge has arrived!"
 const TRAVEL_TEXT := "You can now travel to Port Silver via the Celeste Harbour Train Station, or to Southern Island via the Sea Gallop on the east dock!"
 
 

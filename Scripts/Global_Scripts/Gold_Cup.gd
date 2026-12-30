@@ -1,6 +1,6 @@
 class_name GoldCup
 extends RefCounted
-## THE e-CARD CHAMPIONSHIP: 64 players, six rounds, one winner. Xenia, outside the arena, takes the entry
+## THE e-CARD CHAMPIONSHIP: 64 players, a qualifier and five rounds, one winner. Xenia, outside the arena, takes the entry
 ## (ENTRY_POINTS E-Points won in all) and a copy of the deck; the arena opens the day after the news, and every round
 ## is played one after the other in a single visit. The clock stands still until it's over.
 ##
@@ -18,7 +18,7 @@ const FIRST_DAY := 9
 const HOURS := ["Morning", "Afternoon", "Evening"]
 const PLAYERS := 64
 const ROUNDS := 6
-const ROUND_NAMES := ["Round 1", "Round 2", "Last 16", "Quarter-final", "Semi-final", "Final"]
+const ROUND_NAMES := ["Qualifier", "Round 1", "Last 16", "Quarter-final", "Semi-final", "Final"]
 const FRIENDS := {2: "Alexander Finalist", 4: "Olly Finalist", 5: "Ellie Finalist"}
 const LAST_EIGHT := ["Drifter Ezekiel", "Painter Evangeline", "Grandmaster Vladislav"]
 ## Mum gets through one round; the Rocket Grunt brought his own dice.
@@ -157,6 +157,16 @@ static func shown_name(who: String) -> String:
 	if who == "":
 		return GameState.get_player_name()
 	return str(_entry(who).get("friendly_name", who))
+
+
+## What there is room for on the board: one word of what they are, and who. "Long Way Walker Nathaniel" is Walker Nathaniel.
+static func short_name(who: String) -> String:
+	var words := shown_name(who).split(" ")
+	return " ".join(words.slice(-3 if "And" in words else -2))
+
+
+static func sprite_of(who: String) -> String:
+	return str(GameState.current_data().get("sprite", "")) if who == "" else str(CharacterSchedule.merge_constants({}, "npcs" if who == MUM else "opponents", who).get("sprite", ""))
 
 
 ## 64 names in the order they sit on the board; "" is the player.

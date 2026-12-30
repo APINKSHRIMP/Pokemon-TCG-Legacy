@@ -15,7 +15,7 @@ const SCENES := {
 	"village_truth": {"title": "The tower — he says it out loud", "map": VILLAGE, "mark": "Tower_Front", "region": Travel.HOLON, "after": "village_measure", "area_wins": 13},
 	"village_after": {"title": "The last word — the knob", "map": VILLAGE, "mark": "Circle", "region": Travel.HOLON, "after": "village_truth", "flag": "ex_boss_village"},
 	"lake_quiet": {"title": "The lake — isn't it quiet?", "map": LAKE, "mark": "Village_Road", "region": Travel.HOLON, "flag": "ex_boss_village"},
-	"lake_level": {"title": "The Warden — one metre forty", "map": LAKE, "mark": "Water_Post", "region": Travel.HOLON, "times": ["Morning", "Afternoon"], "after": "lake_quiet", "area_wins": 3},
+	"lake_level": {"title": "The Warden — one metre forty", "map": LAKE, "talk_to": ONDINE, "region": Travel.HOLON, "times": ["Morning", "Afternoon"], "after": "lake_quiet", "area_wins": 3},
 	"lake_minute": {"title": "The stones — one minute's quiet", "map": LAKE, "mark": "Isle", "region": Travel.HOLON, "after": "lake_quiet", "area_wins": 8},
 	"lake_oars": {"title": "The ferry — the oars go back", "map": LAKE, "mark": "Ferry_Shore", "region": Travel.HOLON, "after": "lake_quiet", "flag": "ex_boss_lake"},
 }
@@ -453,16 +453,7 @@ func run_lake_quiet() -> void:
 
 
 func run_lake_level() -> void:
-	var spot := marker("Water_Post")
-	take_over([ONDINE])
-	add_person(ONDINE, marker("Pole"), "up")
-	await come_to(spot, marker("Pole"))
-	await talk(LEVEL_ONE)
-	friend(ONDINE).face("up")
-	await wait(0.8)
-	await talk(LEVEL_TWO)
-	friend(ONDINE).face_position(player.global_position)
-	await talk(LEVEL_THREE)
+	await talk(LEVEL_ONE + LEVEL_TWO + LEVEL_THREE)
 	await give_cards(LEVEL_CARDS, LEVEL_NOTICE)
 	end("lake_level")
 

@@ -137,9 +137,9 @@ const PLANE_LATE := "It's too dark to take off now. The runway's only lit by a m
 const PLANE_FOLLOWER := "Pokémon have to be in a Poké Ball for take-off. The last one pressed something. You'll have to take %s home first."
 
 const HALL_SHUT := "The Elite Hall's locked. There are four empty hooks on the door, for four badges."
-const HALL_NIGHT := "It's dark in there, and somebody's snoring. I'll come back in the morning."
+const HALL_NIGHT := "It's dark in there, and somebody's snoring. It opens in the morning."
 const CHAMBER_SHUT := "It won't open. There's a little sign. \"FINISH YOUR CARDS FIRST.\""
-const ROOM_SHUT := "I should ask at the desk first."
+const ROOM_SHUT := "(Ask at the desk first.)"
 
 
 static func here() -> bool:

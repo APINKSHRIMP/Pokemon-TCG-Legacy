@@ -3,8 +3,8 @@ extends BaseMapScene
 const SCENE_PATH = "res://Scenes/Map_Scenes/Player_House_Downstairs.tscn"
 
 # ── The arrival night: a note through the door — TWEAKABLE ──────────────────
-const NOTE_FOUND_TEXT := "Huh, a note was put through the door"
-const NOTE_AFTER_TEXT := "I'll call mum tomorrow, it's too late now, she'll be asleep already..."
+const NOTE_FOUND_TEXT := "Somebody's put a note through the door."
+const NOTE_AFTER_TEXT := "(It's too late to ring Mum now. She'll be asleep.)"
 const NOTE_LOOK_BACK_DELAY := 0.5   # after the fade in, before the player turns back to the door
 
 # ── Morning 2: Ellie rings about breakfast at Café Mieux — TWEAKABLE ────────

@@ -53,6 +53,8 @@ var interact_facing: String = ""
 ## Lines said one box each before the usual text (the character file's `lead_in`): an NPC's
 ## before its meet text, an opponent's before its Yes/No greeting.
 var lead_in: Array = []
+## A line in brackets that nobody says, once an NPC is done talking.
+var after_note := ""
 
 var _wander_origin: Vector2 = Vector2.ZERO
 var _wander_target: Vector2 = Vector2.ZERO

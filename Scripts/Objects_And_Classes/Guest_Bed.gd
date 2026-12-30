@@ -17,8 +17,8 @@ const REACH := 24.0
 const WALK_AWAY := 34.0
 const FADE_TIME := 1.6
 const RENT_TEXT := "The room is $%d for the night. Sleep here until morning?"
-const NO_MONEY_TEXT := "The room is $%d for the night. I can't afford that right now."
-const NO_BED_TEXT := "%s has no bed here, so it'll leave while I sleep.\n%s"
+const NO_MONEY_TEXT := "The room is $%d for the night. You can't afford that right now."
+const NO_BED_TEXT := "%s has no bed here, so it'll leave while you sleep.\n%s"
 
 var _map: BaseMapScene = null
 var _player: Node2D = null
@@ -53,16 +53,15 @@ func _process(_delta: float) -> void:
 
 func _ask() -> void:
 	if not GameState.is_night_time():
-		MapManager.show_player_thought(NightRest.TOO_EARLY_TEXT.get(GameState.get_time(), NightRest.TOO_EARLY_TEXT["Evening"]))
+		MapManager.show_interactable_message(NightRest.TOO_EARLY_TEXT.get(GameState.get_time(), NightRest.TOO_EARLY_TEXT["Evening"]))
 		return
 	if GameState.get_cash() < _price:
-		MapManager.show_player_thought(NO_MONEY_TEXT % _price)
+		MapManager.show_interactable_message(NO_MONEY_TEXT % _price)
 		return
 	var prompt := RENT_TEXT % _price if _price > 0 else GameState.sleep_prompt_text()
 	var follower := GameState.get_follower()
 	var leaves := follower != "" and _map.get_node_or_null(POKEMON_BED_MARKER) == null \
 			and not PokemonHome.sleeps_on_player_bed(follower)
-	MapManager.player_speaking = true
 	MapManager.show_interactable_confirm(NO_BED_TEXT % [PokemonHome.name_of(follower), prompt] if leaves else prompt,
 			_sleep.bind(leaves))
 

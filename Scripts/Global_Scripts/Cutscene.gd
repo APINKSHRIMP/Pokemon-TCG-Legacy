@@ -191,6 +191,11 @@ func player_walk_to(target: Vector2, speed: float = PLAYER_WALK_SPEED,
 	var distance: float = offset.length()
 	if distance < 0.01:
 		return
+	var corner := MapPath.corner_of(map, player.global_position, target) if facing == "" else target
+	if corner != target:
+		await player_walk_to(corner, speed)
+		await player_walk_to(target, speed)
+		return
 
 	var direction: String = facing
 	if direction == "":

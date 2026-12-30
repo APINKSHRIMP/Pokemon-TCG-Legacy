@@ -48,6 +48,8 @@ const PRINT_COLOURS := {1: Color(0.42, 0.34, 0.20, 0.30), 2: Color(0.36, 0.44, 0
 
 const GULL := preload("res://Image_Assets/Pokemon_Sprites/Overworld_Sprites/278_Wingull.webp")
 const GULL_CELL := 64
+## The size every other Pokémon on the map is drawn at.
+const GULL_SCALE := OverworldPokemon.SPRITE_SCALE
 const GULL_SPEED := 78.0
 const GULL_HEIGHT := 96.0
 const GULL_WAIT := Vector2(9.0, 38.0)
@@ -275,7 +277,7 @@ func _send_gulls(camera: Camera2D) -> void:
 		var bird := _gull_sprite(place, way, AIR_Z + 3)
 		var shadow := _gull_sprite(place + Vector2(18.0, GULL_HEIGHT), way, 1)
 		shadow.modulate = Color(0.05, 0.08, 0.2, 0.22)
-		shadow.scale = Vector2(0.8, 0.5)
+		shadow.scale = Vector2(0.8, 0.5) * GULL_SCALE
 		_gulls.append([bird, shadow, way * GULL_SPEED, randf() * TAU, half.x * 2.0 + 420.0])
 	set_process(true)
 
@@ -286,6 +288,7 @@ func _gull_sprite(at: Vector2, way: float, z: int) -> Sprite2D:
 	bird.hframes = 4
 	bird.vframes = 4
 	bird.frame = 8 if way > 0.0 else 4
+	bird.scale = Vector2.ONE * GULL_SCALE
 	bird.position = at
 	bird.z_index = z
 	add_child(bird)

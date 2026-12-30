@@ -65,17 +65,11 @@ func _build_book() -> void:
 	_arrow(">", Vector2(_photo_rect().end.x + 14.0, middle), 1)
 
 	var x := BOOK.x * 0.5 + PAGE_PAD + 28.0
-	_heading("Name", Vector2(x, 88), 20, INK_SOFT)
-	_name = _field("Who are you?", NAME_MAX, Vector2(x, 118), {"title": "Name", "submit": false})
-	_heading("Birthday", Vector2(x, 206), 20, INK_SOFT)
-	_birthday = _field("DD / MM", 5, Vector2(x, 236),
+	_heading("Name", Vector2(x, 236), 24, INK_SOFT)
+	_name = _field("Who are you?", NAME_MAX, Vector2(x, 272), {"title": "Name", "submit": false})
+	_heading("Birthday", Vector2(x, 396), 24, INK_SOFT)
+	_birthday = _field("DD / MM", 5, Vector2(x, 432),
 		{"title": "Birthday (day / month)", "mode": "date", "submit": false})
-	_heading("From", Vector2(x, 324), 20, INK_SOFT)
-	_heading("The seats at the back", Vector2(x, 352), 27, INK)
-	_heading("Reason for your visit", Vector2(x, 412), 20, INK_SOFT)
-	_heading("Cards", Vector2(x, 440), 27, INK)
-	_heading("Anything to declare", Vector2(x, 500), 20, INK_SOFT)
-	_heading("One kettle", Vector2(x, 528), 27, INK)
 
 	_strip = _heading("", Vector2(PAGE_PAD, BOOK.y - 84.0), 34, INK)
 	_strip.size.x = BOOK.x - PAGE_PAD * 2.0

@@ -6,14 +6,14 @@ extends ExCutscene
 const GROUP := "EX LEAGUE — THE ELITE HALL"
 const SCENES := {
 	"thermostat": {"title": "The hall — four rooms, one heater", "map": "EX_Elite_Hall", "from": "EX_Hub", "flag": "ex_bosses"},
-	"meet_sidney": {"title": "Sidney — the hair", "map": "EX_Elite_Sidney", "from": "EX_Elite_Hall", "after": "thermostat", "chain": true},
-	"meet_phoebe": {"title": "Phoebe — the sheet", "map": "EX_Elite_Phoebe", "from": "EX_Elite_Sidney", "after": "meet_sidney", "chain": true},
-	"meet_glacia": {"title": "Glacia — the ice cube", "map": "EX_Elite_Glacia", "from": "EX_Elite_Phoebe", "after": "meet_phoebe", "chain": true},
-	"meet_drake": {"title": "Drake — this big", "map": "EX_Elite_Drake", "from": "EX_Elite_Glacia", "after": "meet_glacia", "chain": true},
+	"meet_sidney": {"title": "Sidney — the hair", "map": "EX_Elite_Sidney", "talk_to": SIDNEY, "from": "EX_Elite_Hall", "after": "thermostat", "chain": true},
+	"meet_phoebe": {"title": "Phoebe — the sheet", "map": "EX_Elite_Phoebe", "talk_to": PHOEBE, "from": "EX_Elite_Sidney", "after": "meet_sidney", "chain": true},
+	"meet_glacia": {"title": "Glacia — the ice cube", "map": "EX_Elite_Glacia", "talk_to": GLACIA, "from": "EX_Elite_Phoebe", "after": "meet_phoebe", "chain": true},
+	"meet_drake": {"title": "Drake — this big", "map": "EX_Elite_Drake", "talk_to": DRAKE, "from": "EX_Elite_Glacia", "after": "meet_glacia", "chain": true},
 	"final": {"title": "The last final — from the door to the trophy", "map": "EX_Elite_Final", "from": "EX_Elite_Drake", "after": "meet_drake", "chain": true, "flag": "ex_elite",
 		"variants": {"lost_0": "The last final — after losing to Ellie", "won_1": "The last final — Ellie beaten", "won_2": "The last final — Olly beaten",
 			"won_3": "The last final — Alexander beaten", "won_4": "The last final — champion, the bag and the credits"}},
-	"letter": {"title": "The hotel — a letter with a map in it", "map": "EX_Hotel", "from": "EX_Hotel_Room", "after": "final", "chain": true, "flag": "ex_champion"},
+	"letter": {"title": "The hotel — a letter with a map in it", "map": "EX_Hotel", "talk_to": CRESSIDA, "from": "EX_Hotel_Room", "after": "final", "chain": true, "flag": "ex_champion"},
 }
 
 const SIDNEY := "Elite Four Sidney"
@@ -172,38 +172,24 @@ func run_thermostat() -> void:
 
 
 func run_meet_sidney() -> void:
-	await _enter(SIDNEY, SIDNEY_MEETS)
+	await talk(SIDNEY_MEETS)
 	end("meet_sidney")
 
 
 func run_meet_phoebe() -> void:
-	await _enter(PHOEBE, PHOEBE_MEETS)
+	await talk(PHOEBE_MEETS)
 	end("meet_phoebe")
 
 
 func run_meet_glacia() -> void:
-	await _enter(GLACIA, GLACIA_MEETS)
+	await talk(GLACIA_MEETS)
 	end("meet_glacia")
 
 
 ## The dragon tamer is telling his story to the wall.
 func run_meet_drake() -> void:
-	call_on(DRAKE, marker("Elite"), "up")
-	friend(DRAKE).face("up")
-	await player_walk_path(MapPath.find(map, player.global_position, marker("Player_Stands") + Vector2(0, 26)))
-	player_face("up")
-	await talk(DRAKE_MEETS.slice(0, 2))
-	await wait(BEAT)
-	friend(DRAKE).face("down")
-	await talk(DRAKE_MEETS.slice(2))
+	await talk(DRAKE_MEETS)
 	end("meet_drake")
-
-
-func _enter(who: String, words: Array) -> void:
-	call_on(who, marker("Elite"))
-	await player_walk_path(MapPath.find(map, player.global_position, marker("Player_Stands") + Vector2(0, 26)))
-	player_face("up")
-	await talk(words)
 
 
 # ============================================================
@@ -359,8 +345,6 @@ func _champion() -> void:
 
 
 func run_letter() -> void:
-	call_on(CRESSIDA)
-	await go_to(CRESSIDA, 40.0)
 	await talk(LETTER)
 	SoundManagerScript.play_sfx(SoundManagerScript.SFX_gift_received)
 	GameState.set_flag(ExLeague.HOLON_FLAG)

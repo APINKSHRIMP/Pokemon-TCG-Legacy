@@ -31,7 +31,9 @@ const WALK := [
 	["Olly", "Wow... look at the size of this place. Everything's so tall!"],
 	["Ellie", "It'd be beautiful if I wasn't so cross."],
 	["Alexander", "We'll get them back, El. We will."],
-	["Olly", "Is it me or does that say BAKUSHIN on absolutely everything?"],
+	["Olly", "Is it me, or does Bakushin run almost everything here? The trains, the taxis, the tower..."],
+	["Alexander", "And they own the other half with Silph Co. They're practically the same company. They share a canteen."],
+	["Olly", "Do they do the rock pools?"],
 ]
 const AT_THE_DOOR := [
 	["Ellie", "This is it! They told us it was a hotel, they didn't tell us it was a HOTEL hotel!"],

@@ -1828,7 +1828,7 @@
         "speed": 30
       },
       "says": {
-        "meet": "Hoh Hoh, I imagine you're new in town ey? I'm Hamish, one of the 3 Card Elders in town. Beat all 3 of us and we'll grant you access to the Gym Hero Challenge! The official Card Elder Challenge doesn't start for a few more days yet, so I'm just stretching my legs. Here, take this card to get you started.",
+        "meet": "Hoh Hoh, I don't think we've ever had a match, have we? I'm Hamish, one of the 3 Card Elders in town. Beat all 3 of us and we'll grant you access to the Gym Hero Challenge! The official Card Elder Challenge doesn't start for a few more days yet, so I'm just stretching my legs. Here, take this card to get you started.",
         "repeat": "Make sure you've registered at the Town Hall before the challenge starts. That's where you'll find the 3 of us, behind the card mats."
       },
       "when": [
@@ -1840,7 +1840,7 @@
           "days": "5",
           "times": "M,A,E",
           "says": {
-            "meet": "Hoh Hoh, I imagine you're new in town ey? I'm Hamish, one of the 3 Card Elders in town. Beat all 3 of us and we'll grant you access to the Gym Hero Challenge! The official Card Elder Challenge starts tomorrow, so I'm just stretching my legs. Here, take this card to get you started.",
+            "meet": "Hoh Hoh, I don't think we've ever had a match, have we? I'm Hamish, one of the 3 Card Elders in town. Beat all 3 of us and we'll grant you access to the Gym Hero Challenge! The official Card Elder Challenge starts tomorrow, so I'm just stretching my legs. Here, take this card to get you started.",
             "repeat": "Tomorrow's the big day! You'll find the 3 of us at the card mats in the Town Hall."
           }
         }

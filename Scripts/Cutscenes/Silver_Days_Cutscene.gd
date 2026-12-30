@@ -63,11 +63,13 @@ const DOCKS_AFTER := [
 const POOLS_HELLO := [
 	["Olly", "Mate! Perfect! Grab a rod. We're having a day off from our day off."],
 ]
-const POOLS_FIRST_ROD := ["Ellie", "I've never even held one of these before. Which end goes in?"]
-const POOLS_NEW_ROD := ["Ellie", "The one on the island was luck, so this time I'm going to do it properly. Which end goes in again?"]
+const POOLS_FIRST_ROD := ["Ellie", "Ooh, what's this? Is it a broom? Which end goes in the water?"]
+const POOLS_NEW_ROD := ["Ellie", "Ooh, it's one of these again. Which end goes in the water? Is it the heavy end?"]
 const POOLS_LESSON := [
-	["Olly", "The other one. That's it. No, you're holding it like it's a cat."],
-	["Ellie", "It FEELS like a cat!"],
+	["Olly", "You KNOW which end. You've lived next door to me for your whole life, El. You've helped me carry them."],
+	["Ellie", "And do I shout for the fish, or do they just come?"],
+	["Olly", "You don't SHOUT for... You're winding me up. She's winding me up, isn't she?"],
+	["Ellie", "It took you ages!"],
 ]
 const POOLS_PATIENCE := [
 	["Olly", "The trick is patience. You could be stood here for hours and not get a thing. I once waited two whole days for a..."],
@@ -76,7 +78,7 @@ const POOLS_PATIENCE := [
 const POOLS_CATCH := [
 	["Ellie", "OLLY! It was a DRAGON! I caught a DRAGON! It had such a kind face!"],
 	["Olly", "Eleven years I've been fishing. Eleven years."],
-	["Ellie", "Is that good? Was that a good one?"],
+	["Ellie", "Is that good? Was that a good one? Or do I throw it back and get a boot?"],
 	["Olly", "...Yeah, El. That was a really good one."],
 	["Ellie", "We're having noodles in our room tonight, [NAME]. There's a programme on about a man who builds sheds. Come round! We'll leave the door open."],
 ]

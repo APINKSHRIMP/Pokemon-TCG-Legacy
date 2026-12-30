@@ -34,8 +34,8 @@ var current_pokemon: Node = null
 ## YOUR POKÉMON talking: {"name", "portrait"} for the name pill, kept for the follow-up lines
 ## after a menu choice (the node may already be gone - dismissed, gone home).
 var pokemon_speaker: Dictionary = {}
-## Cleared when the box closes and on the next OK in a chain.
-var player_speaking: bool = false
+## The line in the box is a note that nobody says.
+var _is_note := false
 ## The docked action list on the message box (MessageActionMenu), while one is up.
 var _action_menu: Control = null
 ## The rename keyboard is up: the box is hidden but still owns the presses.
@@ -414,7 +414,7 @@ func initialise(
 	var cast_owner: Node = player.get_parent()
 	if cast_owner != null and cast_owner.has_method("adjust_cast"):
 		cast = cast_owner.adjust_cast(cast)
-	cast = SecondPlayer.recast(cast)
+	cast = SmallTalk.join(map_data, GameState.get_date(), GameState.get_time(), SecondPlayer.recast(cast))
 	_load_and_spawn_opponents(cast.get("opponents", []))
 	_load_and_spawn_npcs(cast.get("npcs", []))
 
@@ -1027,6 +1027,7 @@ func _configure_npc_node(npc: Node, entry: Dictionary, is_shop: bool) -> void:
 	npc.wander_box       = WorldObjectBase.box_half_extents(entry.get("wander_box"))
 	npc.interact_facing  = entry.get("interact_facing", "")
 	npc.lead_in          = _lead_in_lines(entry)
+	npc.after_note       = entry.get("after", "")
 	npc.fishing          = bool(entry.get("fishing", false))
 	npc.sitting          = bool(entry.get("sitting", false))
 
@@ -1094,10 +1095,18 @@ func _clear_and_recast(day: int, time_of_day: String) -> Dictionary:
 	var cast_owner: Node = _player.get_parent() if _player != null else null
 	if cast_owner != null and cast_owner.has_method("adjust_cast"):
 		cast = cast_owner.adjust_cast(cast)
-	return SecondPlayer.recast(cast)
+	return SmallTalk.join(_map_data, day, time_of_day, SecondPlayer.recast(cast))
 
 
 ## Hides (or brings back) this map's own people while a cutscene stands actors in their places.
+## Somebody of this map who is out just now, or null.
+func person_called(who: String) -> Node2D:
+	for child: Node2D in _opponents_container.get_children():
+		if who in [str(child.get("npc_name")), str(child.get("opponent_name"))] and child.visible:
+			return child
+	return null
+
+
 func set_people_visible(names: Array, shown: bool) -> void:
 	for child in _opponents_container.get_children():
 		if str(child.get("npc_name")) in names or str(child.get("opponent_name")) in names:
@@ -1343,6 +1352,11 @@ func _apply_actor_chips() -> void:
 	if message_panel == null:
 		return
 
+	if _is_note:
+		message_panel.clear_chips()
+		message_panel.show_as_plain()
+		return
+
 	# A cutscene speaker outranks everyone: the character talking is usually a
 	# CutsceneActor with no entry in the world's cast at all, and even when they do
 	# have one, a story beat is not the place for deck/prize/record pills.
@@ -1353,16 +1367,6 @@ func _apply_actor_chips() -> void:
 		message_panel.set_name_pill(
 			str(cutscene_speaker.get("name", "")), str(cutscene_speaker.get("sprite", "")))
 		message_panel.set_voice(str(cutscene_speaker.get("sprite", "")))
-		message_panel.set_chips([])
-		return
-
-	if player_speaking:
-		var me := player_speaker()
-		message_panel.set_system_variant(false)
-		message_panel.apply_theme(str(me.get("colour", "")))
-		message_panel.set_right_chips([])
-		message_panel.set_name_pill(str(me.get("name", "")), str(me.get("sprite", "")))
-		message_panel.set_voice(str(me.get("sprite", "")))
 		message_panel.set_chips([])
 		return
 
@@ -1605,7 +1609,6 @@ func _hide_message():
 	_hide_modifiers_box()
 	_close_action_menu()
 	pokemon_speaker = {}
-	player_speaking = false
 	message_panel.visible = false
 	message_panel.clear_chips()
 	_clear_gift_display()
@@ -1640,17 +1643,6 @@ func show_interactable_message(text: String, font_size: int = 24) -> void:
 		return
 	_show_message_with_ok(text, font_size)
 
-
-func player_speaker() -> Dictionary:
-	var nm := GameState.get_player_name()
-	return {"name": nm if nm != "" else "You", "sprite": NpcConditions.worn_sprite(), "colour": ""}
-
-
-func show_player_thought(text: String, font_size: int = 24) -> void:
-	if message_panel == null or message_panel.visible:
-		return
-	player_speaking = true
-	_show_message_with_ok(text, font_size)
 
 # Shows an OK dialog then fires on_ok when the player dismisses it.
 func show_message_then(text: String, on_ok: Callable) -> void:
@@ -1927,10 +1919,21 @@ func _face_player_toward_actor(actor: Node) -> void:
 	if _player == null or not is_instance_valid(_player):
 		return
 	var forced: String = actor.interact_facing if "interact_facing" in actor else ""
-	if forced != "":
+	if forced != "" and forced != "any":
 		_player.set_direction(forced)
 	else:
 		_player.face_toward(actor.global_position)
+
+## Somebody with a piece of the EX League's or Holon's story to tell (ExDays, `talk_to`) tells it instead of their usual words.
+func _story_talk(actor: Node, who: String) -> bool:
+	var story := "" if cutscene_active else ExDays.talk_of(_map_data, who)
+	if story == "":
+		return false
+	actor.pause_and_face(_player.global_position)
+	_face_player_toward_actor(actor)
+	ExDays.play(get_tree().current_scene as BaseMapScene, story)
+	return true
+
 
 func _on_player_interact(opponent: Node):
 	if message_panel.visible or _validation_popup_active:
@@ -1947,6 +1950,8 @@ func _on_player_interact(opponent: Node):
 		opponent.pause_and_face(_player.global_position)
 		_face_player_toward_actor(opponent)
 		override.call(opponent)
+		return
+	if _story_talk(opponent, str(opponent.opponent_name)):
 		return
 	current_opponent = opponent
 	opponent.pause_and_face(_player.global_position)
@@ -2172,7 +2177,6 @@ func _on_no_pressed():
 
 func _on_ok_pressed():
 	await _flush_after_emote()
-	player_speaking = false
 	# Juice result chain: greeting → "delicious..." message → optional coin reveal
 	if not _pending_juice_result.is_empty():
 		var jr = _pending_juice_result
@@ -2181,7 +2185,6 @@ func _on_ok_pressed():
 		if jr["reward_coin"] != "":
 			_prepare_gift_display("coin", jr["reward_coin"])
 			_juice_celebrate_next = str(jr["reward_coin"]) == JUICE_COIN_BLUE
-		player_speaking = true
 		_show_message_with_ok(jr["text"])
 		return
 
@@ -2948,7 +2951,6 @@ func confirm_sleep(do_sleep: Callable) -> void:
 	if message_panel == null or message_panel.visible:
 		return
 	if GymChampionCutscene.credits_due():
-		player_speaking = true
 		show_message_then(GymChampionCutscene.BED_TEXT, func():
 			_hide_message()
 			_ask_to_sleep(do_sleep))
@@ -2959,7 +2961,6 @@ func confirm_sleep(do_sleep: Callable) -> void:
 func _ask_to_sleep(do_sleep: Callable) -> void:
 	var prompt := GameState.sleep_prompt_text()
 	var homeless := PokemonHome.homeless_at_bedtime()
-	player_speaking = true
 	if homeless.is_empty():
 		show_interactable_confirm(prompt, do_sleep)
 		return
@@ -2998,6 +2999,8 @@ func _on_player_npc_interact(npc: Node):
 		npc.pause_and_face(_player.global_position)
 		_face_player_toward_actor(npc)
 		MewtwoTale.start(listener, npc, _on_player_npc_interact.bind(npc))
+		return
+	if _story_talk(npc, str(npc.npc_name)):
 		return
 	current_npc = npc
 
@@ -3212,7 +3215,9 @@ func _on_player_npc_interact(npc: Node):
 	var use_repeat = npc.has_been_met() and npc.repeat_text != ""
 	npc.mark_as_met()
 	npc.refresh_bubble()
-	if use_repeat:
+	if npc.after_note != "":
+		_run_npc_steps([{"text": npc.repeat_text if use_repeat else npc.meet_text}, {"text": npc.after_note, "note": true}], 0)
+	elif use_repeat:
 		var remark := PassingRemarks.for_npc(npc)
 		_show_message_with_ok(remark if remark != "" else npc.repeat_text)
 	elif not npc.lead_in.is_empty():
@@ -3275,7 +3280,9 @@ func _run_npc_steps(steps: Array, i: int) -> void:
 			show_item_reveal(reveal_text, reveal_image, _end_or_next_step.bind(steps, i + 1))
 	else:
 		_pending_ok_action = _end_or_next_step.bind(steps, i + 1)
+	_is_note = bool(step.get("note", false))
 	_show_message_with_ok(str(step["text"]))
+	_is_note = false
 
 
 func _end_or_next_step(steps: Array, next: int) -> void:

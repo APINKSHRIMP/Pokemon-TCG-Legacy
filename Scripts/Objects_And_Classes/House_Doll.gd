@@ -44,7 +44,6 @@ func _process(_delta: float) -> void:
 
 
 func interact() -> void:
-	MapManager.player_speaking = true
 	MapManager.show_interactable_confirm(PICK_UP_TEXT % doll, func() -> void:
 		Dolls.pick_up(doll)
 		_player.call("unlock_movement"))

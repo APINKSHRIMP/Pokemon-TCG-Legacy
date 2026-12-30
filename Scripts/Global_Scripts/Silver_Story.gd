@@ -40,8 +40,8 @@ const TOURNAMENT_HALL := "Neo_Tournament_Hall"
 const NEEDED_MAPS := [Travel.TRAIN_INTERIOR, STATION, CITY, HOTEL, CORRIDOR, ROOM, MART]
 
 const STARTER_DECK := "res://Player_Data/Starter_Decks/%s.json"
-const DROP_BAG_TEXT := "I should at least drop my bag off in my room first."
-const LONG_DAY_TEXT := "Wow, it really has been a long day. I hope the bed is comfy!"
+const DROP_BAG_TEXT := "(Your bag should go up to your room first.)"
+const LONG_DAY_TEXT := "(It's been a very long day. The bed's upstairs.)"
 const LAKE_CLOSED_TEXT := "A sign on the gate says \"LAKE CLOSED. The path is flooded. Opening soon, probably. Sorry!\""
 const TOURNAMENT_NOT_READY := "It's all paint pots and ladders in there. The poster says \"NEO GYM TOURNAMENT. COMING SOON!\""
 const HALL_ENTRANTS_ONLY := "It's players only through there. I'll have to register at the desk first."
@@ -188,15 +188,12 @@ static func blocked_text(from_map: String, to_map: String) -> String:
 	return ""
 
 
-## A door that won't open: Ellie stops the player herself, the hotel's are the player's own thoughts, and
-## anything else is a plain notice.
+## A door that won't open: Ellie stops the player herself, anything else is a plain notice.
 static func say_at_door(text: String) -> void:
 	if text in ELLIE_STOPS.values():
 		var ellie := CharacterSchedule.merge_constants({}, "npcs", SilverMorningCutscene.ELLIE_NPC)
 		MapManager.show_cutscene_message(text, {"name": ellie["friendly_name"], "sprite": ellie["sprite"],
 				"colour": ellie["message_colour"]}, func(): MapManager.end_cutscene_message())
-	elif text in [DROP_BAG_TEXT, LONG_DAY_TEXT]:
-		MapManager.show_player_thought(text)
 	else:
 		MapManager._show_message_with_ok(text)
 

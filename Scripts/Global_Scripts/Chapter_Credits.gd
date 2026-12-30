@@ -53,7 +53,7 @@ const DEEP := Color("14161f")
 const THANKS := "Almost everything you see and hear in this game was shared for free, by people who love Pokémon as much as you do. Thank you."
 const YOU_TEXT := "And you, %s."
 const CHAPTERS := {
-	1: {"opening": ["The idea was Olly's.", "The real work was done by the people you're about to meet."],
+	1: {"opening": ["The only credits are to those", "who shared their work for free."],
 		"title": "Gym Challenge Champion", "end": ["Chapter 1 complete", "Chapter 2 begins"], "friends": ["1Olly_White", "1Ellie_Dress", "1Alexander"]},
 	3: {"opening": ["You flew in with a kettle.", "You're going home with a trophy. You've put the kettle in it."],
 		"title": "Pokémon EX League Champion", "end": ["Chapter 3 complete", "Chapter 4 begins"], "friends": ["1Ellie_Dress", "1Olly_Jeans_Bag", "1Alexander"]},

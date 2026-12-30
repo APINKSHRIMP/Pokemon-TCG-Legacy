@@ -6,7 +6,10 @@ extends PartyCutscene
 const ELLIE_NPC := "Ellie At The Lake"
 const THIEF := "Burglar"
 const NEAR := 78.0
-const STROLL := 34.0
+const STROLL := 58.0
+## He comes round from just outside the picture to where they can both see him, bag and all.
+const COMES_FROM := 250.0
+const SEEN_AT := 118.0
 const PANIC := 150.0
 const CHASE := 125.0
 const CHASE_GAP := 30.0
@@ -61,9 +64,10 @@ func run() -> void:
 	ellie.face_position(player.global_position)
 	player_face_position(spot)
 	await lines(HELLO)
-	var thief := add_person(THIEF, marker("Burglar_Start"))
-	var beside := thief.global_position.lerp(spot, 0.45)
-	walk_person(THIEF, beside, STROLL)
+	close_box()
+	var way := spot.direction_to(marker("Burglar_Start"))
+	var thief := add_person(THIEF, spot + way * COMES_FROM)
+	await walk_person(THIEF, spot + way * SEEN_AT, STROLL)
 	ellie.face_position(thief.global_position)
 	player_face_position(thief.global_position)
 	await lines(SPOTTED)

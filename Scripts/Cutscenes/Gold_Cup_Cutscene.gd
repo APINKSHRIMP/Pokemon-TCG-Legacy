@@ -10,15 +10,15 @@ const PRIZE_CASH := 1000
 
 const WELCOME := [
 	[ANNOUNCER, "Players! Families! Man who came in to get out of the wind! Welcome to the first ever e-CARD CHAMPIONSHIP!"],
-	[ANNOUNCER, "64 players. Six rounds. The readers keep the score, so please don't shout at the referee. There isn't one."],
+	[ANNOUNCER, "64 players! One qualifier, and then five rounds! The readers keep the score, so please don't shout at the referee. There isn't one."],
 	["Olly", "If we get each other, no crying."],
 	["Ellie", "I'm crying now. I'm just excited."],
 	["Alexander", "Mum's here, [NAME]. YOUR mum. She's playing. She's brought a cushion."],
 ]
 const BACK_AGAIN := [ANNOUNCER, "And they're BACK! It's all exactly as you left it. We've kept your chair warm. Somebody sat in it."]
 const CALL := [
-	[ANNOUNCER, "Round 1! [NAME] against %s! Shake hands! Not like that!"],
-	[ANNOUNCER, "Round 2! 32 of you left. That's one coach and a small car. [NAME] against %s!"],
+	[ANNOUNCER, "First, the qualifier! Win this one and you go up on the big board! [NAME] against %s! Shake hands! Not like that!"],
+	[ANNOUNCER, "Round 1! 32 of you left. That's one coach and a small car. [NAME] against %s!"],
 	[ANNOUNCER, "The last 16! And would you believe it, the man who BUILT the reader is about to be judged by it. [NAME] against... ALEXANDER!"],
 	[ANNOUNCER, "It's the quarter-final! The lights are warm, and so is the audience. [NAME] against %s!"],
 	[ANNOUNCER, "SEMI-FINAL! Two best friends, one table! [NAME] against %s!"],
@@ -32,7 +32,7 @@ const BEFORE := {
 }
 const NEWS := {
 	1: [["", "The board fills in. \"ROCKET GRUNT: DISQUALIFIED. BROUGHT HIS OWN DICE.\""],
-		[ANNOUNCER, "And Mum's through to round 2! She thought that hers was a practice game!"]],
+		[ANNOUNCER, "And Mum's through the qualifier! She thought that hers was a practice game!"]],
 	2: [["", "The board fills in. \"MUM: OUT. SHE GAVE HIM A MINT AND SAID WELL DONE.\""],
 		["Olly", "She's having the best day of anybody here."]],
 	3: [["Alexander", "I'm out, and I don't mind one bit. Did you hear? They cheered for the MACHINE."],
@@ -42,7 +42,7 @@ const NEWS := {
 		["Alexander", "I made a sign for each of you. I'm holding both. My arms hurt."]],
 }
 const LOST := "That's it, then. The board's waiting. Do you want to play this round again?"
-const QUIT_SURE := "If you quit, you start again from round 1, with any deck you like. Do you really want to quit?"
+const QUIT_SURE := "If you quit, you start again from the qualifier, with any deck you like. Do you really want to quit?"
 const QUIT_LINE := [ANNOUNCER, "No shame in that at all! See Xenia outside when you fancy another go. She'll put you back in."]
 const WON := [
 	[ANNOUNCER, "IT'S OVER! The reader's gone \"ping\"! The reader has gone \"PING\"!"],
@@ -118,6 +118,8 @@ func _set_the_scene() -> void:
 
 
 func _show_board() -> void:
+	if GoldCup.round_now() == 0:
+		return
 	await GoldCupBoard.show_on(get_tree(), GoldCup.round_now()).closed
 
 

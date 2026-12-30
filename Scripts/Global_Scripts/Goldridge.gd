@@ -32,7 +32,7 @@ const ARENA_NOT_IN := "It's players only. Xenia's stood just out here with the l
 const ARENA_NIGHT := "It's shut for the night. The championship starts again in the morning."
 const ARENA_AFTER := "It's locked. Somebody's left a sign on the door. \"THANK YOU FOR COMING. WHOSE CUSHION IS THIS?\""
 const MINE_SHUT := "There's a chain across, and a sign. \"MINE CLOSED FOR A TIDY. Open from day 6. Yes, we know it's a mine.\""
-const ROOM_SHUT := "I should find the others first. I don't even know which bunk's mine."
+const ROOM_SHUT := "(Find the others first. One of these bunks is yours.)"
 const TUNNEL_SHUT := "The big tank's shut for a bit. There's a sign with a picture of a Lapras and the word \"SOON\"."
 
 const CABLE_NOT_YET := "They're polishing the seats. Go and find your friends first. One of them's been stood down there since nine, with biscuits."

@@ -9,7 +9,7 @@ const SCENES := {
 	"forest_map": {"title": "The map — which floor are we on?", "map": FOREST, "mark": "Map_Spot", "region": Travel.HOLON, "after": "forest_arrival", "area_wins": 1},
 	"forest_string": {"title": "The string — round the Power Tree", "map": FOREST, "mark": "Tree_Front", "region": Travel.HOLON, "after": "forest_map", "area_wins": 4},
 	"forest_prints": {"title": "The ice — something with two feet", "map": FOREST, "mark": "Ice_Spot", "region": Travel.HOLON, "after": "forest_string", "area_wins": 8},
-	"forest_algernon": {"title": "Algernon — ten minutes away", "map": FOREST, "mark": "Algernon_Front", "region": Travel.HOLON, "after": "forest_arrival", "area_wins": 15},
+	"forest_algernon": {"title": "Algernon — ten minutes away", "map": FOREST, "talk_to": ALGERNON, "region": Travel.HOLON, "after": "forest_arrival", "area_wins": 15},
 	"forest_end": {"title": "The edge — they knew all along", "map": FOREST, "mark": "Edge", "region": Travel.HOLON, "after": "forest_algernon", "flag": "ex_mini_forest"},
 }
 
@@ -297,15 +297,7 @@ func run_forest_prints() -> void:
 
 
 func run_forest_algernon() -> void:
-	call_on(ALGERNON, marker("Algernon"))
-	await come_to(marker("Algernon_Front"), marker("Algernon"))
-	friend(ALGERNON).face_position(player.global_position)
-	await talk(NEARLY_ONE)
-	await look_at_point(marker("Way_On"))
-	await line(NEARLY_TWO[0])
-	close_box()
-	await look_back()
-	await talk(NEARLY_TWO.slice(1))
+	await talk(NEARLY_ONE + NEARLY_TWO)
 	end("forest_algernon")
 
 

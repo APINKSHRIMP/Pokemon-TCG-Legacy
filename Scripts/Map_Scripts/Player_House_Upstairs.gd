@@ -120,7 +120,7 @@ func _on_bed_body_entered(body: Node2D) -> void:
 		# POKÉMON AT HOME: a follower with no bed blocks this until it is settled.
 		MapManager.confirm_sleep(_do_sleep)
 	else:
-		MapManager.show_player_thought(NightRest.TOO_EARLY_TEXT.get(GameState.get_time(), NightRest.TOO_EARLY_TEXT["Evening"]))
+		MapManager.show_interactable_message(NightRest.TOO_EARLY_TEXT.get(GameState.get_time(), NightRest.TOO_EARLY_TEXT["Evening"]))
 
 ## Moves on to the next day and has this room load with the player waking up in bed.
 static func pass_night() -> void:

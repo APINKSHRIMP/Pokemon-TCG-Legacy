@@ -1498,7 +1498,7 @@ const FAMILIARITY_RULES  := "rules"    # I know the rules a bit
 const FAMILIARITY_PLAYED := "played"   # I've played a Pokémon TCG game before
 const FAMILIARITY_EXPERT := "expert"   # I'm an experienced player
 
-const SLEEP_PROMPT_TOURNAMENT := "I should definitely go to sleep now, the tournament was so good I can't wait to get my hands on some cards myself tomorrow."
+const SLEEP_PROMPT_TOURNAMENT := "(What a tournament. There'll be cards of your own tomorrow.) Go to sleep now?"
 
 const INTRO_PROFILES := {
 	FAMILIARITY_NEW: {
@@ -1574,16 +1574,16 @@ func apply_new_game_answers(familiarity: String, hard_mode: bool) -> void:
 # ============================================================
 # True from the new game until the player first goes to bed.
 const ARRIVAL_NIGHT_KEY := "arrival_night"
-const ARRIVAL_DOOR_TEXT := "I'm too tired and it's way too late to go back out now! I really need to go to bed..."
+const ARRIVAL_DOOR_TEXT := "(It's far too late to go back out now. Bed's upstairs.)"
 
-const BED_SLEEP_PROMPT_DEFAULT := "Should I go to sleep now?"
+const BED_SLEEP_PROMPT_DEFAULT := "Go to sleep now?"
 # Added to the usual prompt on the night of that date.
 const BED_SLEEP_PROMPT_NIGHT_EXTRAS: Dictionary = {
-	1: "Hopefully the beach is open tomorrow.",
-	2: "The SS Anne docks tomorrow. I've never seen it with my own eyes!",
-	3: "Hopefully the forest will be open again in the morning.",
-	8: "The Gym Plaza opens in the morning, and I can finally register for the Gym Hero Challenge.",
-	12: "The Gym Hero Challenge starts tomorrow!"
+	1: "(The beach might be open tomorrow.)",
+	2: "(The SS Anne docks tomorrow!)",
+	3: "(The forest might be open again in the morning.)",
+	8: "(The Gym Plaza opens in the morning, and so does registration for the Gym Hero Challenge.)",
+	12: "(The Gym Hero Challenge starts tomorrow!)"
 }
 
 

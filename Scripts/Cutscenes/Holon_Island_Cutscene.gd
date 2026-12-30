@@ -9,7 +9,7 @@ const DAYTIME := ["Morning", "Afternoon", "Evening"]
 const SCENES := {
 	"island_arrive": {"title": "Arrival — nobody's competing", "map": ISLAND, "mark": "Meet", "region": Travel.HOLON, "flag": "ex_boss_lake"},
 	"island_daytrip": {"title": "The beach — Ellie and Olly's day trip", "map": ISLAND, "mark": "Towels", "region": Travel.HOLON, "times": DAYTIME, "after": "island_arrive", "area_wins": 3},
-	"island_tune": {"title": "The crystals — one more person to ask", "map": ISLAND, "mark": "Spoon", "region": Travel.HOLON, "times": DAYTIME, "after": "island_daytrip", "area_wins": 6},
+	"island_tune": {"title": "The crystals — one more person to ask", "map": ISLAND, "talk_to": EFFIE, "region": Travel.HOLON, "times": DAYTIME, "after": "island_daytrip", "area_wins": 6},
 	"island_alexander": {"title": "The lookout — what Alexander does next", "map": ISLAND, "mark": "Alexander", "region": Travel.HOLON, "after": "island_daytrip", "area_wins": 10},
 	"island_knot": {"title": "The knot — bring a chair", "map": ISLAND, "mark": "Knot", "region": Travel.HOLON, "flag": "ex_boss_island", "chain": true},
 	"cave_in": {"title": "The cave — the man with the torch", "map": CAVE, "mark": "Way_In", "region": Travel.HOLON, "after": "island_knot", "chain": true},
@@ -273,19 +273,9 @@ func run_island_daytrip() -> void:
 
 
 func run_island_tune() -> void:
-	var spot := marker("Spoon")
-	take_over([EFFIE])
-	add_person(EFFIE, spot + Vector2(-40, 2), "right")
-	await come_to(spot, spot + Vector2(-40, 0))
 	await talk(TUNE)
 	await talk(TUNE_YES if await ask(speaker(EFFIE), TUNE_ASK) else TUNE_NO)
-	await walk_person(EFFIE, spot + Vector2(-24, -8), STROLL)
-	friend(EFFIE).face("up")
-	player_face("up")
-	await talk(TUNE_PLAY)
-	friend(EFFIE).face_position(player.global_position)
-	player_face_position(friend(EFFIE).global_position)
-	await talk(TUNE_AFTER)
+	await talk(TUNE_PLAY + TUNE_AFTER)
 	await give_cards(TUNE_CARDS, TUNE_NOTICE)
 	end("island_tune")
 

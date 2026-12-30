@@ -35,7 +35,7 @@ const CABLE_QUEUE := {"": Vector2(0, 112), "Olly": Vector2(-13, 62), "Ellie": Ve
 const HAMISH_MEETS := Vector2(38, 52)
 const HAMISH_WAITS := Vector2(30, 32)
 const CABLE_HELLO := [
-	[HAMISH, "Good [TIME]! Is it the four of you? It takes four. It took five once, but one of them was a dog."],
+	[HAMISH, "Good [TIME]! Is it the four of you? It takes four. It took five once, but one of them was a Machop."],
 	["Olly", "Is it safe?"],
 	[HAMISH, "It's been going up and down for 60 years. It's never once gone sideways."],
 ]
@@ -143,7 +143,7 @@ const PRACTICE_END := [
 ]
 
 const LAUNCH_ONE := [
-	[PRESIDENT, "Good evening! I'm the president of Silph Co, and we've come all the way from Kanto for this. Here's the man who built it. ALEXANDER!"],
+	[PRESIDENT, "Good evening! I'm the president of Silph Co, and our friends at Bakushin flew us all in for this. We do everything together. Here's the man who built it. ALEXANDER!"],
 	["Olly", "WOOO! GO ON, MATE!"],
 	["Alexander", "Hello. Thank you. Good evening. If you look at the big screen behind me, you'll see the first..."],
 	["Alexander", "...You'd have seen the first of 64 slides."],

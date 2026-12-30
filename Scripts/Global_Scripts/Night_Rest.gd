@@ -3,9 +3,9 @@ extends RefCounted
 ## What a night's sleep does, wherever the bed is.
 
 const TOO_EARLY_TEXT := {
-	"Morning":   "I've only just woken up, I'm not getting back in bed now!",
-	"Afternoon": "I'd love an afternoon nap... but I'd end up sleeping for hours...",
-	"Evening":   "Nothing wrong with an early night but it's far too early to go to sleep now!",
+	"Morning":   "(You've only just got up.)",
+	"Afternoon": "(An afternoon nap would last until tomorrow.)",
+	"Evening":   "(It's far too early to go to sleep.)",
 }
 const BEDTIME_SFX := "res://Audio/SFX/Goodnight.ogg"
 

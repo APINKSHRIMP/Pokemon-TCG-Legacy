@@ -337,10 +337,10 @@ const TOO_LATE_MESSAGE := "You reeled in too late, the fish got away!"
 const ESCAPED_MESSAGE := "It got away..."
 ## Struck while the fish was still sniffing at it (before the bite) = the fish is lost but the
 ## bait is kept.
-const SCARED_KEPT_BAIT_MESSAGE := "The fish got scared off, but it didn't take my bait."
-const TOO_LATE_BAIT_MESSAGE := "You reeled in too late, the fish got away and stole my bait!!"
-const BREAK_BAIT_MESSAGE := "The line snapped! The fish got away and stole my bait!!"
-const SLACK_BAIT_MESSAGE := "No tension on the rod, the fish broke free and stole my bait!!"
+const SCARED_KEPT_BAIT_MESSAGE := "The fish got scared off, but it didn't take your bait."
+const TOO_LATE_BAIT_MESSAGE := "You reeled in too late, the fish got away and stole your bait!!"
+const BREAK_BAIT_MESSAGE := "The line snapped! The fish got away and stole your bait!!"
+const SLACK_BAIT_MESSAGE := "No tension on the rod, the fish broke free and stole your bait!!"
 # -----------------------------------------------------------------------------
 
 enum State {

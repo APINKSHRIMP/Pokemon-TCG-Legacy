@@ -37,6 +37,8 @@ const FOREST_BY_WINDMILL_DOOR := Vector2(3516.0, -90.0)
 const AUTO_START_DELAY := 0.7
 ## Where _go_beside puts the player.
 const BESIDE := Vector2(-60.0, 0.0)
+## Where somebody stands to be told something.
+const IN_FRONT := Vector2(0.0, 34.0)
 
 ## Every story key a cutscene reads.
 const STORY_KEYS := [
@@ -239,10 +241,10 @@ static func entries() -> Array:
 			["Port Silver — the winners' party, Alexander leaves", "gold_party"],
 		]],
 		["THE e-CARD CHAMPIONSHIP", [
-			["Round 1 — walking in", "cup_0"],
-			["Round 1 LOST — Retry or Quit", "cup_lost"],
-			["Round 1 won — round 2", "cup_won_1"],
-			["Round 2 won — Alexander", "cup_won_2"],
+			["The qualifier — walking in", "cup_0"],
+			["The qualifier LOST — Retry or Quit", "cup_lost"],
+			["The qualifier won — round 1", "cup_won_1"],
+			["Round 1 won — Alexander", "cup_won_2"],
 			["Last 16 won — the quarter-final", "cup_won_3"],
 			["Quarter-final won — Olly", "cup_won_4"],
 			["Semi-final won — Ellie in the final", "cup_won_5"],
@@ -797,6 +799,11 @@ static func _ex(fam: String, which: String) -> void:
 	var map_path: String = Travel.MAPS % scene["map"]
 	if id == "arrive":
 		_go_beside(map_path, ExLeague.PLANE_MARKER, Vector2.ZERO)
+	elif scene.has("talk_to"):
+		_go(map_path, str(scene.get("from", "")), func(map: Node) -> void:
+			var who := MapManager.person_called(scene["talk_to"])
+			map.get_node("Player").global_position = who.global_position + IN_FRONT
+			MapManager._story_talk(who, scene["talk_to"]))
 	elif scene.has("mark"):
 		_go_beside(map_path, scene["mark"], scene.get("debug_from", BESIDE))
 	else:

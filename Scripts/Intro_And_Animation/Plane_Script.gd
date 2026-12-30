@@ -1,7 +1,10 @@
 extends Control
-## THE FLIGHT to the EX League, the second player's first few minutes: the view from the window, and whoever is in the next seat.
+## THE FLIGHT to the EX League, the second player's first few minutes: the view from the window going by behind the wing,
+## and whoever is in the next seat. Nobody waits to be answered: every line has its own time and nothing can be skipped.
 
 const VIEW := preload("res://Image_Assets/Backgrounds_And_Borders/Plane_View.webp")
+const CLOUDS := preload("res://Image_Assets/Backgrounds_And_Borders/Plane_Clouds.webp")
+const WING := preload("res://Image_Assets/Backgrounds_And_Borders/Plane_Wing.webp")
 const WILMA := "Pilot Wilma"
 const LYSANDER := "Radio Commentator Lysander"
 const LINES := [
@@ -14,8 +17,17 @@ const LINES := [
 	[WILMA, "If you look out of the window again, that's the island. The big gold thing's the Elite Hall. The little man waving is Scott. He's been waving since we took off."],
 	[LYSANDER, "\"And they're coming in to LAND! And the crowd goes...\" What does a crowd go?"],
 ]
-const DRIFT := 46.0
-const DRIFT_TIME := 40.0
+## The world goes by from right to left, the clouds close by faster (px a second on a screen 1080 high).
+const SPEED := 26.0
+const CLOUD_SPEED := 78.0
+const CLOUD_ZOOM := 1.5
+const CLOUD_SINK := 0.3
+const WING_SWAY := 4.0
+const WING_TIME := 5.1
+## How long a line stays: so much for each letter, and a moment to look out.
+const LETTER_TIME := 0.062
+const LINE_REST := 2.0
+const BETWEEN := 0.7
 const BOB := 7.0
 const BOB_TIME := 3.4
 const ZOOM := 1.08
@@ -26,29 +38,32 @@ const FRAME_W := 86
 const RIM_W := 10
 const CORNER := 150
 
-var _view: TextureRect
+## Both are drawn so that their ends meet: two of each, one behind the other, go on for ever.
+var _views: Array[TextureRect] = []
+var _clouds: Array[TextureRect] = []
+var _wing: TextureRect
+var _cabin: Control
+var _screen := Vector2.ZERO
 var _box: DynamicMessageBox
 var _black: ColorRect
 var _hum: AudioStreamPlayer
 var _time := 0.0
-var _pressed := false
-var _listening := false
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var screen := Vector2(UIKit.screen_w(), UIKit.screen_h())
-	_view = TextureRect.new()
-	_view.texture = VIEW
-	_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_view.size = screen * ZOOM + Vector2(DRIFT, 0)
-	add_child(_view)
-	add_child(_window(screen))
+	for i in 2:
+		_views.append(_layer(VIEW))
+	for i in 2:
+		_clouds.append(_layer(CLOUDS))
+	_wing = _layer(WING)
+	_cabin = _window()
+	add_child(_cabin)
 	_black = ColorRect.new()
 	_black.color = Color.BLACK
-	_black.size = screen
 	add_child(_black)
+	_fit()
+	get_viewport().size_changed.connect(_fit)
 	_hum = AudioStreamPlayer.new()
 	_hum.stream = load(SoundManagerScript.BGM_OCEAN_CLOSE)
 	_hum.bus = SoundManagerScript.SFX_BUS
@@ -58,8 +73,30 @@ func _ready() -> void:
 	_fly()
 
 
+## Everything to the size of the screen, whatever that is.
+func _fit() -> void:
+	_screen = UIKit.screen_size()
+	for one: Array in [[_views[0], ZOOM], [_views[1], ZOOM], [_wing, ZOOM], [_clouds[0], CLOUD_ZOOM], [_clouds[1], CLOUD_ZOOM]]:
+		var rect: TextureRect = one[0]
+		var by: float = _screen.y * float(one[1]) / VIEW.get_height()
+		rect.size = rect.texture.get_size() * by
+	_wing.position.x = _screen.x - _wing.size.x + WING_SWAY
+	_cabin.size = _screen
+	_cabin.queue_redraw()
+	_black.size = _screen
+
+
+func _layer(art: Texture2D) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = art
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(rect)
+	return rect
+
+
 ## The wall of the cabin round a window with round corners. Its outer corners are round too, so they lie off the screen.
-func _window(screen: Vector2) -> Control:
+func _window() -> Control:
 	var beyond := CORNER + FRAME_W
 	var wall := StyleBoxFlat.new()
 	wall.draw_center = false
@@ -72,26 +109,35 @@ func _window(screen: Vector2) -> Control:
 	rim.set_border_width_all(RIM_W)
 	rim.set_corner_radius_all(CORNER)
 	var cabin := Control.new()
-	cabin.size = screen
 	cabin.mouse_filter = MOUSE_FILTER_IGNORE
 	cabin.draw.connect(func() -> void:
-		cabin.draw_style_box(wall, Rect2(Vector2.ZERO, screen).grow(beyond))
-		cabin.draw_style_box(rim, Rect2(Vector2.ZERO, screen).grow(-FRAME_W)))
+		cabin.draw_style_box(wall, Rect2(Vector2.ZERO, cabin.size).grow(beyond))
+		cabin.draw_style_box(rim, Rect2(Vector2.ZERO, cabin.size).grow(-FRAME_W)))
 	return cabin
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	_view.position = Vector2(-DRIFT * minf(_time / DRIFT_TIME, 1.0), -BOB - _view.size.y * (1.0 - 1.0 / ZOOM) * 0.5 + sin(_time / BOB_TIME * TAU) * BOB)
+	var by := _screen.y / 1080.0
+	var bob := sin(_time / BOB_TIME * TAU) * BOB
+	var top := -(_views[0].size.y - _screen.y) * 0.5
+	_go_by(_views, SPEED * by, top + bob)
+	_go_by(_clouds, CLOUD_SPEED * by, _screen.y - _clouds[0].size.y * (1.0 - CLOUD_SINK) + bob * 2.0)
+	_wing.position.y = top + sin(_time / WING_TIME * TAU) * WING_SWAY
+
+
+func _go_by(pair: Array[TextureRect], speed: float, y: float) -> void:
+	var wide := pair[0].size.x
+	for i in pair.size():
+		pair[i].position = Vector2(i * wide - fposmod(_time * speed, wide), y)
 
 
 func _fly() -> void:
 	await _fade(0.0)
-	_listening = true
 	for pair: Array in LINES:
 		await _say(pair[0], pair[1])
-	_listening = false
 	_box.visible = false
+	await get_tree().create_timer(LINE_REST).timeout
 	SoundManagerScript.fade_out_bgm(FADE)
 	create_tween().tween_property(_hum, "volume_db", SoundManagerScript.BGM_SILENT_DB, FADE)
 	await _fade(1.0)
@@ -112,12 +158,13 @@ func _say(who: String, words: String) -> void:
 		_box.set_name_pill(str(entry["friendly_name"]), str(entry["sprite"]))
 		_box.set_voice(str(entry["sprite"]))
 	_box.set_mode("ok")
+	_box._set_caret_visible(false)
 	add_child(_box)
 	_box.set_body_text(words)
 	_box.visible = true
-	_pressed = false
-	while not _pressed:
-		await get_tree().process_frame
+	await get_tree().create_timer(words.length() * LETTER_TIME + LINE_REST).timeout
+	_box.visible = false
+	await get_tree().create_timer(BETWEEN).timeout
 
 
 func _fade(to: float) -> void:
@@ -127,8 +174,5 @@ func _fade(to: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not (UIInput.is_advance(event) or UIInput.is_click(event)):
-		return
-	get_viewport().set_input_as_handled()
-	if _listening and _box != null and not _box.advance_consumed():
-		_pressed = true
+	if UIInput.is_advance(event) or UIInput.is_click(event) or event.is_action("ui_cancel"):
+		get_viewport().set_input_as_handled()

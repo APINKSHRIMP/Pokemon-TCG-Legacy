@@ -39,6 +39,7 @@
       ],
       "move": "idle_up",
       "days": "3-8",
+      "requires": "flag: fish_new_staff",
       "times": "M,A",
       "says": {
         "meet": "I don't buy fish. I just come in to read the rota. Next Thursday it says \"Finn?\", with a question mark.",

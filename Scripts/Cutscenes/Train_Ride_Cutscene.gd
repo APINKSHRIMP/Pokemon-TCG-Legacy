@@ -46,7 +46,7 @@ const TALK := [
 	["Olly", "Half an hour with nothing to do but look at the sea. This might be the best day of my life."],
 	["Alexander", "You can't fish out of a train window, Olly."],
 	["Olly", "Not with THAT attitude."],
-	["Ellie", "What a mad few weeks it's been though. It feels like [NAME] only just moved in!"],
+	["Ellie", "What a mad few weeks it's been though. We've lived next door to each other our whole lives, and I don't think Celeste's ever been this busy!"],
 	["Ellie", "First that storm, then all those Sharpedo getting washed in, and the forest was wrecked..."],
 	["Olly", "Don't. I still have nightmares about the Sharpedo. One of them ate my best net."],
 	["Ellie", "And then we all got our first decks, and none of us had the faintest idea what we were doing!"],

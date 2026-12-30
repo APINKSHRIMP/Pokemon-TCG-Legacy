@@ -167,7 +167,7 @@ func _process(delta: float) -> void:
 	_ambience.volume_db = linear_to_db(_ambience_level)
 
 
-const TOO_LATE_TEXT := "It's way too late to be fishing now, I really should head for home..."
+const TOO_LATE_TEXT := "(It's far too late to be fishing now.)"
 
 
 func _unhandled_input(event: InputEvent) -> void:

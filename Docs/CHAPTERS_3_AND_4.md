@@ -26,7 +26,7 @@ Written 29 December 2026 for a fresh Claude. The first part is what Olly asked f
 - **Chapter 4:** built. Mirage Forest, Holon (with laboratory, guest house and card shop), Holon Lake, Crystal Island and Crystal Cave are maps of their own in a row, 127 opponents, 24 scenes; each opens when whoever is in charge of the one before is beaten; the end writes the next invitation and runs the credits. Phone picture: `phone_holon.py`.
 - **How long:** at two matches in every part of the day chapter 3 is about 35 days, chapter 4 about 18, with every opponent beaten and every scene seen; the story alone needs far fewer matches.
 - **First names** are used once only, over all chapters.
-- **Everyday scenes:** 104 small skippable ones are data, `NPC_and_Opponent_Data/Small_Scenes.json`, played by `Small_Scene.gd`; all are in the debug menu. Add more whenever there is time.
+- **Everyday life:** 94 little groups of people with something to say are data, `NPC_and_Opponent_Data/Small_Talk.json` (`Small_Talk.gd` puts them on the map); add more whenever there is time. Only the 10 where somebody has to walk, come in or leave are scenes: `Small_Scenes.json`, played by `Small_Scene.gd`, all in the debug menu.
 - **Artists unknown:** the Latias plane, and the walking sprites of Glacia and Drake. Credit them once they are found.
 
 ## 3. The work, in order
@@ -86,3 +86,19 @@ Night work: go on for as long as possible, don't stop to ask.
 - **The complex day system ends with chapter 2.5.** From chapter 3 a match still moves the clock on, but which OPPONENTS are out never changes with time; everybody goes home at midnight. **Beating people brings out new ones** (1 to 5, then more). NPCs may still differ by time of day, never by day. The player may be here for about 20 days.
 - Each set needs a couple of dozen decks. Chapter 3's eleven sets should take about as long as chapters 2 and 2.5, so opponents must really count. Many opponents in a small space is fine ("videogamey").
 - How it's built: `waves` in the People lists, `area_wins`, `core` decks: see AREA_BRIEF.md, WINS, NOT DAYS.
+
+## Olly, 2026-12-30, after seeing chapters 3 and 4 (wins over everything above)
+**Rules**
+1. **The player never speaks.** No answer, no line, no input. A plain system line may add a fact or a joke once the talking is over: "(It's one...)".
+2. **A cutscene only exists if** (A) movement or animation is needed, or (B) somebody has to come in or go away, or (C) it is a long talk between several people. Two people standing and talking is not a cutscene: they are ordinary people with flavour text.
+3. **Everybody walks in as few turns as possible:** one straight line across and one straight line up or down; more turns only where something is in the way.
+4. Longer is better, and more opponents, as long as every one is different.
+
+**Backstory:** the player has lived in Celeste Harbour all their life. They grew up with the neighbours: Ellie (childhood friend, now long-time partner), her little brother Alexander, and Olly.
+**Bakushin** runs or owns "almost everything". Silph and Bakushin are sister companies and work closely together.
+**No Energy as presents** (the player has endless Energy). **The fish shop has no customers until it has fish.** **Ellie isn't stupid:** her silly questions about fishing are to wind Olly up.
+
+**Maps**
+- EX League: the hub loses its small copies of the four areas; one runway only. Everything made for the EX and Holon maps is about twice too big with outlines twice too thick: half size, closer together, less junk, fewer lamps.
+- Mirage Forest: good, but no ice; a believable runway for the plane. Holon and its lake: layout fine, looks bad. Crystal Island: remote and barely touched, trees and crystals, hardly anything built. Crystal Cave: good; crystals glow softly in their own colour, none on the black rock, no lamps there.
+- Port Silver: straight roads and right angles like Celeste Harbour, no brick with a visible grid, an easier rock pool with rocks half as thick.

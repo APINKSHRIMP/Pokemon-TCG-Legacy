@@ -5,6 +5,7 @@ extends RefCounted
 ## until the player walks in, at most one per time of day.
 ##
 ##   map      where it plays. With `mark` it waits at that Marker2D; without, it starts on the way in
+##   talk_to  not a scene that waits: it is what this person says when they are next talked to, where they stand
 ##   times    the times of day it can              after    a scene that must have been seen
 ##   chain    may come in the same time of day as the one before it
 ##   flag     a story flag (or a list of them) that must be up
@@ -22,6 +23,7 @@ const SLOT_KEY := "ex_scene_slot"
 ## scene -> how many people had been beaten when it was seen.
 const WHEN_KEY := "ex_scene_wins"
 const NEAR := 90.0
+const WAVE_EVERY := 4.0
 
 static var _scenes: Dictionary = {}
 
@@ -78,6 +80,9 @@ static func begin_on(map: BaseMapScene) -> bool:
 		var scene: Dictionary = scenes()[id]
 		if scene["map"] != here or seen(id):
 			continue
+		if scene.has("talk_to"):
+			_wave_over(map, id)
+			continue
 		if scene.has("mark"):
 			SceneTrigger.wait_at(map, scene["mark"], NEAR, play.bind(map, id), is_due.bind(id))
 		elif is_due(id):
@@ -85,6 +90,27 @@ static func begin_on(map: BaseMapScene) -> bool:
 			return true
 	ExLeague.show_notices(map)
 	return false
+
+
+## Somebody with something to tell shows it over their head every so often.
+static func _wave_over(map: BaseMapScene, id: String) -> void:
+	while is_instance_valid(map) and map.is_inside_tree() and not seen(id):
+		await map.get_tree().create_timer(WAVE_EVERY).timeout
+		if not is_instance_valid(map) or not map.is_inside_tree():
+			return
+		if not MapManager.cutscene_active and is_due(id):
+			SpeechEmote.play(MapManager.person_called(scenes()[id]["talk_to"]), "!")
+
+
+## What `who` has to say just now that is more than their usual words, "" for nothing.
+static func talk_of(map_name: String, who: String) -> String:
+	if not SecondPlayer.is_active() or not ExLeague.here():
+		return ""
+	for id: String in scenes():
+		var scene: Dictionary = scenes()[id]
+		if scene.get("talk_to", "") == who and scene["map"] == map_name and is_due(id):
+			return id
+	return ""
 
 
 static func play(map: BaseMapScene, id: String) -> void:

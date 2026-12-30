@@ -191,6 +191,12 @@ func glide_to(target: Vector2, speed: float, facing: String = "", animate: bool 
 	var distance: float = offset.length()
 	if distance < 0.01:
 		return
+	if animate and facing == "" and get_tree().current_scene is Node2D:
+		var corner := MapPath.corner_of(get_tree().current_scene, global_position, target)
+		if corner != target:
+			await glide_to(corner, speed)
+			await glide_to(target, speed)
+			return
 
 	if facing != "":
 		current_facing = facing
