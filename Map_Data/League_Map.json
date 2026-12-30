@@ -49,18 +49,6 @@
 				1424
 			]
 		},
-		"EX_Hub": {
-			"name": "EX League",
-			"label": [
-				1180,
-				1286
-			],
-			"scale": 0.5,
-			"offset": [
-				860,
-				700
-			]
-		},
 		"EX_Desert": {
 			"name": "Desert",
 			"label": [
@@ -71,6 +59,18 @@
 			"offset": [
 				48,
 				600
+			]
+		},
+		"EX_Hub": {
+			"name": "EX League",
+			"label": [
+				1180,
+				1286
+			],
+			"scale": 0.5,
+			"offset": [
+				860,
+				700
 			]
 		}
 	},
@@ -94,6 +94,18 @@
 		"EX_City_Restaurant": [
 			1564,
 			1492
+		],
+		"EX_Tomb_Steel": [
+			300,
+			702
+		],
+		"EX_Tomb_Rock": [
+			400,
+			702
+		],
+		"EX_Tomb_Ice": [
+			500,
+			702
 		],
 		"EX_Elite_Hall": [
 			1180,
@@ -130,18 +142,6 @@
 		"EX_Hotel_Room": [
 			1382,
 			956
-		],
-		"EX_Tomb_Steel": [
-			300,
-			702
-		],
-		"EX_Tomb_Rock": [
-			400,
-			702
-		],
-		"EX_Tomb_Ice": [
-			500,
-			702
 		]
 	}
 }
