@@ -29,8 +29,8 @@
   {
    "name": "MR.DEBUG",
    "at": [
-    1590,
-    1440
+    1364,
+    1130
    ],
    "move": "idle_down",
    "times": "M,A,E,N",

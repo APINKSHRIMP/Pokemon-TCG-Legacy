@@ -10,7 +10,7 @@ import phone_space  # noqa: F401  (adds the dish and the eye to the icons)
 from phone_maps import BLUE, DRAWN, FOLDER, GOLD, GREEN, NAVY, ORANGE, PURPLE, RED, SLATE, Image, Sheet, grown
 
 SCALE = 0.24                    # of the sheet; it is saved at twice its size
-PINK, HILL, CLIFF, WHEAT, WHEAT_ROW = (244, 184, 206), (250, 206, 222), (126, 96, 168), (84, 136, 216), (60, 100, 180)
+PINK, HILL, CLIFF, WHEAT, WHEAT_ROW = (222, 186, 198), (232, 204, 214), (126, 96, 168), (84, 136, 216), (60, 100, 180)
 CANAL, STONE, STONE_RIM = (112, 200, 240), (250, 238, 214), (180, 120, 132)
 AQUA, AQUA_DARK = (92, 188, 184), (36, 116, 128)
 SAGE, SILVER, SPIKES, SPIKE_LIGHT, WOOD = (168, 208, 190), (190, 212, 226), (92, 114, 176), (158, 178, 224), (190, 172, 156)
@@ -136,7 +136,7 @@ def village():
         s.d.rectangle(s.at(x0, y0) + s.at(x1, y1), fill=STONE)
     outlined(s, flat(s, p["fields"]), WHEAT, NAVY)
     for x0, y0, x1, y1 in real.FIELDS:
-        for y in range(y0 + 16, y1 - 6, 24):
+        for y in range(y0 + 42, y1 - 6, 40):
             s.d.line(s.at(x0 + 6, y) + s.at(x1 - 8, y), fill=WHEAT_ROW)
     x, y, a, b = real.CIRCLE
     s.d.ellipse(s.at(x - a, y - b) + s.at(x + a, y + b), fill=STONE, outline=RED, width=2)
@@ -146,9 +146,9 @@ def village():
     s.icon("bed", real.GUEST[0], real.GUEST[1] - 50, "Holon_Guest_House")
     s.icon("cards", real.SHOP[0], real.SHOP[1] - 50, "Holon_Card_Shop")
     s.icon("delta", x, y)
-    s.icon("wheat", 222, 1180)
-    s.icon("apple", 1716, 680)
-    s.icon("dish", 1510, 1250, paint=SLATE)
+    s.icon("wheat", 216, 747)
+    s.icon("apple", 1140, 710)
+    s.icon("dish", 1272, 1000, paint=SLATE)
     return s
 
 
@@ -161,17 +161,17 @@ def lake():
     outlined(s, flat(s, p["way"]), GRAVEL, FIR)
     outlined(s, flat(s, p["water"]), SILVER, NAVY)
     s.im.paste(SPIKES, (0, 0), flat(s, p["high"]))
-    for x, y in t.spikes:
+    for x, y in t.crystals[::3]:
         u, v = s.at(x, y)
         s.d.polygon(((u - 6, v), (u, v - 20), (u + 6, v)), fill=SPIKES, outline=NAVY)
         s.d.polygon(((u - 4, v - 1), (u - 1, v - 16), (u, v - 1)), fill=SPIKE_LIGHT)
     outlined(s, flat(s, p["decks"]), WOOD, NAVY)
     s.icon("orb", real.ISLE_AT[0], real.ISLE_AT[1] - 10)
     s.icon("sail", real.FERRY_AT[0] + 10, real.FERRY_AT[1] - 40)
-    s.icon("oars", 900, 1480)
-    s.icon("hush", 665, 650)
-    s.icon("fork", 1640, 660)
-    s.icon("rod", 781, 1190)
+    s.icon("oars", 930, 1060)
+    s.icon("hush", 476, 560)
+    s.icon("fork", 1208, 560)
+    s.icon("rod", *real.FISH_UP[:2])
     return s
 
 

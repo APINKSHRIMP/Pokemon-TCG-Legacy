@@ -29,8 +29,8 @@
   {
    "name": "MR.DEBUG",
    "at": [
-    1930,
-    1262
+    1372,
+    1000
    ],
    "move": "idle_down",
    "times": "M,A,E,N",
@@ -83,8 +83,8 @@
    "look": "f 4 blond|jumpsuit green|jumpsuit green|medium|sun hat|basket 16",
    "colour": "green",
    "at": [
-    600,
-    226
+    560,
+    204
    ],
    "move": "idle_down",
    "says": {

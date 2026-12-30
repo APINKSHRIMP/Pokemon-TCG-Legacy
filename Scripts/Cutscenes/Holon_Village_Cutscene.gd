@@ -15,7 +15,7 @@ const SCENES := {
 	"village_truth": {"title": "The tower — he says it out loud", "map": VILLAGE, "mark": "Tower_Front", "region": Travel.HOLON, "after": "village_measure", "area_wins": 13},
 	"village_after": {"title": "The last word — the knob", "map": VILLAGE, "mark": "Circle", "region": Travel.HOLON, "after": "village_truth", "flag": "ex_boss_village"},
 	"lake_quiet": {"title": "The lake — isn't it quiet?", "map": LAKE, "mark": "Village_Road", "region": Travel.HOLON, "flag": "ex_boss_village"},
-	"lake_level": {"title": "The Warden — one metre forty", "map": LAKE, "talk_to": ONDINE, "region": Travel.HOLON, "times": ["Morning", "Afternoon"], "after": "lake_quiet", "area_wins": 3},
+	"lake_level": {"title": "The Warden — one metre forty", "map": LAKE, "talk_to": ONDINE, "region": Travel.HOLON, "times": ["Morning", "Afternoon"], "after": "lake_quiet", "area_wins": 15},
 	"lake_minute": {"title": "The stones — one minute's quiet", "map": LAKE, "mark": "Isle", "region": Travel.HOLON, "after": "lake_quiet", "area_wins": 8},
 	"lake_oars": {"title": "The ferry — the oars go back", "map": LAKE, "mark": "Ferry_Shore", "region": Travel.HOLON, "after": "lake_quiet", "flag": "ex_boss_lake"},
 }
@@ -401,7 +401,7 @@ func run_village_truth() -> void:
 	await talk(TRUTH_THREE)
 	await applause()
 	await talk(TRUTH_FOUR.slice(0, -1))
-	await send_away(HEAD, spot + Vector2(220, 40), HURRY)
+	await send_away(HEAD, spot + Vector2(180, -30), HURRY)
 	friend(ALEXANDER).face_position(player.global_position)
 	player_face_position(friend(ALEXANDER).global_position)
 	await talk(TRUTH_FOUR.slice(-1))

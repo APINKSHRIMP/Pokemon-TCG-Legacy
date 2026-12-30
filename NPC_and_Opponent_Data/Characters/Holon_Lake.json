@@ -10,10 +10,7 @@
   },
   "npcs": {
     "MR.DEBUG": {
-      "at": [
-        1930,
-        1262
-      ],
+      "at": [1372, 1000],
       "move": "idle_down",
       "says": {
         "meet": "I AM MR.DEBUG",
@@ -54,8 +51,8 @@
     },
     "Quiet Enthusiast's Wife Charlotte": {
       "at": [
-        600,
-        226
+        560,
+        204
       ],
       "move": "idle_down",
       "says": {

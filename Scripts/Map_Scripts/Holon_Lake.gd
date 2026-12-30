@@ -3,7 +3,7 @@ extends BaseMapScene
 func get_scene_path() -> String: return "res://Scenes/Map_Scenes/Holon_Lake.tscn"
 func get_map_data_name() -> String: return "Holon_Lake"
 func get_bgm_path() -> String: return SoundManagerScript.BGM_HOLON_LAKE
-func get_default_spawn() -> Vector2: return Vector2(430, 70)
+func get_default_spawn() -> Vector2: return Vector2(304, 70)
 func uses_time_of_day() -> bool: return true
 func camera_stays_on_map() -> bool: return true
 
@@ -11,10 +11,10 @@ func camera_stays_on_map() -> bool: return true
 ## The fog on the water: thickest in the morning, thin at night, gone by day.
 const FOG_BY_TIME := {"Morning": 1.0, "Evening": 0.2, "Night": 0.22, "Bedtime": 0.22}
 const FOG_COLOUR := Color(0.95, 0.97, 1.0, 0.5)
-const FOG_AREA := Rect2(380, 330, 1640, 980)
+const FOG_AREA := Rect2(280, 230, 1180, 720)
 const FOG_BANKS := 16
-const FOG_SIZE := Vector2(620, 170)
-const FOG_DRIFT := 90.0
+const FOG_SIZE := Vector2(460, 126)
+const FOG_DRIFT := 66.0
 const FOG_TIME := 14.0
 const FOG_CHECK := 2.0
 const FOG_Z := 22

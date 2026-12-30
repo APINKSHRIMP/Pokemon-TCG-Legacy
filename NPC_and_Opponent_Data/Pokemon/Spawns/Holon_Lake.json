@@ -54,15 +54,15 @@
 			"id": "fishing_spot_1",
 			"template": "fishing_spot",
 			"at": [
-				781,
-				1070
+				566,
+				752
 			],
 			"group": "fishing_spot_1",
 			"region": [
+				485,
 				700,
-				980,
-				862,
-				1160
+				647,
+				806
 			],
 			"tables": {
 				"Morning": {
@@ -148,8 +148,8 @@
 			"template": "static",
 			"group": "static_1",
 			"at": [
-				104,
-				1096
+				290,
+				340
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -196,8 +196,8 @@
 			"template": "static",
 			"group": "static_2",
 			"at": [
-				480,
-				144
+				500,
+				948
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -244,8 +244,8 @@
 			"template": "static",
 			"group": "static_3",
 			"at": [
-				1336,
-				256
+				1060,
+				200
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -292,8 +292,8 @@
 			"template": "static",
 			"group": "static_4",
 			"at": [
-				328,
-				1344
+				290,
+				850
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -340,8 +340,8 @@
 			"template": "static",
 			"group": "static_5",
 			"at": [
-				976,
-				184
+				1010,
+				948
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -388,8 +388,8 @@
 			"template": "static",
 			"group": "static_6",
 			"at": [
-				624,
-				1432
+				1260,
+				320
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -436,8 +436,8 @@
 			"template": "skittish",
 			"group": "skittish_1",
 			"at": [
-				1352,
-				1440
+				1110,
+				236
 			],
 			"flee": [
 				"left",
@@ -489,8 +489,8 @@
 			"template": "skittish",
 			"group": "skittish_2",
 			"at": [
-				336,
-				416
+				350,
+				930
 			],
 			"flee": [
 				"left",
@@ -542,8 +542,8 @@
 			"template": "skittish",
 			"group": "skittish_3",
 			"at": [
-				1736,
-				1264
+				1230,
+				948
 			],
 			"flee": [
 				"left",
@@ -595,8 +595,8 @@
 			"template": "bird_flock",
 			"group": "bird_flock_1",
 			"at": [
-				304,
-				816
+				288,
+				720
 			],
 			"tables": {
 				"Morning": {
@@ -643,14 +643,14 @@
 			"template": "surfacing",
 			"group": "surfacing_1",
 			"at": [
-				781,
-				1070
+				566,
+				752
 			],
 			"region": [
+				485,
 				700,
-				980,
-				862,
-				1160
+				647,
+				806
 			],
 			"tables": {
 				"Morning": {

@@ -10,10 +10,10 @@ import phone_village
 from phone_league import join
 
 FOREST, VILLAGE, LAKE, ISLAND, CAVE = "Holon_Mirage_Forest", "Holon_Village", "Holon_Lake", "Holon_Crystal_Island", "Holon_Crystal_Cave"
-SIZE = (1500, 1180)
-AT = {FOREST: (280, 60), VILLAGE: (880, 110), LAKE: (976, 660), ISLAND: (504, 720), CAVE: (24, 620)}
+SIZE = (1300, 960)
+AT = {FOREST: (250, 40), VILLAGE: (880, 60), LAKE: (915, 480), ISLAND: (505, 570), CAVE: (30, 550)}
 NAMES = {FOREST: "Mirage Forest", VILLAGE: "Holon", LAKE: "Holon Lake", ISLAND: "Crystal Island", CAVE: "Crystal Cave"}
-ROADS = [((FOREST, 1912, 330), (VILLAGE, 300, 8)), ((VILLAGE, 1424, 1734), (LAKE, 430, 8)), ((LAKE, 1161, 1226), (ISLAND, 684, 1632)), ((ISLAND, 950, 326), (CAVE, 904, 1582))]
+ROADS = [((FOREST, 1912, 330), (VILLAGE, 204, 8)), ((VILLAGE, 1042, 1256), (LAKE, 304, 8)), ((LAKE, 1130, 836), (ISLAND, 600, 1360)), ((ISLAND, 752, 240), (CAVE, 904, 1582))]
 
 if __name__ == "__main__":
     join("Holon", "Holon_Map.json", SIZE, AT, NAMES, ROADS,

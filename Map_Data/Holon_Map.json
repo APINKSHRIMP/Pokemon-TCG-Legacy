@@ -4,76 +4,76 @@
 		"Holon_Lake": {
 			"name": "Holon Lake",
 			"label": [
-				2436,
-				2106
+				2179,
+				1522
 			],
 			"scale": 0.48,
 			"offset": [
-				1952,
-				1320
+				1830,
+				960
 			]
 		},
 		"Holon_Village": {
 			"name": "Holon",
 			"label": [
-				2217,
-				1052
+				2094,
+				720
 			],
 			"scale": 0.48,
 			"offset": [
 				1760,
-				220
+				120
 			]
 		},
 		"Holon_Mirage_Forest": {
 			"name": "Mirage Forest",
 			"label": [
-				1021,
-				952
+				961,
+				980
 			],
 			"scale": 0.48,
 			"offset": [
-				560,
-				120
-			]
-		},
-		"Holon_Crystal_Island": {
-			"name": "Crystal Island",
-			"label": [
-				1465,
-				2256
-			],
-			"scale": 0.48,
-			"offset": [
-				1008,
-				1440
+				500,
+				80
 			]
 		},
 		"Holon_Crystal_Cave": {
 			"name": "Crystal Cave",
 			"label": [
-				482,
-				2002
+				494,
+				1862
 			],
 			"scale": 0.48,
 			"offset": [
-				48,
-				1240
+				60,
+				1100
+			]
+		},
+		"Holon_Crystal_Island": {
+			"name": "Crystal Island",
+			"label": [
+				1371,
+				1810
+			],
+			"scale": 0.48,
+			"offset": [
+				1010,
+				1140
 			]
 		}
 	},
 	"rooms": {
 		"Holon_Lab": [
-			2192,
-			366
+			2094,
+			228
 		],
 		"Holon_Guest_House": [
-			2052,
-			868
+			2048,
+			564
 		],
 		"Holon_Card_Shop": [
-			2192,
-			870
+			2134,
+			564
 		]
 	}
 }
