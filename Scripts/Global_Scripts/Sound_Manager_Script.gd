@@ -204,6 +204,8 @@ const BGM_EX_ELITE_HALL                  := BGM_DIR + "EX Elite Hall (ORAS Rustb
 const BGM_HOLON_FOREST                   := BGM_DIR + "Holon Forest (BW2 Strange House)" + BGM_EXT
 const BGM_HOLON_VILLAGE                  := BGM_DIR + "Holon Village (BW2 Humilau City GBA Remix)" + BGM_EXT
 const BGM_HOLON_ISLAND                   := BGM_DIR + "Holon Island (PMDTD On the Beach at Dusk)" + BGM_EXT
+const BGM_HOLON_LAKE                     := BGM_DIR + "Holon Lake (RS Verdanturf Town)" + BGM_EXT
+const BGM_HOLON_CAVE                     := BGM_DIR + "Holon Cave (BW2 White Treehollow Entrance)" + BGM_EXT
 const BGM_MIRROR_ROOM                    := BGM_DIR + "Mirror Room (ORAS Sealed Chamber)" + BGM_EXT
 ## Both floors.
 const BGM_TOWN_HALL                      := BGM_DIR + "Town Hall (ORAS Oceanic Museum)" + BGM_EXT

@@ -1216,7 +1216,7 @@
         "title": "Holon Phantoms",
         "kind": "theme_deck",
         "columns": 2,
-        "flag": "ex_mini_forest",
+        "flag": "ex_boss_village",
         "items": [
           {
             "name": "ex13_FireMist",
@@ -1232,7 +1232,7 @@
         "title": "Crystal Guardians",
         "kind": "theme_deck",
         "columns": 2,
-        "flag": "ex_boss_village",
+        "flag": "ex_boss_island",
         "items": [
           {
             "name": "ex14_Earth Shower",
@@ -1252,7 +1252,7 @@
         "title": "Dragon Frontiers",
         "kind": "theme_deck",
         "columns": 2,
-        "flag": "ex_boss_village",
+        "flag": "ex_boss_lake",
         "items": [
           {
             "name": "ex15_Power Wave",

@@ -157,6 +157,8 @@ const SHEETS := {
 	"res://Image_Assets/Map_Sheets/Image_Sheets/EX_City.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Holon_Mirage_Forest.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Holon_Village.png": TOWN_KIT,
+	"res://Image_Assets/Map_Sheets/Image_Sheets/Holon_Lake.png": TOWN_KIT,
+	"res://Image_Assets/Map_Sheets/Image_Sheets/Holon_Crystal_Cave.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Holon_Crystal_Island.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Harbour.png": TOWN_KIT,
 	"res://Image_Assets/Map_Sheets/Image_Sheets/Goldridge_Mine.png": TOWN_KIT,

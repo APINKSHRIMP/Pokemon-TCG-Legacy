@@ -46,9 +46,11 @@ const AREAS := {
 		"boss": {"who": ["Psychic Twin Tate", "Psychic Twin Liza"], "need": 2}},
 	"city": {"map": CITY, "mini": {"who": ["Kimono Sister Umeko", "Kimono Sister Sayo", "Kimono Sister Kikyo", "Kimono Sister Azami", "Kimono Sister Hagi"], "need": 3},
 		"sets": ["ex6", "ex10"], "boss": {"who": ["City Leader Misty", "City Leader Sabrina"], "need": 2}},
-	"forest": {"map": FOREST, "mini": {"who": ["Nearly There Algernon"], "need": 1}, "sets": ["ex11", "ex13"]},
-	"village": {"map": VILLAGE, "boss": {"who": ["Holon Head Researcher"], "need": 1}, "sets_after_boss": ["ex14", "ex15"]},
-	"island": {"map": ISLAND, "boss": {"who": ["Crystal Champion"], "need": 1}},
+	"forest": {"map": FOREST, "mini": {"who": ["Nearly There Algernon"], "need": 1}},
+	"village": {"map": VILLAGE, "boss": {"who": ["Holon Head Researcher"], "need": 1}},
+	"lake": {"map": LAKE, "boss": {"who": ["Lake Warden Ondine"], "need": 1}},
+	"island": {"map": ISLAND, "boss": {"who": ["Dragon Keeper Thessaly"], "need": 1}},
+	"cave": {"map": CAVE, "boss": {"who": ["Crystal Champion"], "need": 1}},
 }
 ## Every map with players in it -> whose wins they count for.
 const AREA_OF_MAP := {
@@ -64,6 +66,14 @@ const AREA_OF_MAP := {
 const PEOPLE := "res://NPC_and_Opponent_Data/Characters/%s.json"
 const LEAGUE_AREAS := ["camp", "desert", "space", "city"]
 const HOLON_AREAS := ["forest", "village", "lake", "island", "cave"]
+const HOLON_MAPS := [FOREST, VILLAGE, LAKE, ISLAND, CAVE]
+## In walking order. Whoever is in charge of a place has to be beaten before the way on opens.
+const HOLON_WAY := [
+	{"flag": "ex_mini_forest", "to": VILLAGE, "opens": "ex11", "shut": "I still don't know where I am. Neither does anybody else in here. Somebody called Algernon says he's nearly there."},
+	{"flag": "ex_boss_village", "to": LAKE, "opens": "ex13", "shut": "The gate to the lake's shut. \"INSTRUMENTS IN USE. ASK THE HEAD RESEARCHER.\""},
+	{"flag": "ex_boss_lake", "to": ISLAND, "opens": "ex15", "shut": "The ferryman's not going anywhere until the Lake Warden says so."},
+	{"flag": "ex_boss_island", "to": CAVE, "opens": "ex14", "shut": "There's a rope across the way into the cave, and a dragon keeper who's very proud of the knot."},
+]
 const ELITE := ["Elite Four Sidney", "Elite Four Phoebe", "Elite Four Glacia", "Elite Four Drake"]
 const FINALISTS := ["Ellie In The Final", "Olly In The Final", "Alexander In The Final", "The First Player"]
 const STARTING_SETS := ["ex1", "ex2"]
@@ -74,7 +84,7 @@ const MINI_NOTICE := {
 	"desert": "You've beaten the digging club!\nDragon and Hidden Legends packs are now on sale in the League's card shop.",
 	"space": "You've beaten Mission Control!\nDeoxys and Emerald packs are now on sale in the League's card shop.",
 	"city": "Three of the five sisters agree that you're good!\nFireRed & LeafGreen and Unseen Forces packs are now on sale in the League's card shop.",
-	"forest": "You're out of the woods!\nDelta Species and Holon Phantoms packs are now on sale in Holon.",
+	"forest": "You're out of the woods!\nThe way to Holon is open, and Delta Species packs are on sale there.",
 }
 const MINIS_NOTICE := "All four areas know your name now!\nThe harder half of every area has opened, and Power Keepers packs are on sale in the League's card shop."
 const BOSS_NOTICE := {
@@ -82,7 +92,10 @@ const BOSS_NOTICE := {
 	"desert": "The three tombs have been beaten! There's a new badge drawn on the scoreboard, with a teacup on it.",
 	"space": "You've beaten the stars! There's a new badge drawn on the scoreboard, with a rocket on it.",
 	"city": "The city has bowed to you! There's a new badge drawn on the scoreboard, with a flower on it.",
-	"village": "The report is finished!\nCrystal Guardians and Dragon Frontiers packs are now on sale, and the boat to the crystal island is running.",
+	"village": "The report is finished!\nHolon Phantoms packs are now on sale, and the gate to Holon Lake is open.",
+	"lake": "You've beaten the Lake Warden!\nDragon Frontiers packs are now on sale, and the ferry to the crystal island is running.",
+	"island": "The dragon keeper has untied the rope!\nCrystal Guardians packs are now on sale, and the crystal cave is open.",
+	"cave": "You've won the last tournament in Holon!\nThere's no prize money. Everybody's very jealous.",
 }
 const BOSSES_NOTICE := "All four badges!\nThe doors of the Elite Hall are open."
 
@@ -110,6 +123,15 @@ const FLIGHTS := {
 		"shut": "This one goes to Holon. You need an invitation, and I need a compass that works."},
 	"Pilot Bessie": {"to": AIRFIELD, "ask": "Back to the EX League? I've left the engine running. I couldn't work out how to stop it. Shall we go?"},
 }
+## The ferryman stands on both jetties.
+const FERRYMAN := "Ferryman Wystan"
+const FERRY := {
+	LAKE: {"to": ISLAND, "ask": "The crystal island? An hour, if nobody makes me laugh. Shall we go?"},
+	ISLAND: {"to": LAKE, "ask": "Back to the lake? I've rowed it four thousand times and I've never once fallen in. Twice. Shall we go?"},
+}
+const FERRY_SHUT := "I'd take you across, but the Warden has the oars. She says I can have them back when somebody beats her. I've tried."
+const FERRY_HOURS := 1.0
+const FERRY_LATE := "Not at night. The lake's lovely at night, but it doesn't tell you where it stops. Come back in the morning."
 const PLANE_FULL := "This one goes to the EX League. It's got six seats and they're all taken until the spring. One of them's taken by a cello."
 const PLANE_LATE := "It's too dark to take off now. The runway's only lit by a man called Keith, and he's gone home. Come back in the morning."
 const PLANE_FOLLOWER := "Pokémon have to be in a Poké Ball for take-off. The last one pressed something. You'll have to take %s home first."
@@ -118,7 +140,6 @@ const HALL_SHUT := "The Elite Hall's locked. There are four empty hooks on the d
 const HALL_NIGHT := "It's dark in there, and somebody's snoring. I'll come back in the morning."
 const CHAMBER_SHUT := "It won't open. There's a little sign. \"FINISH YOUR CARDS FIRST.\""
 const ROOM_SHUT := "I should ask at the desk first."
-const ISLAND_BOAT_HOURS := 1.0
 
 
 static func here() -> bool:
@@ -171,6 +192,8 @@ static func note_result(who: String, won: bool) -> void:
 		GameState.set_flag(ELITE_FLAG)
 	if FINALISTS.all(has_beaten):
 		GameState.set_flag(CHAMPION_FLAG)
+	if GameState.has_flag(BOSS_FLAG % "cave"):
+		GameState.set_flag(HOLON_DONE_FLAG)
 	GameState.invalidate_set_unlocks()
 
 
@@ -225,12 +248,8 @@ static func packs_in_stock() -> Array:
 
 
 static func _holon_packs() -> Array:
-	var stock := ["ex12"]
-	if GameState.has_flag(MINI_FLAG % "forest"):
-		stock.append_array(AREAS["forest"]["sets"])
-	if GameState.has_flag(BOSS_FLAG % "village"):
-		stock.append_array(AREAS["village"]["sets_after_boss"])
-	return stock
+	var open := HOLON_WAY.filter(func(step: Dictionary) -> bool: return GameState.has_flag(step["flag"]))
+	return ["ex12"] + open.map(func(step: Dictionary) -> String: return step["opens"])
 
 
 # ============================================================
@@ -244,6 +263,9 @@ static func blocked_text(from_map: String, to_map: String) -> String:
 	var chamber := CHAMBERS.find(to_map)
 	if chamber > 0 and CHAMBERS.find(from_map) < chamber:
 		return "" if ELITE.slice(0, chamber).all(has_beaten) else CHAMBER_SHUT
+	for step in HOLON_WAY.size():
+		if HOLON_WAY[step]["to"] == to_map and from_map == HOLON_MAPS[step]:
+			return "" if GameState.has_flag(HOLON_WAY[step]["flag"]) else HOLON_WAY[step]["shut"]
 	match to_map:
 		ELITE_HALL:
 			if from_map in CHAMBERS:
@@ -316,7 +338,21 @@ static func steps(npc: Node, seen: bool) -> Array:
 	return [{"text": scott_says(seen)}]
 
 
+static func _ferry_steps() -> Array:
+	var from: String = MapManager.get_map_data()
+	var shut := blocked_text(from, FERRY[from]["to"])
+	if shut != "":
+		return [{"text": FERRY_SHUT}]
+	if Travel.too_late():
+		return [{"text": FERRY_LATE}]
+	if GameState.get_follower() != "":
+		return [{"text": Travel.BOAT_FOLLOWER_TEXT % PokemonHome.name_of(GameState.get_follower())}]
+	return [{"text": FERRY[from]["ask"], "ask": true}]
+
+
 static func _pilot_steps(npc: Node) -> Array:
+	if npc.npc_name == FERRYMAN:
+		return _ferry_steps()
 	var flight: Dictionary = FLIGHTS[npc.npc_name]
 	if flight["to"] == FOREST and (not GameState.has_flag(HOLON_FLAG) or not Travel.is_built(FOREST)):
 		return [{"text": flight["shut"]}]
@@ -329,7 +365,16 @@ static func _pilot_steps(npc: Node) -> Array:
 	return [{"text": flight["ask"], "ask": true}]
 
 
+static func _row() -> void:
+	var leaves := GameState.clock_hours()
+	Travel.pass_hours(FERRY_HOURS, Travel.HOLON)
+	Travel.leave_for(FERRY[MapManager.get_map_data()]["to"], Travel.BOAT_MARKER, TravelCrossing.BOAT, leaves, FERRY_HOURS, true)
+
+
 static func fly(pilot: String) -> void:
+	if pilot == FERRYMAN:
+		_row()
+		return
 	var go := fly_to.bind(FLIGHTS[pilot]["to"])
 	if MapManager.get_map_data() == AIRFIELD:
 		PlaneLeavesCutscene.start(MapManager._player.get_parent(), FLIGHTS[pilot].get("plane", LeaguePlane.RED), go)

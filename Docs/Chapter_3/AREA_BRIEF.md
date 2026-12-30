@@ -130,20 +130,26 @@ Sets ex6 FireRed & LeafGreen, ex10 Unseen Forces. Sheets 22, 80, 80b, 81, 82, 83
 - **Final boss:** the pair `City Leader Misty` and `City Leader Sabrina` (existing sprites; on holiday, they just like playing).
 - **Story:** each sister believes her own Eevee evolution is the sensible one. They haven't agreed on a restaurant for eleven years either, so they've eaten at the same bad noodle stall every Friday. The player finds out they all like the same place. The performance at the theatre in the evening. Eevee itself hasn't decided and is not going to.
 
-## Holon: five maps, five moods (Olly, 2026-12-29)
-"Mirage Forest, Holon, Holon Lake, Crystal Island, Crystal Cave all need to be their own maps with unique vibes." You walk from one into the next like from Celeste Harbour into Verdant Forest:
+## Holon: five maps, five moods (Olly, 2026-12-29 and 30)
+"Mirage Forest, Holon, Holon Lake, Crystal Island, Crystal Cave all need to be their own maps with unique vibes." You walk from one into the next like from Celeste Harbour into Verdant Forest, and WINS, NOT DAYS and COMPACT AND PACKED count here too:
 
-`Holon_Mirage_Forest` -> `Holon_Village` -> `Holon_Lake` -> (boat) `Holon_Crystal_Island` -> `Holon_Crystal_Cave`
+`Holon_Mirage_Forest` -> `Holon_Village` -> `Holon_Lake` -> (ferry) `Holon_Crystal_Island` -> `Holon_Crystal_Cave`
 
-| Map | Mood |
-|---|---|
-| Mirage Forest | dim green and gold, mist between giant trees and stumps, glowing mushrooms, you never see far |
-| Holon | bright, wrong colours: a research village in pink grass and blue wheat with the transmitter tower humming over it |
-| Holon Lake | wide, silent and silver: mirror water, reeds, jetties, stilt huts, floating platforms, fog in the morning |
-| Crystal Island | warm turquoise and violet: beaches, palms, crystals growing out of the sand, a wreck, a tournament under paper lanterns |
-| Crystal Cave | dark and glowing: underground lakes, bridges, chambers in different crystal colours, light falling through a hole |
+| Map | Mood | Set | Opponents | In charge (the last one, opens the way on) |
+|---|---|---|---|---|
+| Mirage Forest | dim green and gold, mist between giant trees and stumps, glowing mushrooms, you never see far | ex12 | 24 | `Nearly There Algernon` (flag `ex_mini_forest`) |
+| Holon | bright, wrong colours: a research village in pink grass and blue wheat with the transmitter tower humming over it | ex11 | 26 with its rooms | `Holon Head Researcher` (`ex_boss_village`) |
+| Holon Lake | wide, silent and silver: mirror water, reeds, jetties, stilt huts, floating platforms, fog in the morning | ex13 | 24 | `Lake Warden Ondine` (`ex_boss_lake`) |
+| Crystal Island | warm turquoise and violet: beaches, palms, crystals growing out of the sand, a wreck, a tournament under paper lanterns | ex15 | 24 | `Dragon Keeper Thessaly` (`ex_boss_island`) |
+| Crystal Cave | dark and glowing: underground lakes, bridges, chambers in different crystal colours, light falling through a hole | ex14 | 24 | `Crystal Champion` (`ex_boss_cave`, `holon_champion`) |
 
-Each about 2200 to 3000 px across, none of them laid out like another.
+- Each map about 1700 to 2100 px across, none of them laid out like another, none like an EX League map. The person in charge comes out after about 14 to 18 wins on that map; 4 or 5 waves of 3 to 6 people before, one or two waves after them for the keen. Wins are counted per map (`village` with its rooms).
+- Difficulty goes on from the EX League's second half: forest 3 to 4 stars and 5 Prizes, village and lake 4 stars, island 4 to 5, cave 5 stars; from the village on 6 Prizes. Everyone in charge 5 stars except Algernon.
+- `"region": Travel.HOLON` on every scene. Decks: `"sets"` on the map as in the table (other Holon sets may be used where a deck needs it; cards from ex11 to ex15 only, plus basic Energy). ex11 has the Holon researcher Supporters: use them.
+- The ways on are shut by `ExLeague.HOLON_WAY` (texts there), nothing for you to do except the doors (`t.door`) and, on lake and island, the ferry: `Ferryman Wystan`, an NPC of the type `pilot` on a jetty on both maps, with a marker `Boat_Arrival` next to him. `Pilot Bessie` (type `pilot`) stands by the blue plane in the forest.
+- Flags for a normal visit: `ex_league_registered,ex_day_arrive,ex_day_hotel,ex_champion,holon_invited` plus the flags of the maps before yours. Region argument `region:holon`.
+- Phone picture: a `phone_<area>.py` with one function for each map, like `phone_camp.py` (same `Sheet`, HALF scale). They are joined into one picture afterwards.
+- The Metal Energy symbol is Holon's sign. Your map's words: `Docs/Map_Pictures/HOLON_CANVAS.md`.
 
 ## Mirage Forest: `Holon_Mirage_Forest` (letter f, class `Holon_Forest_Cutscene.gd`, file `area_forest.py`)
 Set ex12 Legend Maker. Region `holon`, sheets 24, 25, 26, 84, 108, 150, 162, 172; plans in `../Map_Pictures/HOLON_CANVAS.md`. The plane of Pilot Bessie puts you down in a clearing (marker `Plane_Arrival`); at the far end the way goes on to `Holon_Village`, open once `ex_mini_forest` is up. A big misty forest with giant stumps, stones with moss, glowing mushrooms, paths that seem to go round in circles (but the map itself is honest and easy to walk).
@@ -155,9 +161,9 @@ Set ex12 Legend Maker. Region `holon`, sheets 24, 25, 26, 84, 108, 150, 162, 172
 ## Holon: `Holon_Village`, `Holon_Lake`, `Holon_Lab`, `Holon_Guest_House`, `Holon_Card_Shop` (letter h, class `Holon_Village_Cutscene.gd`, file `area_village.py`)
 Sets ex11 Delta Species (village), ex13 Holon Phantoms (lake). Sheets 85 to 91, 120, 134, 151, 163, 173, 175, 216; `HOLON_CANVAS.md`. A research village with a big transmitter tower, everything a little the wrong colour; the lake is the next map, with the boat to the crystal island at its far jetty.
 - `Holon_Guest_House` has a bed (markers `Bed`, see `Guest_Bed.gd`), the shop has packs (`holon_mart`) and theme decks (`holon_theme_decks`).
-- **Final boss:** `Holon Head Researcher`; after that the boat to the crystal island goes. Researchers are the names on the ex11/ex13 Supporter cards.
+- **In charge of the village:** `Holon Head Researcher`; after that the gate to the lake opens. **Of the lake:** `Lake Warden Ondine`, who measures the water level every morning (it's always the same) and lends out the ferry's oars; after that the ferry goes. The lake has its own small story about people who came for the quiet and won't stop telling you how quiet it is. Researchers are the names on the ex11/ex13 Supporter cards.
 - **Story:** the tower's waves change Pokemon's types, and with that every deck. The researchers can't agree why. The player helps the way a card player can: matches with each one's theory as the rule (one bonus rule per scientist), and a report. **Alexander** comes as Silph's man, for the first time with a job somebody checks. He measures honestly, finds that it is Silph's own old transmitter, and has to say so out loud. He does. The head researcher would rather play for the last word than read the report.
 
 ## Crystal island and cave: `Holon_Crystal_Island`, `Holon_Crystal_Cave` (letter i, class `Holon_Island_Cutscene.gd`, file `area_crystal.py`)
-Sets ex15 Dragon Frontiers (island), ex14 Crystal Guardians (cave). Sheets 90, 91, 120, 134, 152, 164, 218. Quiet beaches with humming crystals, turquoise and violet. Boat from the lake, a pack seller (`crystal_mart`).
+Sets ex15 Dragon Frontiers (island), ex14 Crystal Guardians (cave). Sheets 90, 91, 120, 134, 152, 164, 218. Quiet beaches with humming crystals, turquoise and violet. Ferry from the lake (marker `Boat_Arrival`), a pack seller (`crystal_mart`). The island's `Dragon Keeper Thessaly` keeps no dragons, only the sort on cards, and a rope across the cave with a knot they're proud of. The cave has the final rounds, and somebody on duty with a torch. The last scene is after the Crystal Champion (`"flag": "holon_champion"`), ends with `await ChapterCredits.play(map, 4)` the way `Ex_Elite_Cutscene.gd` does it for chapter 3, and you can play on afterwards.
 - One last informal tournament without prize money, which everyone takes far more seriously than all the others. You find out who the others are when they aren't competing. Ellie and Olly come on a day trip. Alexander decides what he does next. **Final boss:** `Crystal Champion`, the best deck in the game and the best loser in the game. At the end the player is asked to write the next invitation.
