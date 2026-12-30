@@ -32,6 +32,9 @@ GRAVEL = recolour(ch(24, 26, 26, 28, False), ramp((0, (150, 148, 152)), (105, (1
 FOAM, SAND, WET, LIP = (208, 236, 238), (206, 200, 180), (170, 170, 158), (78, 130, 110)
 
 
+FIRS = ("fir_a", "fir_b", "fir_c", "fir_d", "fir_e")
+
+
 def ring(size, wander=0.0, grow=0):
     """Points round the lake: an ellipse that wanders a little, or not at all."""
     out = []
@@ -106,7 +109,7 @@ def shapes(t):
 def ground(t):
     w = t.where
     water = w["lake"] | w["stream"]
-    t.fill("moss", 0, 0, t.w, t.h)
+    t.fill("grass", 0, 0, t.w, t.h)
     px = np.array(t.ground)
 
     def paint(m, colour):
@@ -238,7 +241,7 @@ def furniture(t):
     for a in (18, 45, 66, 114, 135, 162, 198, 225, 248, 292, 315, 342):
         x, y = on(PATH, a, 40)
         City.street_lamp(t, x, y + 8)
-    for a in (32, 148, 212, 328, 258, 282):
+    for a in (212, 328, 258, 282):        # only where a bench looks at the lake
         x, y = on(PATH, a, 50)
         t.build(drawn(CASTLE, 10, 42), x, y + 4, depth=10)
         taken(t, x - 26, y - 24, x + 26, y + 10)
@@ -339,7 +342,7 @@ def growing(t):
         t.ground.alpha_composite(Image.new("RGBA", (wide - 6, 5), (30, 70, 106, 120)), (x - wide // 2 + 3, y - 2))
         t.ground.alpha_composite(im, (x - wide // 2, y - im.height))
     for i, (x, y, a, b) in enumerate(ISLANDS):
-        t.tree(("silver_fir_dark", "teal_fir")[i], x - 8, y + 14, solid=False)
+        t.tree(FIRS[i], x - 8, y + 14, solid=False)
         taken(t, x - 40, y - 50, x + 30, y + 22)
         for _ in range(26):
             u, v = x + round(t.rng.uniform(-a, a) * 0.8), y + round(t.rng.uniform(-b, b) * 0.7)
@@ -359,28 +362,28 @@ def growing(t):
 
 
 def woods(t):
-    """Firs shoulder to shoulder in staggered rows, the lower row always in front, blue ones and green ones in drifts."""
+    """Firs shoulder to shoulder in staggered rows, the lower row always in front, dark ones and light ones in drifts."""
     shut = ~t.where["open"] & ~t.busy
     wet, drift = t.where["stream"], noise(t, 150, 21)
     feet, dim = np.zeros((t.h, t.w), dtype=bool), Image.new("L", (t.w, t.h), 0)
     d = ImageDraw.Draw(dim)
     for i, row in enumerate(range(-3, t.h // T, 2)):
-        for col in range(-4 + i % 2 * 2, t.w // T, 4):
+        for col in range(-3 + (0, 2, 1)[i % 3], t.w // T, 3):
             x, y = col * T, row * T
-            x0, x1, y1 = max(0, x + 6), min(t.w, x + 54), min(t.h, y + 62)
+            x0, x1, y1 = max(0, x + 4), min(t.w, x + 44), min(t.h, y + 76)
             if x1 <= x0 or not shut[max(0, y + 12):y1, x0:x1].all() or wet[max(0, y + 30):y1, x0:x1].any():
                 continue
-            v = drift[min(max(0, y + 40), t.h - 1), min(max(0, x + 30), t.w - 1)]
-            t.trees.append(("silver_fir_dark" if v > 0.22 else "teal_fir", col, row, False))
-            d.polygon(((x + 30, y), (x + 60, y + 58), (x, y + 58)), fill=255)
-            d.ellipse((x - 4, y + 34, x + 64, y + 72), fill=255)
-            feet[max(0, y + 26):min(t.h, y + 64), max(0, x):min(t.w, x + 60)] = True
+            v = drift[min(max(0, y + 40), t.h - 1), min(max(0, x + 24), t.w - 1)]
+            t.trees.append((t.slot[t.rng.choice(FIRS[:2] if v > 0.1 else FIRS[2:])], col, row, False))
+            d.polygon(((x + 24, y + 14), (x + 48, y + 72), (x, y + 72)), fill=255)
+            d.ellipse((x - 4, y + 46, x + 52, y + 82), fill=255)
+            feet[max(0, y + 40):min(t.h, y + 78), max(0, x):min(t.w, x + 48)] = True
     # the gaps between them are shut as well, and dark
     im = picture_of(feet).resize((t.w // 4, t.h // 4), Image.NEAREST).filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.MinFilter(11))
     t.wood = np.asarray(im.resize((t.w, t.h), Image.NEAREST)) > 127
     dim = dim.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(5)).point(lambda v: 255 if v > 150 else 0)
     shade = ImageChops.darker(dim, picture_of(~wet & ~t.busy))
-    t.fill("moss_dark", 0, 0, t.w, t.h, shade)
+    t.fill("jungle_dark", 0, 0, t.w, t.h, shade)
 
 
 def hedge_ends(t):
@@ -411,7 +414,11 @@ def lap():
 
 
 def lake():
-    t = Town("Port_Silver_Lake", W // 16, H // 16, seed=5)
+    from tile_kit import PINES, Kit
+
+    class Park(Kit):
+        trees_of = {name: (PINES, n) for name, n in zip(FIRS, (2, 4, 1, 3, 5))}
+    t = Park("Port_Silver_Lake", W // 16, H // 16, seed=5)
     shapes(t)
     ground(t)
     wood(t)
