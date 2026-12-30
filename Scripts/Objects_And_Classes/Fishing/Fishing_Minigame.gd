@@ -84,6 +84,7 @@ const CAST_DISTANCE := 400.0 * SCREEN_TO_WORLD
 const CAST_TIME := 0.55
 ## Sideways casts arc downwards as well as outwards.
 const CAST_DROP := 0.4
+const LANDS_INSIDE := 8.0
 const SPLASH_COUNT := 54
 const SPLASH_SPEED := 0.8
 ## The rings that spread from a bobber landing or a Pokémon going back in.
@@ -806,9 +807,14 @@ func _start_cast() -> void:
 	_cast_dir = _dir_vector(water_dir)
 	if water_dir == "left" or water_dir == "right":
 		_cast_dir = (_cast_dir + Vector2.DOWN * CAST_DROP).normalized()
-	# Fast out of the rod, coasting to a stop: distance = speed * time / 2.
-	_cast_speed = 2.0 * _cast_distance / CAST_TIME
 	_place_bobber_by_top(_rod_tip())
+	var throw := _cast_dir * _cast_distance
+	if _bounds.has_area():   # always into its own water, however near the corner the player stands
+		var water := _bounds.grow(-minf(LANDS_INSIDE, minf(_bounds.size.x, _bounds.size.y) * 0.4))
+		throw = (_bobber_pos + throw).clamp(water.position, water.end) - _bobber_pos
+	_cast_dir = throw.normalized()
+	# Fast out of the rod, coasting to a stop: distance = speed * time / 2.
+	_cast_speed = 2.0 * throw.length() / CAST_TIME
 	_cast_radial = _catch_radial + _cast_distance
 	_set_state(State.CAST)
 

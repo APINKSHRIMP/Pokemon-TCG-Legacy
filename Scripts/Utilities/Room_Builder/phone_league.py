@@ -54,8 +54,8 @@ AT = {"EX_Space": (518, 24), "EX_Desert": (24, 300), "EX_Camp": (1014, 300), "EX
 NAMES = {"EX_Space": "Space Centre", "EX_Desert": "Desert", "EX_Camp": "Camp", "EX_Hub": "EX League", "EX_Airfield": "Airfield", "EX_City": "Old City"}
 camp, city, desert = phone_camp.real, phone_city.real, phone_desert.real
 ## (map, its door in the world's px), and the same on the other side
-ROADS = [(("EX_Hub", 0, 846), ("EX_Desert", desert.W, desert.PLAZA_ROAD)), (("EX_Hub", hub.W, 846), ("EX_Camp", 0, camp.HUB_ROAD)), (("EX_Hub", 880, 0), ("EX_Space", 1056, 1504)),
-         (("EX_Hub", 470, hub.H), ("EX_Airfield", air.HUB_X, 0)), (("EX_Hub", 1290, hub.H), ("EX_City", 150, 0)), (("EX_Desert", desert.SPACE_ROAD, 0), ("EX_Space", 296, 1504)),
+ROADS = [(("EX_Hub", 0, hub.GATES["EX_Desert"][1] - 68), ("EX_Desert", desert.W, desert.PLAZA_ROAD)), (("EX_Hub", hub.W, hub.GATES["EX_Camp"][1] - 68), ("EX_Camp", 0, camp.HUB_ROAD)), (("EX_Hub", hub.GATES["EX_Space"][0], 0), ("EX_Space", 1056, 1504)),
+         (("EX_Hub", hub.AIRFIELD[0], hub.H), ("EX_Airfield", air.HUB_X, 0)), (("EX_Hub", hub.GATES["EX_City"][0], hub.H), ("EX_City", 150, 0)), (("EX_Desert", desert.SPACE_ROAD, 0), ("EX_Space", 296, 1504)),
          (("EX_Camp", camp.SPACE_X, 0), ("EX_Space", 1812, 1504)), (("EX_Desert", desert.AIR_ROAD, desert.H), ("EX_Airfield", air.DESERT_X, 0)), (("EX_Camp", camp.CITY_X, camp.H), ("EX_City", city.CAMP_X, 0)),
          (("EX_Airfield", air.W, air.CITY_Y), ("EX_City", 0, city.AIR_ROAD))]
 
@@ -64,27 +64,30 @@ def shapes(town, s):
     return lambda name, least=110: Image.fromarray(town.phone[name].astype("uint8") * 255).resize((s.w, s.h), Image.BOX).point(lambda v: 255 * (v > least))
 
 
+def belts(s, *boxes):
+    """Belts of trees, each a box in the map's own pixels."""
+    trees = Image.new("L", (s.w, s.h))
+    for box in boxes:
+        ImageDraw.Draw(trees).rectangle(tuple(s.at(*box)), fill=255)
+    s.forest(trees)
+
+
 def plaza():
     t = hub.hub()
     s = Sheet("EX_Hub", round(hub.W * HALF), round(hub.H * HALF), HALF)
     shape = shapes(t, s)
     s.grass(Image.new("L", (s.w, s.h), 255))
-    trees = Image.new("L", (s.w, s.h))
-    ImageDraw.Draw(trees).rectangle((0, 0, s.w, 50), fill=255)
-    ImageDraw.Draw(trees).polygon([(0, s.h), (0, 330), (40, 344), (80, 352), (80, s.h)], fill=255)
-    ImageDraw.Draw(trees).polygon([(s.w, s.h), (s.w, 330), (410, 340), (400, s.h)], fill=255)
-    s.forest(trees)
-    s.sand(shape("sand"))
-    s.tarmac(shape("slab"))
-    s.im.paste(ROAD_EDGE, (0, 0), grown(shape("path"), 1))
-    s.im.paste(ROAD, (0, 0), shape("path"))
-    s.im.paste(NAVY, (0, 0), grown(shape("wet"), 1))
-    s.im.paste((92, 176, 224), (0, 0), shape("wet"))
-    s.d.rectangle((0, *s.at(hub.TERRACE), s.at(hub.MID - 120)[0], s.at(hub.TERRACE + 34)[0]), fill=(148, 156, 180), outline=NAVY)
-    s.d.rectangle((s.at(hub.MID + 120)[0], *s.at(hub.TERRACE), s.w, s.at(hub.TERRACE + 34)[0]), fill=(148, 156, 180), outline=NAVY)
-    s.icon("cup", hub.MID, 280, ("EX_Elite_Hall", "EX_Elite_Sidney", "EX_Elite_Phoebe", "EX_Elite_Glacia", "EX_Elite_Drake", "EX_Elite_Final"))
+    belts(s, (0, 0, 396, 88), (492, 0, hub.W, 88), (0, 88, 48, 380), (hub.W - 48, 88, hub.W, 380), (0, 470, 48, hub.H), (hub.W - 48, 470, hub.W, hub.H),
+          (48, 1110, 340, hub.H), (440, 1110, 840, hub.H), (940, 1110, hub.W - 48, hub.H))
+    for what, edge, paint in (("square", ROAD_EDGE, ROAD), ("wet", NAVY, (92, 176, 224)), ("path", ROAD_EDGE, ROAD)):
+        s.im.paste(edge, (0, 0), grown(shape(what), 1))
+        s.im.paste(paint, (0, 0), shape(what))
+    top, foot = s.at(hub.TERRACE, hub.TERRACE + hub.WALL)
+    for x0, x1 in ((0, hub.MID - 60), (hub.MID + 60, hub.W)):
+        s.d.rectangle((*s.at(x0), top, *s.at(x1), foot), fill=(148, 156, 180), outline=NAVY)
+    s.icon("trophy", hub.MID, 180, ("EX_Elite_Hall", "EX_Elite_Sidney", "EX_Elite_Phoebe", "EX_Elite_Glacia", "EX_Elite_Drake", "EX_Elite_Final"))
     for what, (x, base), rooms, paint in (("cards", hub.SHOPS[0], "EX_Card_Shop", None), ("bed", hub.SHOPS[1], ("EX_Hotel", "EX_Hotel_Room"), None), ("fork", hub.SHOPS[2], None, None), ("gift", hub.SHOPS[3], None, RED)):
-        s.icon(what, x, base - 60, rooms, paint)
+        s.icon(what, x, base - 50, rooms, paint)
     return s
 
 
@@ -95,19 +98,17 @@ def airfield():
     s.shore(shape("land"))
     s.grass(shape("land"))
     s.sand(shape("sand"))
-    trees = Image.new("L", (s.w, s.h))
-    ImageDraw.Draw(trees).polygon([(116, 0), (354, 0), (350, 40), (300, 52), (120, 50)], fill=255)
-    ImageDraw.Draw(trees).polygon([(400, 0), (s.w, 0), (s.w, 160), (420, 150), (408, 80)], fill=255)
-    s.forest(trees)
+    belts(s, (240, 0, air.HUB_X - 60, 120), (air.HUB_X + 60, 0, air.W, air.CITY_Y - 90), (air.HUB_X + 60, air.CITY_Y + 110, air.W, 860), (76, 240, 140, 690))
     s.im.paste(ROAD_EDGE, (0, 0), grown(shape("path"), 1))
     s.im.paste(ROAD, (0, 0), shape("path"))
     s.tarmac(shape("slab"))
-    y = s.at(sum(air.RUNWAY) / 2)[0]
-    for x in range(110, s.w - 12, 12):
+    x0, y0, x1, y1 = s.at(*air.RUNWAY)
+    y = (y0 + y1) // 2
+    for x in range(round(x0) + 10, round(x1) - 12, 12):
         s.d.line((x, y, x + 6, y), fill=WHITE)
-    s.icon("plane", air.RED[0] + 166, air.RED[1] + 110, paint=RED)
-    s.icon("plane", air.BLUE[0] + 166, air.BLUE[1] + 110)
-    s.icon("home", 880, 330)
+    for (x, y), paint in ((air.RED, RED), (air.BLUE, None)):
+        s.icon("plane", x + 83, y + 50, paint=paint)
+    s.icon("home", 694, 220)
     return s
 
 

@@ -55,8 +55,8 @@
 			"template": "static",
 			"group": "static_1",
 			"at": [
-				1728,
-				952
+				1356,
+				660
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -103,8 +103,8 @@
 			"template": "static",
 			"group": "static_2",
 			"at": [
-				1344,
-				1376
+				440,
+				1252
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -151,8 +151,8 @@
 			"template": "static",
 			"group": "static_3",
 			"at": [
-				960,
-				928
+				820,
+				800
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -199,8 +199,8 @@
 			"template": "static",
 			"group": "static_4",
 			"at": [
-				456,
-				1320
+				850,
+				1226
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -247,8 +247,8 @@
 			"template": "static",
 			"group": "static_5",
 			"at": [
-				1584,
-				528
+				1262,
+				1012
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -295,8 +295,8 @@
 			"template": "static",
 			"group": "static_6",
 			"at": [
-				1200,
-				416
+				700,
+				376
 			],
 			"pattern": "idle_random",
 			"tables": {
@@ -343,8 +343,8 @@
 			"template": "skittish",
 			"group": "skittish_1",
 			"at": [
-				768,
-				368
+				680,
+				320
 			],
 			"flee": [
 				"left",
@@ -396,8 +396,8 @@
 			"template": "skittish",
 			"group": "skittish_2",
 			"at": [
-				1368,
-				952
+				1226,
+				1048
 			],
 			"flee": [
 				"left",
@@ -449,8 +449,8 @@
 			"template": "skittish",
 			"group": "skittish_3",
 			"at": [
-				816,
-				1424
+				980,
+				1244
 			],
 			"flee": [
 				"left",
@@ -502,8 +502,8 @@
 			"template": "bird_flock",
 			"group": "bird_flock_1",
 			"at": [
-				504,
-				968
+				640,
+				1030
 			],
 			"tables": {
 				"Morning": {
@@ -550,14 +550,14 @@
 			"template": "surfacing",
 			"group": "surfacing_1",
 			"at": [
-				770,
-				1040
+				480,
+				640
 			],
 			"region": [
-				710,
-				990,
-				830,
-				1090
+				420,
+				600,
+				530,
+				680
 			],
 			"tables": {
 				"Morning": {
@@ -607,14 +607,14 @@
 			"template": "surfacing",
 			"group": "surfacing_2",
 			"at": [
-				1210,
-				995
+				830,
+				1310
 			],
 			"region": [
-				1170,
+				730,
+				1280,
 				920,
-				1250,
-				1070
+				1340
 			],
 			"tables": {
 				"Morning": {

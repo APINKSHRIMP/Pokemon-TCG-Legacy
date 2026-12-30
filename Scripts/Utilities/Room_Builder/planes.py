@@ -70,22 +70,6 @@ def plane(door_open=True, holon=False):
     return im.crop(im.getbbox())
 
 
-def seaplane():
-    """The red one on two floats, lying at the pier in Port Silver."""
-    im = plane(door_open=False)
-    im = im.resize((im.width * 2, im.height * 2), Image.NEAREST)
-    out = Image.new("RGBA", (im.width, im.height + 12))
-    d = ImageDraw.Draw(out)
-    for x0, x1, y in ((60, 230, 136), (104, 196, 178)):
-        for x in (x0 + 34, x1 - 30) if y < 150 else ():
-            d.line((x, y - 26, x, y), fill=INK, width=6)
-            d.line((x, y - 26, x, y), fill=(206, 206, 220, 255), width=2)
-        d.rounded_rectangle((x0, y - 2, x1, y + 16), 8, fill=(240, 240, 248, 255), outline=INK, width=2)
-        d.rectangle((x0 + 8, y + 8, x1 - 8, y + 11), fill=RED)
-    out.alpha_composite(im)
-    return out
-
-
 if __name__ == "__main__":
     for name, holon in (("Red", False), ("Blue", True)):
         plane(True, holon).save(os.path.join(FOLDER, name + "_Open.png"))

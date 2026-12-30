@@ -34,10 +34,10 @@ const THOMASINA := "Biscuit Arm Operator Thomasina"
 const URSULA := "Button Presser Ursula"
 
 const RUN := 130.0
-const PAD_PLAYER := Vector2(526, 744)
-const PAD_CROWD := {EUSTACE: Vector2(486, 740), ALOYSIUS: Vector2(570, 734), PERDITA: Vector2(612, 750), RUDYARD: Vector2(446, 748)}
-const PAD_LATE := Vector2(680, 744)
-const PAD_VIEW := Vector2(350, 514)
+const PAD_PLAYER := Vector2(262, 460)
+const PAD_CROWD := {EUSTACE: Vector2(222, 456), ALOYSIUS: Vector2(306, 450), PERDITA: Vector2(348, 466), RUDYARD: Vector2(182, 464)}
+const PAD_LATE := Vector2(416, 460)
+const PAD_VIEW := Vector2(262, 310)
 
 const COUNT_ONE := [
 	[EUSTACE, "[!] You're just in time! It goes up in ten seconds!"],
@@ -125,10 +125,10 @@ const SANDWICH_THREE := [
 const SANDWICH_GIFT := ["ex9-83", "ex9-83"]
 const SANDWICH_NOTICE := "You received 2 Rare Candy. One's got pickle on it."
 
-const ROCK_PLAYER := Vector2(1636, 1342)
-const ROCK_CROWD := {QUIGLEY: Vector2(1676, 1338), FENWICK: Vector2(1598, 1338)}
-const ROCK_FROM := Vector2(1470, 1296)
-const ROCK_LATE := Vector2(1440, 1296)
+const ROCK_PLAYER := Vector2(1040, 972)
+const ROCK_CROWD := {QUIGLEY: Vector2(1080, 968), FENWICK: Vector2(1002, 968)}
+const ROCK_FROM := Vector2(880, 980)
+const ROCK_LATE := Vector2(850, 980)
 const ROCK_ONE := [
 	[QUIGLEY, "[!] Don't breathe! Sorry. Breathe over there."],
 	[QUIGLEY, "The big one's old news. Look at THIS. It was right next to it. A little one! It must be four billion years old."],
@@ -157,9 +157,9 @@ const ROCK_LATE_WORDS := [
 const ROCK_GIFT := ["ex8-89", "ex8-36", "ex8-47"]
 const ROCK_NOTICE := "You received Meteor Falls, Lunatone and Solrock! There are crumbs in the envelope."
 
-const VISIT_PLAYER := Vector2(1702, 984)
-const VISIT_FROM := Vector2(1800, 872)
-const VISIT_ZEBEDEE := Vector2(1697, 1096)
+const VISIT_PLAYER := Vector2(1040, 704)
+const VISIT_FROM := Vector2(912, 636)
+const VISIT_ZEBEDEE := Vector2(1040, 806)
 const VISIT_ONE := [
 	[VISITOR, "[!] GREETINGS. I am a Deoxys. I am from space."],
 	[VISITOR, "Take me to your... is there a toilet?"],
@@ -191,8 +191,8 @@ const VISIT_THREE := [
 const VISIT_GIFT := ["ex8-16", "ex8-18"]
 const VISIT_NOTICE := "You received 2 Deoxys! Neither of them has a zip."
 
-const TWINS_PLAYER := Vector2(1750, 772)
-const TWINS_LATE := Vector2(1802, 881)
+const TWINS_PLAYER := Vector2(1040, 656)
+const TWINS_LATE := Vector2(1200, 640)
 const TWINS_ONE := [
 	[TATE, "We've been..."],
 	[LIZA, "...expecting you."],
@@ -227,9 +227,9 @@ const TWINS_TWO := [
 const TWINS_GIFT := ["ex9-4"]
 const TWINS_NOTICE := "You received Gardevoir! It was holding page three together."
 
-const LAUNCH_CROWD := {EUSTACE: Vector2(486, 740), ALOYSIUS: Vector2(570, 734), PERDITA: Vector2(644, 744), RUDYARD: Vector2(446, 748), NORBERT: Vector2(406, 736), HORTENSE: Vector2(606, 758),
-		TATE: Vector2(470, 776), LIZA: Vector2(504, 778)}
-const LAUNCH_LATE := Vector2(710, 744)
+const LAUNCH_CROWD := {EUSTACE: Vector2(222, 456), ALOYSIUS: Vector2(306, 450), PERDITA: Vector2(380, 460), RUDYARD: Vector2(182, 464), NORBERT: Vector2(150, 452), HORTENSE: Vector2(342, 474),
+		TATE: Vector2(206, 492), LIZA: Vector2(240, 494)}
+const LAUNCH_LATE := Vector2(446, 460)
 const LAUNCH_ONE := [
 	[EUSTACE, "[!] [NAME]! It's today! It's REALLY today!"],
 	[EUSTACE, "The ladder's a lift. The sandwich is on a plate. And I've glued the pages together."],
@@ -273,9 +273,9 @@ const LAUNCH_NOTICE := "You received a silver Deoxys coin! It's been to space. I
 const LAUNCH_DECK := ["EX Deoxys", "Starcharge"]
 
 const PUFF := preload("res://Image_Assets/Map_Objects/EX_Space_Puff.png")
-const TOWER := Vector2(538, 684)
-const ROCKET_FOOT := 146.0
-const ROCKET_HIGH := 980.0
+const TOWER := Vector2(344, 404)
+const ROCKET_FOOT := 74.0
+const ROCKET_HIGH := 600.0
 const SHAKE := 1.5
 const SHAKE_TIME := 1.6
 const UP_TIME := 5.0
@@ -333,11 +333,11 @@ func run_space_countdown() -> void:
 func run_space_ladder() -> void:
 	var spot := marker("Plaza")
 	await come_to(spot, spot + Vector2(0, 40))
-	await _arrive(EUSTACE, spot + Vector2(-190, -36), 34.0, RUN)
+	await _arrive(EUSTACE, spot + Vector2(-190, 0), 34.0, RUN)
 	await talk(LADDER_ONE)
 	take_over([NORBERT])
-	add_person(NORBERT, spot + Vector2(-190, 20), "right")
-	_pass_by(spot + Vector2(190, -30))
+	add_person(NORBERT, spot + Vector2(-190, 28), "right")
+	_pass_by(spot + Vector2(190, 28))
 	await talk(LADDER_TWO)
 	await nobody_busy()
 	friend(EUSTACE).face_position(friend(NORBERT).global_position)
@@ -517,14 +517,14 @@ func _fire_under(rocket: Sprite2D) -> Array:
 		puffs.amount = 40 if flame else 70
 		puffs.lifetime = 0.45 if flame else 2.2
 		puffs.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-		puffs.emission_rect_extents = Vector2(22 if flame else 48, 4)
+		puffs.emission_rect_extents = Vector2(12 if flame else 28, 3)
 		puffs.direction = Vector2.DOWN
 		puffs.spread = 14.0 if flame else 80.0
 		puffs.gravity = Vector2.ZERO
-		puffs.initial_velocity_min = 90.0 if flame else 20.0
-		puffs.initial_velocity_max = 150.0 if flame else 60.0
-		puffs.scale_amount_min = 0.7 if flame else 1.0
-		puffs.scale_amount_max = 1.3 if flame else 2.6
+		puffs.initial_velocity_min = 60.0 if flame else 14.0
+		puffs.initial_velocity_max = 100.0 if flame else 40.0
+		puffs.scale_amount_min = 0.4 if flame else 0.6
+		puffs.scale_amount_max = 0.8 if flame else 1.6
 		puffs.color = FLAME_COLOUR if flame else SMOKE_COLOUR
 		var fades := Gradient.new()
 		fades.set_color(0, Color.WHITE)

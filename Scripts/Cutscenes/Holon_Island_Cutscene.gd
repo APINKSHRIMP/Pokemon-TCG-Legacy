@@ -57,7 +57,7 @@ const TRIP := [
 	[ELLIE, "It's SO worth it! Look! It's PINK! I've put some in my shoes, to take home!"],
 	[OLLY, "You can't not have sand in your shoes, Ellie. That's not taking it home. That's just walking."],
 	[ELLIE, "Is it true that there's a tournament? With no prize? So it's only for FUN?"],
-	["", "A man on a sunlounger lowers his newspaper. A woman stops digging. It's gone very quiet."],
+	["", "A man on a towel lowers his newspaper. A woman stops digging. It's gone very quiet."],
 	[OLLY, "...I don't think that it's for fun, Ellie."],
 	[ELLIE, "Well, I'd like a go! I've brought a deck. I wasn't going to say. I've brought four."],
 	[OLLY, "I haven't. I've brought ham."],
@@ -232,17 +232,17 @@ const RING := {BERENICE: Vector2(-62, -26), GERVASE: Vector2(66, -12), OLLY: Vec
 func run_island_arrive() -> void:
 	var spot := marker("Meet")
 	take_over([GERVASE, BONIFACE])
-	add_person(GERVASE, spot + Vector2(80, -170), "down")
+	add_person(GERVASE, spot + Vector2(130, -34), "left")
 	await come_to(spot, spot + Vector2(0, -40))
 	await walk_person(GERVASE, spot + Vector2(0, -34), HURRY)
 	friend(GERVASE).face("down")
 	await talk(ARRIVE)
-	add_person(BONIFACE, spot + Vector2(150, -30), "left")
+	add_person(BONIFACE, spot + Vector2(150, -20), "left")
 	await walk_person(BONIFACE, spot + Vector2(36, -20), STROLL)
 	friend(BONIFACE).face("left")
 	friend(GERVASE).face("right")
 	await talk(ARRIVE_BONIFACE)
-	await send_away(BONIFACE, spot + Vector2(170, -30), STROLL)
+	await send_away(BONIFACE, spot + Vector2(150, -20), STROLL)
 	friend(GERVASE).face("down")
 	player_face("up")
 	await talk(ARRIVE_AFTER)
@@ -267,7 +267,7 @@ func run_island_daytrip() -> void:
 	await give_deck(DRAGON_FOLDER, deck)
 	await line(TRIP_AFTER[0])
 	close_box()
-	await send_away(ELLIE, spot + Vector2(-220, -6), HURRY)
+	await send_away(ELLIE, spot + Vector2(-150, -14), HURRY)
 	await talk(TRIP_AFTER.slice(1))
 	end("island_daytrip")
 

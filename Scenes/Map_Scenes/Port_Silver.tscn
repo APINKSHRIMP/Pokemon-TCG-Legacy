@@ -24956,7 +24956,7 @@ sources/0 = SubResource("Atlas")
 size = Vector2(464, 48)
 
 [sub_resource type="RectangleShape2D" id="Box_267"]
-size = Vector2(48, 120)
+size = Vector2(48, 180)
 
 [sub_resource type="RectangleShape2D" id="Box_268"]
 size = Vector2(60, 24)
@@ -27798,11 +27798,11 @@ position = Vector2(3036, 1992)
 shape = SubResource("Box_266")
 
 [node name="Fish_Right" type="CollisionShape2D" parent="FishingAreas"]
-position = Vector2(2780, 1848)
+position = Vector2(2780, 1878)
 shape = SubResource("Box_267")
 
 [node name="Fish_Left" type="CollisionShape2D" parent="FishingAreas"]
-position = Vector2(3292, 1848)
+position = Vector2(3292, 1878)
 shape = SubResource("Box_267")
 
 [node name="Interactables" type="Area2D" parent="."]

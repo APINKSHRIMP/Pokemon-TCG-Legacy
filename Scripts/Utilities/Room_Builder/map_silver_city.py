@@ -45,7 +45,7 @@ SHORE = [(2636, 1600), (3580, 1600), (3580, 2216), (3004, 2216), (2972, 2178), (
 POOL = (2804, 1788, 3268, 1968)                   # all square, with the same way round it on every side
 RIM = 7                                           # its stone edge
 LEDGE = (3432, 1684, 3580, 2064)
-REACH, SINKS = 48, 60                             # how far from the water you can still cast
+REACH = 48                             # how far from the water you can still cast
 VIADUCT = (2480, 560)                             # its end, and its upper edge
 CROSSINGS = [(0, x) for x in (890, 1530, AXIS, 2030, 2640)] + [(2, x) for x in (860, AXIS, 2115, 2600)]     # the street, and where: at the doors
 WALL_NORTH, WALL_SOUTH = 1110, 1670           # the foot of the walls that turn their back on a street
@@ -741,8 +741,7 @@ def places(t):
     t.door("Port_Silver_Lake", AXIS, 26, "below", (56, 20))
     x0, y0, x1, y1 = POOL
     middle, wide = (x0 + x1) / 2, x1 - x0
-    reach = y1 - y0 - SINKS                       # a cast to the side comes down lower than it was thrown
-    side = y0 + reach / 2
+    side, reach = (y0 + y1) / 2, y1 - y0
     t.fishing += [("Fish_Down", middle, y0 - 24, wide, REACH), ("Fish_Up", middle, y1 + 24, wide, REACH),
                   ("Fish_Right", x0 - 24, side, REACH, reach), ("Fish_Left", x1 + 24, side, REACH, reach)]
     for name, at in MARKERS.items():
