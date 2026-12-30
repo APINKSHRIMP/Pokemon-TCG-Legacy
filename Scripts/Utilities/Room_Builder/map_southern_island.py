@@ -12,7 +12,8 @@ from PIL import ImageDraw
 from drawn import drawn
 from map_silver_lake import noise, picture_of, rough, shift
 from room_kit import PROJECT, SHEETS, Image, flip, sheet, trim
-from town_kit import HOME, SHADOW, Town, art, ch, flower, neon, piece, prop, ramp, recolour, split_shadow, windows
+from tile_kit import PALMS, WOOD, Kit, planks
+from town_kit import HOME, SHADOW, art, ch, flower, neon, piece, prop, ramp, recolour, split_shadow, windows
 
 COAST = [(262, 690), (272, 600), (318, 520), (352, 430), (420, 352), (520, 312), (640, 268), (770, 250), (880, 262), (960, 306), (1060, 322), (1170, 300),
          (1300, 282), (1440, 300), (1570, 322), (1668, 392), (1716, 480), (1764, 580), (1792, 690), (1764, 800), (1730, 880), (1722, 960), (1676, 1046),
@@ -37,7 +38,6 @@ BAIT_HUT = os.path.join(HOME, "Downloads", "fisherman_s_hut_tileset_by_aveontrai
 SAND, GRASS_RIM = ch(17, 34, 19, 36, False), (112, 158, 74)
 ROCK, DIRT = ch(27, 27, 29, 29, False), ch(24, 26, 26, 28, False)
 PAVING = ch(20, 42, 24, 46, False)
-WOOD = ch(32, 4.6, 38, 9, False).crop((0, 1, 96, 70))
 WET = (222, 208, 158)
 
 
@@ -288,18 +288,6 @@ def stalls(t):
         taken(t, x - 4, base - tent.height, x + tent.width + 4, base + 34)
 
 
-def planks(w, h):
-    """The dock's own boards: every row is one plank, right to its ends."""
-    left, middle, right = WOOD.crop((0, 0, 8, 64)), WOOD.crop((8, 0, 72, 64)), WOOD.crop((WOOD.width - 8, 0, WOOD.width, 64))
-    out = Image.new("RGBA", (w, h))
-    for y in range(0, h, 64):
-        for x in range(8, w - 8, 64):
-            out.paste(middle.crop((0, 0, min(64, w - 8 - x), 64)), (x, y))
-        out.paste(left, (0, y))
-        out.paste(right, (w - 8, y))
-    return out
-
-
 def dock(t):
     """The dock on the west side, on its own legs, with the ferry alongside."""
     x0, y0, x1, y1 = DOCK
@@ -457,7 +445,9 @@ def walls(t):
     t.fishing.append(("Fish_Down", 1000, 1138, 320, 28))
 
 
-class Island(Town):
+class Island(Kit):
+    trees_of = {"palm": (PALMS, 3), "palm_mid": (PALMS, 4), "palm_tall": (PALMS, 5)}
+
     def save(self, across=64):
         super().save(across)
         self.surf().save(os.path.join(PROJECT, SHEETS, self.name + "_Surf.png"), optimize=True)

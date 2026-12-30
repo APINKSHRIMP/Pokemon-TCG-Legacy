@@ -8,7 +8,6 @@ from PIL import Image, ImageDraw, ImageFilter
 import rocks
 import town_kit
 from city_kit import City, lit_windows, night_glow, picture_of, shift
-from map_southern_island import planks
 from drawn import drawn, quarter, things
 from room_kit import T
 from town_kit import ch, ramp, recolour
@@ -38,6 +37,21 @@ WIDE = {
 }
 ## the picture of a sheet after dark
 AFTER_DARK = {"25_holon_village": "108_night_holon_village", "86_holon_houses": "120_night_holon_houses", "21_space": "106_night_space", "35_warehouses": "113_night_warehouses"}
+
+
+WOOD = ch(32, 4.6, 38, 9, False).crop((0, 1, 96, 70))
+
+
+def planks(w, h):
+    """The dock's own boards: every row is one plank, right to its ends."""
+    left, middle, right = WOOD.crop((0, 0, 8, 64)), WOOD.crop((8, 0, 72, 64)), WOOD.crop((WOOD.width - 8, 0, WOOD.width, 64))
+    out = Image.new("RGBA", (w, h))
+    for y in range(0, h, 64):
+        for x in range(8, w - 8, 64):
+            out.paste(middle.crop((0, 0, min(64, w - 8 - x), 64)), (x, y))
+        out.paste(left, (0, y))
+        out.paste(right, (w - 8, y))
+    return out
 
 
 def piece(sheet, n):
