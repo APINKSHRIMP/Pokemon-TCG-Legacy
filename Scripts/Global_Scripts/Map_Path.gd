@@ -193,7 +193,7 @@ static func trimmed(from: Vector2, path: Array, short: float) -> Array:
 			break
 		left -= leg
 		points.pop_back()
-	return points.slice(1)
+	return points.slice(1) if points.size() > 1 else points
 
 
 ## `far` px along a line of points: [the point there, the way the line runs].
